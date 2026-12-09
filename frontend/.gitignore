@@ -1,0 +1,30 @@
+# ===========================================================================
+# Frontend (Vite / React) — build output & dependencies
+# ===========================================================================
+
+# Dependencies
+node_modules/
+
+# Build artefacts
+dist/
+dist-ssr/
+build/
+.vite/
+.cache/
+coverage/
+
+# Secrets: only the template is committed
+.env
+.env.*
+!/.env.example
+*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS noise
+.DS_Store
+Thumbs.db

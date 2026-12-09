@@ -1,0 +1,132 @@
+/** Supported bike disciplines. */
+export type Discipline = 'road' | 'gravel' | 'mtb';
+
+/** Pro-mode flexibility buckets. */
+export type Flexibility = 'low' | 'medium' | 'high';
+
+/** Available crank lengths (mm). */
+export type CrankLength = 165 | 170 | 172.5 | 175;
+
+/**
+ * Anthropometric input for the fit engine.
+ * `inseamCm = 0` combined with `isInseamEstimated` triggers the 46% auto-estimate.
+ */
+export interface RiderProfile {
+  discipline: Discipline;
+  heightCm: number;
+  inseamCm: number;
+  isInseamEstimated: boolean;
+  /** Pro-mode optional fields. */
+  flexibility?: Flexibility;
+  armSpanCm?: number;
+  shoeSizeEu?: number;
+}
+
+/** Warning / advisory codes surfaced to the UI. */
+export type FitWarningCode =
+  | 'EXTREME_HEIGHT'
+  | 'DISPROPORTION_REACH_PRIORITY'
+  | 'ESTIMATED_INSEAM';
+
+/** Result of the client-side fit calculation. */
+export interface FitCalculationResult {
+  recommendedSizeLabel: string;
+  /** Populated when the target sits on a size boundary (±4 mm). */
+  secondarySizeLabel?: string;
+  targetStackMm: number;
+  targetReachMm: number;
+  crankLengthMm: CrankLength;
+  toeOverlapRisk: boolean;
+  warnings: FitWarningCode[];
+}
+
+/** Frame geometry record mirroring the backend schema. */
+export interface FrameGeometry {
+  id?: string;
+  brand: string;
+  model: string;
+  discipline: Discipline;
+  sizeLabel: string;
+  stackMm: number;
+  reachMm: number;
+  ettMm: number;
+  claimedMinHeightCm: number;
+  claimedMaxHeightCm: number;
+  staDeg?: number;
+  htaDeg?: number;
+  standoverMm?: number;
+  wheelbaseMm?: number;
+  isDreamBenchmark?: boolean;
+}
+
+/** Frame-to-frame delta + "Try on me" scoring output. */
+export interface FrameComparisonResult {
+  stackDeltaMm: number;
+  reachDeltaMm: number;
+  /** Aggregate fit score 0–100 when a rider profile is supplied. */
+  fitScore?: number;
+  feelNotes: string[];
+}
+
+/** One ranked candidate frame returned by `POST /match`. */
+export interface MatchedBike {
+  id: string;
+  brand: string;
+  model: string;
+  sizeLabel: string;
+  stackMm: number;
+  reachMm: number;
+  ettMm: number;
+  stackDiffMm: number;
+  reachDiffMm: number;
+  fitScore: number;
+  badges: string[];
+}
+
+/** Closest Dream Bike benchmark paired with the match response. */
+export interface DreamBenchmark {
+  brand: string;
+  model: string;
+  sizeLabel: string;
+  stackMm: number;
+  reachMm: number;
+  priceTier: string;
+}
+
+/** Payload returned by the matching engine. */
+export interface MatchResponse {
+  matches: MatchedBike[];
+  dreamBike: DreamBenchmark | null;
+}
+
+/** Self-contained frame record for the "Explain the frame" / "Compare" tabs. */
+export interface CatalogFrame {
+  id: string;
+  brand: string;
+  model: string;
+  discipline: Discipline;
+  sizeLabel: string;
+  stackMm: number;
+  reachMm: number;
+  ettMm: number;
+  claimedMinHeightCm: number | null;
+  claimedMaxHeightCm: number | null;
+  staDeg: number | null;
+  htaDeg: number | null;
+}
+
+/** Plain-language breakdown of a single frame geometry. */
+export interface FrameExplanation {
+  realHeightRangeCm: [number, number];
+  strRatio: number;
+  postureVerdict: string;
+  marketingNote: string;
+}
+
+/** Two-frame delta summary rendered side by side. */
+export interface FrameComparisonSummary {
+  stackDeltaMm: number;
+  reachDeltaMm: number;
+  feelVerdict: string;
+  riderFitVerdict: string | null;
+}
