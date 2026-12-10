@@ -35,12 +35,20 @@ async def recreate_database() -> Path:
     async with engine.connect() as conn:
         pragma = await conn.exec_driver_sql("PRAGMA table_info(frame_geometries)")
         columns = [row[1] for row in pragma]
+        analytics_pragma = await conn.exec_driver_sql(
+            "PRAGMA table_info(fit_analytics_logs)"
+        )
+        analytics_columns = [row[1] for row in analytics_pragma]
     await engine.dispose()
     missing = {"is_current_market", "model_year"} - set(columns)
     if missing:
         raise RuntimeError(f"Recreated schema misses columns: {sorted(missing)}")
+    # T29: extreme (Velomutant / Slenderman) fit requests must be flagged.
+    if "is_anomaly" not in analytics_columns:
+        raise RuntimeError("Recreated fit_analytics_logs misses the is_anomaly column")
     print(f"Recreated {db_path.resolve()} — seeded {inserted} frames")
     print(f"frame_geometries columns: {', '.join(columns)}")
+    print(f"fit_analytics_logs columns: {', '.join(analytics_columns)}")
     return db_path
 
 

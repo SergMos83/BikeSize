@@ -13,6 +13,10 @@ export default {
         muted: 'var(--c-muted)',
         /** Fixed brand accent of UI v2. */
         accent: '#2E8BE6',
+        /** Folder-tab outline (high contrast in both themes). */
+        tab: 'var(--c-tab-border)',
+        /** Recessed tab-bar track behind the folder tabs. */
+        track: 'var(--c-tab-track)',
       },
     },
   },

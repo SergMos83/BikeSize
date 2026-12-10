@@ -86,6 +86,13 @@ class FitAnalyticsLog(Base):
     target_stack_mm: Mapped[int] = mapped_column(Integer, nullable=False)
     target_reach_mm: Mapped[int] = mapped_column(Integer, nullable=False)
     matches_found: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Extreme (Velomutant / Slenderman) proportions: excluded from B2B analytics.
+    is_anomaly: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("false"),
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=datetime.utcnow
     )

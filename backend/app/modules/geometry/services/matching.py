@@ -156,6 +156,7 @@ async def find_matching_bikes(db: AsyncSession, req: MatchRequest) -> MatchRespo
             target_stack_mm=req.target_stack_mm,
             target_reach_mm=req.target_reach_mm,
             matches_found=len(matches),
+            is_anomaly=req.is_anomaly,
         )
     )
     await db.commit()

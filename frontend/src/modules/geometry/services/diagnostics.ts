@@ -19,9 +19,14 @@ import { FIT_WINDOW_MM } from './frameIndex';
 /** Visual tone of a diagnostic card. */
 export type DiagnosticTone = 'good' | 'warn';
 
+/** Which catalogue slot the diagnostic belongs to (drives its colour). */
+export type DiagnosticAccent = 'blue' | 'orange';
+
 /** One clickable diagnostic card of the «Примерить на себя» block. */
 export interface DiagnosticItem {
   frameId: string;
+  /** Slot accent of the card border / title: blue `#2E8BE6`, orange `#F97316`. */
+  accent: DiagnosticAccent;
   /** `Merida Big.Nine 500 (2018) · M` */
   title: string;
   /** `Стэк +12 мм · Рич −6 мм` */
@@ -50,11 +55,13 @@ export function buildDiagnostic(
   frame: CatalogFrame,
   sizeLabel: string,
   result: FitResult,
+  accent: DiagnosticAccent = 'blue',
 ): DiagnosticItem {
   const { stack, reach } = deltas(frame, result);
   const info = explainFrame(frame);
   return {
     frameId: frame.id,
+    accent,
     title: `${frame.brand} ${frame.model} · ${sizeLabel || frame.sizeLabel}`,
     headline: `${STACK_TERM_SENTENCE} ${signedMm(stack)} · ${REACH_TERM_SENTENCE} ${signedMm(reach)}`,
     detail: `${info.realHeightRangeCm[0]}–${info.realHeightRangeCm[1]} см по геометрии · ${info.postureVerdict}`,
@@ -62,9 +69,14 @@ export function buildDiagnostic(
   };
 }
 
-/** Diagnostic cards for every checked bike, in slot order. */
-export function buildDiagnostics(frames: CatalogFrame[], result: FitResult): DiagnosticItem[] {
-  return frames.map((frame) => buildDiagnostic(frame, frame.sizeLabel, result));
+/** Diagnostic cards for every checked bike, keeping its slot accent (blue / orange). */
+export function buildDiagnostics(
+  items: { frame: CatalogFrame; accent: DiagnosticAccent }[],
+  result: FitResult,
+): DiagnosticItem[] {
+  return items.map((item) =>
+    buildDiagnostic(item.frame, item.frame.sizeLabel, result, item.accent),
+  );
 }
 
 /** Personal recommendations rendered at the top of the geometry bottom sheet. */

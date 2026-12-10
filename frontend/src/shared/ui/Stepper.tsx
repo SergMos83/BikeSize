@@ -57,20 +57,24 @@ export function Stepper({
         >
           −
         </button>
-        <input
-          id={id}
-          type="number"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            if (!Number.isNaN(next)) set(next);
-          }}
-          className="ym-hide-content h-9 w-16 rounded-lg border border-line bg-soft px-2 text-center text-sm font-semibold tabular-nums text-ink"
-        />
-        {unit ? <span className="text-xs text-muted">{unit}</span> : null}
+        <div className="flex h-9 w-20 items-center justify-center gap-1 rounded-lg border border-line bg-soft px-1.5">
+          <input
+            id={id}
+            type="number"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(event) => {
+              const next = Number(event.target.value);
+              if (!Number.isNaN(next)) set(next);
+            }}
+            className="ym-hide-content w-9 bg-transparent text-center text-sm font-semibold tabular-nums text-ink outline-none"
+          />
+          {unit ? (
+            <span className="shrink-0 text-[11px] font-semibold text-muted">{unit}</span>
+          ) : null}
+        </div>
         <button
           type="button"
           aria-label={`Увеличить: ${label}`}

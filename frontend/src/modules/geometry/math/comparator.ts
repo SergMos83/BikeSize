@@ -99,19 +99,23 @@ function fitDistance(
 }
 
 /** Tells which of the two frames is closer to the rider's targets. */
-function describeRiderFit(
+function bestFrame(
   frameA: CatalogFrame,
   frameB: CatalogFrame,
   riderResult: FitResult,
-): string {
+): 'a' | 'b' | 'tie' {
   const distA = fitDistance(frameA, riderResult);
   const distB = fitDistance(frameB, riderResult);
-  if (Math.abs(distA - distB) <= 5) {
-    return 'Оба байка одинаково близки к вашим параметрам';
-  }
-  return distA < distB
-    ? 'Вам лучше подойдет Байк А (синий контур) — ближе к вашим целевым Stack и Reach'
-    : 'Вам лучше подойдет Байк Б (оранжевый контур) — ближе к вашим целевым Stack и Reach';
+  if (Math.abs(distA - distB) <= 5) return 'tie';
+  return distA < distB ? 'a' : 'b';
+}
+
+/** Russian verdict for the `betterFrame` of `bestFrame`. */
+function describeRiderFit(better: 'a' | 'b' | 'tie'): string {
+  if (better === 'tie') return 'Оба байка одинаково близки к вашим параметрам';
+  return better === 'a'
+    ? 'Вам лучше подойдет Байк А (синий контур) — ближе к вашим целевым СТЭК и РИЧ'
+    : 'Вам лучше подойдет Байк Б (оранжевый контур) — ближе к вашим целевым СТЭК и РИЧ';
 }
 
 /** Compares two frames and, optionally, scores them against a rider fit. */
@@ -122,13 +126,13 @@ export function compareTwoFrames(
 ): FrameComparisonSummary {
   const stackDeltaMm = frameB.stackMm - frameA.stackMm;
   const reachDeltaMm = frameB.reachMm - frameA.reachMm;
+  const betterFrame = riderResult ? bestFrame(frameA, frameB, riderResult) : 'tie';
 
   return {
     stackDeltaMm,
     reachDeltaMm,
     feelVerdict: `${describeLengthDelta(reachDeltaMm)}, ${describeHeightDelta(stackDeltaMm)}`,
-    riderFitVerdict: riderResult
-      ? describeRiderFit(frameA, frameB, riderResult)
-      : null,
+    riderFitVerdict: riderResult ? describeRiderFit(betterFrame) : null,
+    betterFrame,
   };
 }

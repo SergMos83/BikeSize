@@ -13,7 +13,7 @@ export function AppHeader({ theme, onToggleTheme }: AppHeaderProps) {
       <div className="min-w-0">
         <h1 className="text-xl font-black leading-tight tracking-tight text-ink">Велогараж</h1>
         <p className="text-[11px] leading-snug text-muted">
-          Геометрия и ростовка без маркетинга
+          Подбор рамы и сравнение геометрии по вашим меркам
         </p>
       </div>
       <ThemeToggle theme={theme} onToggle={onToggleTheme} />

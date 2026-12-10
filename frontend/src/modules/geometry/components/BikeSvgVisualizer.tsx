@@ -1,4 +1,16 @@
 import type { Discipline } from '../types/geometry.types';
+import { REACH_TERM, STACK_TERM } from '../math/fitTerms';
+import {
+  buildBikeShape,
+  buildViewport,
+  crankEndPoint,
+  toPolyline,
+  type BikeShape,
+  type Vec,
+} from '../services/bikeGeometry';
+import { buildDimensionLines } from '../services/bikeDimensions';
+import BikeDimensions from './BikeDimensions';
+import BikeMetricPill from './BikeMetricPill';
 
 /** Props for the parametric bike side-view drawing. */
 export interface BikeSvgVisualizerProps {
@@ -7,56 +19,31 @@ export interface BikeSvgVisualizerProps {
   saddleHeightMm: number;
   crankLengthMm: number;
   discipline: Discipline;
-  /** Optional overlay for comparison mode. */
+  /** Optional second contour (`База и сравнение`). */
   secondaryFrame?: { stackMm: number; reachMm: number; label?: string };
 }
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-const BB: Point = { x: 165, y: 215 };
-const SCALE = 0.24;
-const SEAT_ANGLE_RAD = (73.5 * Math.PI) / 180;
-const PRIMARY_COLOR = '#3b82f6';
-const SECONDARY_COLOR = '#f97316';
-
-interface FramePoints {
-  rearAxle: Point;
-  frontAxle: Point;
-  htTop: Point;
-  htBot: Point;
-  stTop: Point;
-}
-
-function buildFramePoints(stackMm: number, reachMm: number, isMtb: boolean): FramePoints {
-  const reachPx = reachMm * SCALE;
-  const stackPx = stackMm * SCALE;
-  const rearAxle: Point = {
-    x: BB.x - (isMtb ? 105 : 98),
-    y: BB.y - (isMtb ? 10 : 14),
-  };
-  const htTop: Point = { x: BB.x + reachPx, y: BB.y - stackPx };
-  const htBot: Point = { x: htTop.x + 8, y: htTop.y + (isMtb ? 24 : 32) };
-  const stTop: Point = {
-    x: BB.x - stackPx * 0.27,
-    y: BB.y - stackPx * 0.88,
-  };
-  const frontAxle: Point = {
-    x: BB.x + reachPx + (isMtb ? 52 : 38),
-    y: rearAxle.y,
-  };
-  return { rearAxle, frontAxle, htTop, htBot, stTop };
-}
-
-const fmt = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(1));
-
-const toPoints = (points: Point[]): string => points.map((p) => `${p.x},${p.y}`).join(' ');
+const PRIMARY_COLOR = '#2E8BE6';
+const SECONDARY_COLOR = '#F97316';
+/**
+ * Screen pixels the horizontal `РИЧ` line is lifted above the highest drawn
+ * point (saddle / handlebar / head tube top).
+ */
+const REACH_DIM_LIFT = 24;
+/**
+ * Extra headroom of the single-result blueprint: the lifted `РИЧ` line plus its
+ * 15 px pill and a small margin must fit above the drawing.
+ */
+const TOP_PILL_CLEARANCE = REACH_DIM_LIFT + 26;
 
 /**
- * Parametric bike side view: primary frame in blue, optional comparison frame in orange,
- * plus stack/reach dimension callouts (hidden in comparison mode).
+ * Parametric bike side view.
+ *
+ * Every coordinate comes from `buildBikeShape` (millimetres, bottom bracket at
+ * `(0, 0)`), so the wheels are always tangent to the ground line, the chainstay
+ * and the seatstay meet exactly at the rear axle and the fork reaches the front
+ * axle. Handlebars are drawn as a drop bar for `road` / `gravel` and as a flat
+ * riser bar for `mtb`. The `СТЭК` / `РИЧ` callouts sit inside high-contrast pills.
  */
 export function BikeSvgVisualizer({
   stackMm,
@@ -66,111 +53,124 @@ export function BikeSvgVisualizer({
   discipline,
   secondaryFrame,
 }: BikeSvgVisualizerProps) {
-  const isMtb = discipline === 'mtb';
-  const wheelRadius = isMtb ? 66 : 62;
-  const frame = buildFramePoints(stackMm, reachMm, isMtb);
+  const shape = buildBikeShape({ stackMm, reachMm, discipline, saddleHeightMm });
   const comparison = secondaryFrame
-    ? buildFramePoints(secondaryFrame.stackMm, secondaryFrame.reachMm, isMtb)
+    ? buildBikeShape({ stackMm: secondaryFrame.stackMm, reachMm: secondaryFrame.reachMm, discipline })
     : null;
+  const viewport = buildViewport(comparison ? [comparison, shape] : [shape], {
+    topPadding: comparison ? undefined : TOP_PILL_CLEARANCE,
+  });
+  const p = viewport.project;
 
-  const saddleDistance = saddleHeightMm * SCALE;
-  const saddle: Point = {
-    x: BB.x - Math.cos(SEAT_ANGLE_RAD) * saddleDistance,
-    y: BB.y - Math.sin(SEAT_ANGLE_RAD) * saddleDistance,
-  };
-  const crankLengthPx = crankLengthMm * SCALE;
-  const crankEnd: Point = {
-    x: BB.x + crankLengthPx * Math.SQRT1_2,
-    y: BB.y + crankLengthPx * Math.SQRT1_2,
-  };
+  const scale = (p({ x: 1000, y: 0 }).x - p({ x: 0, y: 0 }).x) / 1000;
+  const bb = p(shape.bb);
+  const ground = p({ x: 0, y: shape.groundY });
+  // The lift is authored in pixels and converted to millimetres, so the gap
+  // above the saddle looks identical at every scale.
+  const dims = comparison
+    ? null
+    : buildDimensionLines(shape, { reachLiftMm: REACH_DIM_LIFT / scale });
 
-  const renderWheel = (center: Point) => (
-    <circle
-      key={`wheel-${center.x}`}
-      cx={center.x}
-      cy={center.y}
-      r={wheelRadius}
-      fill="none"
-      stroke="currentColor"
-      strokeOpacity="0.2"
-      strokeWidth="1.5"
-      strokeDasharray="5 4"
-    />
-  );
+  const contour = (item: BikeShape, color: string, dashed = false, opacity = 1) => {
+    const rear = p(item.rearAxle);
+    const front = p(item.frontAxle);
+    const stTop = p(item.stTop);
+    const htTop = p(item.htTop);
+    const htBot = p(item.htBot);
+    const saddle = p(item.saddle);
+    const stemTip = p(item.stemTip);
+    const radius = item.wheelRadiusMm * scale;
+    const wheel = (center: Vec, key: string) => (
+      <g key={`${key}-${color}`}>
+        <circle cx={center.x} cy={center.y} r={radius} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.4" />
+        <circle cx={center.x} cy={center.y} r={radius * 0.82} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 4" />
+        <circle cx={center.x} cy={center.y} r="2" fill="currentColor" fillOpacity="0.5" />
+      </g>
+    );
 
-  const renderFrameShape = (points: FramePoints, color: string, dashed: boolean, opacity: number) => {
-    const frameOutline = [
-      points.rearAxle,
-      points.stTop,
-      points.htTop,
-      points.htBot,
-      BB,
-      points.rearAxle,
-    ];
     return (
       <g
+        key={`${color}-${dashed ? 'dash' : 'solid'}`}
         stroke={color}
-        strokeWidth="3"
+        strokeOpacity={opacity}
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeOpacity={opacity}
-        strokeDasharray={dashed ? '4 3' : undefined}
+        strokeDasharray={dashed ? '5 3' : undefined}
+        fill="none"
       >
-        <polyline points={toPoints(frameOutline)} fill="none" />
-        <line x1={points.htBot.x} y1={points.htBot.y} x2={points.frontAxle.x} y2={points.frontAxle.y} />
+        {wheel(rear, 'rear')}
+        {wheel(front, 'front')}
+        {/* Main triangle. */}
+        <polyline points={toPolyline([bb, stTop, htTop, htBot, bb])} />
+        {/* Chainstay + seatstay meet exactly at the rear axle. */}
+        <line x1={bb.x} y1={bb.y} x2={rear.x} y2={rear.y} />
+        <line x1={stTop.x} y1={stTop.y} x2={rear.x} y2={rear.y} />
+        {/* Fork from the head tube bottom to the front axle. */}
+        <line x1={htBot.x} y1={htBot.y} x2={front.x} y2={front.y} strokeWidth="2.2" />
+        {/* Seat post + saddle, stem + handlebar. */}
+        <line x1={stTop.x} y1={stTop.y} x2={saddle.x} y2={saddle.y} strokeWidth="2" />
+        <line x1={saddle.x - 11} y1={saddle.y} x2={saddle.x + 9} y2={saddle.y} strokeWidth="4" />
+        <line x1={htTop.x} y1={htTop.y} x2={stemTip.x} y2={stemTip.y} strokeWidth="2" />
+        <polyline points={toPolyline(item.handlebar.map(p))} strokeWidth={item.flatBar ? 3 : 2.4} />
       </g>
     );
   };
 
+  const crankEnd = p(crankEndPoint(crankLengthMm));
+
   return (
-    <svg viewBox="0 0 420 280" className="w-full h-auto select-none" role="img" aria-label="Схема геометрии велосипеда">
-      {renderWheel(frame.rearAxle)}
-      {renderWheel(frame.frontAxle)}
+    <svg
+      viewBox={`0 0 ${viewport.width} ${viewport.height}`}
+      className="h-auto w-full select-none"
+      role="img"
+      aria-label="Схема геометрии велосипеда"
+    >
+      <line
+        x1={p({ x: shape.rearAxle.x - shape.wheelRadiusMm, y: shape.groundY }).x}
+        y1={ground.y}
+        x2={p({ x: shape.frontAxle.x + shape.wheelRadiusMm, y: shape.groundY }).x}
+        y2={ground.y}
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="1.2"
+      />
 
-      {!comparison && (
-        <g stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" strokeDasharray="4 3">
-          <line x1={BB.x} y1={BB.y} x2={BB.x} y2={frame.htTop.y} />
-          <line x1={BB.x} y1={frame.htTop.y} x2={frame.htTop.x} y2={frame.htTop.y} />
-        </g>
-      )}
+      {comparison ? contour(comparison, SECONDARY_COLOR, true, 0.7) : null}
+      {contour(shape, PRIMARY_COLOR)}
 
-      {comparison && renderFrameShape(comparison, SECONDARY_COLOR, true, 0.65)}
-      {renderFrameShape(frame, PRIMARY_COLOR, false, 1)}
+      {/* Crank arm. */}
+      <line
+        x1={bb.x}
+        y1={bb.y}
+        x2={crankEnd.x}
+        y2={crankEnd.y}
+        stroke="currentColor"
+        strokeOpacity="0.55"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
 
-      <g stroke="#64748b" strokeWidth="3" strokeLinecap="round">
-        <line x1={frame.stTop.x} y1={frame.stTop.y} x2={saddle.x} y2={saddle.y} />
-        <line x1={saddle.x - 14} y1={saddle.y} x2={saddle.x + 12} y2={saddle.y} />
-        <line x1={BB.x} y1={BB.y} x2={crankEnd.x} y2={crankEnd.y} />
-      </g>
-
-      {!comparison && (
-        <g fill="currentColor" fillOpacity="0.6" fontSize="10" fontFamily="inherit">
-          <text x={BB.x + 4} y={(BB.y + frame.htTop.y) / 2} textAnchor="start">
-            СТЭК: {fmt(stackMm)} мм
-          </text>
-          <text x={(BB.x + frame.htTop.x) / 2} y={frame.htTop.y - 6} textAnchor="middle">
-            РИЧ: {fmt(reachMm)} мм
-          </text>
-          <text x={saddle.x - 16} y={saddle.y - 8} textAnchor="end">
-            Седло: {fmt(saddleHeightMm)} мм
-          </text>
-          <text x={crankEnd.x + 6} y={crankEnd.y + 4} textAnchor="start">
-            Шатун: {fmt(crankLengthMm)}
-          </text>
-        </g>
-      )}
+      {dims ? (
+        <BikeDimensions
+          stack={{ from: p(dims.stack.from), to: p(dims.stack.to) }}
+          reach={{ from: p(dims.reach.from), to: p(dims.reach.to) }}
+          extensions={dims.extensions.map((line) => ({
+            from: p(line.from),
+            to: p(line.to),
+          }))}
+          stackLabel={`${STACK_TERM} ${stackMm} мм`}
+          reachLabel={`${REACH_TERM} ${reachMm} мм`}
+        />
+      ) : null}
 
       {comparison && secondaryFrame?.label ? (
-        <text
-          x={comparison.htTop.x + 10}
-          y={comparison.htTop.y - 8}
-          fill={SECONDARY_COLOR}
-          fillOpacity="0.8"
-          fontSize="10"
-          textAnchor="start"
-        >
-          {secondaryFrame.label}
-        </text>
+        <BikeMetricPill
+          x={p(comparison.htTop).x}
+          y={p(comparison.htTop).y - 8}
+          text={secondaryFrame.label}
+          color={SECONDARY_COLOR}
+        />
       ) : null}
     </svg>
   );

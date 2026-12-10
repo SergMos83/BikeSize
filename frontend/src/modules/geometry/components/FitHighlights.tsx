@@ -1,8 +1,19 @@
 import type { RiderProfile } from '../types/geometry.types';
 import type { FitResult } from '../math/calculator';
-import { DISCIPLINE_OPTIONS, REACH_TERM, STACK_TERM } from '../math/fitTerms';
+import {
+  DISCIPLINE_OPTIONS,
+  REACH_EXPLANATION,
+  REACH_INFO_TITLE,
+  REACH_TERM,
+  STACK_EXPLANATION,
+  STACK_INFO_TITLE,
+  STACK_TERM,
+  STACK_TERM_SENTENCE,
+  REACH_TERM_SENTENCE,
+} from '../math/fitTerms';
 import BikeSvgVisualizer from './BikeSvgVisualizer';
 import FitWarnings from './FitWarnings';
+import InfoTooltip from './InfoTooltip';
 
 export interface FitHighlightsProps {
   profile: RiderProfile;
@@ -49,18 +60,33 @@ export function FitHighlights({ profile, result }: FitHighlightsProps) {
       <div className="flex items-start justify-between gap-2">
         <div className="flex gap-5">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
-              {STACK_TERM}
-            </p>
+            <div className="flex items-center gap-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                {STACK_TERM}
+              </p>
+              <InfoTooltip
+                title={STACK_INFO_TITLE}
+                text={STACK_EXPLANATION}
+                label={`Что такое ${STACK_TERM_SENTENCE}`}
+              />
+            </div>
             <p className="text-3xl font-black leading-none tabular-nums text-accent">
               {result.targetStackMm}
               <span className="ml-1 text-[11px] font-semibold text-muted">мм</span>
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
-              {REACH_TERM}
-            </p>
+            <div className="flex items-center gap-1">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+                {REACH_TERM}
+              </p>
+              <InfoTooltip
+                title={REACH_INFO_TITLE}
+                text={REACH_EXPLANATION}
+                label={`Что такое ${REACH_TERM_SENTENCE}`}
+                align="center"
+              />
+            </div>
             <p className="text-3xl font-black leading-none tabular-nums text-accent">
               {result.targetReachMm}
               <span className="ml-1 text-[11px] font-semibold text-muted">мм</span>
@@ -96,7 +122,7 @@ export function FitHighlights({ profile, result }: FitHighlightsProps) {
         <Metric label="Вынос, мм" value={`${result.stemRangeMm[0]}–${result.stemRangeMm[1]}`} />
       </div>
 
-      <FitWarnings result={result} />
+      <FitWarnings result={result} discipline={profile.discipline} />
     </section>
   );
 }

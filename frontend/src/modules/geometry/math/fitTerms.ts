@@ -6,7 +6,7 @@
  * `Ape Index` is «индекс рук» and `ETT` always comes with its plain-language
  * decoding. Using constants keeps every card consistent.
  */
-import type { Discipline, Flexibility } from '../types/geometry.types';
+import type { Discipline, Flexibility, Posture } from '../types/geometry.types';
 
 /** Headline form of the frame stack (large numbers, badges). */
 export const STACK_TERM = 'СТЭК';
@@ -23,6 +23,17 @@ export const APE_INDEX_TERM = 'Индекс рук';
 /** Replacement of the `Top Tube (ETT)` jargon. */
 export const ETT_TERM = 'ЕТТ (верхняя труба)';
 
+/** Popover title of the stack metric (`ⓘ` tooltip). */
+export const STACK_INFO_TITLE = 'Стэк (Stack)';
+/** Popover title of the reach metric (`ⓘ` tooltip). */
+export const REACH_INFO_TITLE = 'Рич (Reach)';
+/** Plain-Russian explanation behind the `СТЭК` `ⓘ` icon. */
+export const STACK_EXPLANATION =
+  'Вертикальное расстояние от центра каретки до верха рулевого стакана. Определяет высоту руля и то, насколько прямой или спортивной будет посадка.';
+/** Plain-Russian explanation behind the `РИЧ` `ⓘ` icon. */
+export const REACH_EXPLANATION =
+  'Горизонтальное расстояние от центра каретки до верха рулевого стакана. Определяет длину переднего треугольника и то, насколько далеко придётся тянуться к рулю.';
+
 /** Discipline pills, in display order. */
 export const DISCIPLINE_OPTIONS: readonly { id: Discipline; label: string }[] = [
   { id: 'road', label: 'Шоссе' },
@@ -37,21 +48,21 @@ export const DISCIPLINE_SENTENCE: Record<Discipline, string> = {
   mtb: 'МТБ',
 };
 
-/** Riding posture control → the flexibility bucket consumed by the math core. */
-export const POSTURE_OPTIONS: readonly { id: Flexibility; label: string }[] = [
-  { id: 'high', label: 'Спорт' },
-  { id: 'medium', label: 'Баланс' },
-  { id: 'low', label: 'Комфорт' },
+/** Riding posture presets — always visible, independent of Pro flexibility. */
+export const POSTURE_OPTIONS: readonly { id: Posture; label: string }[] = [
+  { id: 'sport', label: 'Спорт' },
+  { id: 'balance', label: 'Баланс' },
+  { id: 'comfort', label: 'Комфорт' },
 ];
 
 /**
  * Traffic-light colours of the posture control: `Спорт` rose, `Баланс` amber,
  * `Комфорт` emerald.
  */
-export const POSTURE_TONES: Record<Flexibility, string> = {
-  high: 'bg-[#EF4444] text-white shadow-sm',
-  medium: 'bg-[#F59E0B] text-white shadow-sm',
-  low: 'bg-[#10B981] text-white shadow-sm',
+export const POSTURE_TONES: Record<Posture, string> = {
+  sport: 'bg-[#EF4444] text-white shadow-sm',
+  balance: 'bg-[#F59E0B] text-white shadow-sm',
+  comfort: 'bg-[#10B981] text-white shadow-sm',
 };
 
 /** Pro-mode flexibility cards (mini-SVG icons live in `FitProControls`). */

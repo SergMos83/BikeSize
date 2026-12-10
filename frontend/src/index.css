@@ -14,6 +14,9 @@
   --c-border: #23262d;
   --c-ink: #f2f4f7;
   --c-muted: #8b9199;
+  /* Folder tabs: high-contrast outline + recessed tab-bar track. */
+  --c-tab-border: #383e4a;
+  --c-tab-track: #1b1f26;
   color-scheme: dark;
 }
 
@@ -24,6 +27,8 @@ html.theme-light {
   --c-border: #e3e6eb;
   --c-ink: #15181d;
   --c-muted: #5b626c;
+  --c-tab-border: #d1d5db;
+  --c-tab-track: #e5e7eb;
   color-scheme: light;
 }
 
@@ -101,22 +106,13 @@ body {
   opacity: 0.4;
 }
 
-/* Horizontal T-pose stretch of the silhouette arms (Pro mode arm span). */
-@keyframes arm-extend {
-  from {
-    transform: scaleX(0.86);
-    opacity: 0.45;
-  }
-  to {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-}
-
-.arm-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: arm-extend 0.45s ease-out;
+/*
+ * Silhouette body poses: the single continuous outline exists twice (hanging
+ * arms / horizontal T-pose) and the two groups cross-fade while «Размах рук»
+ * is dragged, so the arms morph instead of snapping.
+ */
+.silhouette-pose {
+  transition: opacity 0.28s ease;
 }
 
 .no-scrollbar {

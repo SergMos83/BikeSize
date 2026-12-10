@@ -7,6 +7,14 @@ export type FitMode = 'basic' | 'pro';
 /** Pro-mode flexibility buckets. */
 export type Flexibility = 'low' | 'medium' | 'high';
 
+/**
+ * Always-visible riding posture preset.
+ *
+ * Completely independent of the Pro-mode `flexibility`: the posture control is
+ * visible for every rider and contributes its own stack / reach correction.
+ */
+export type Posture = 'sport' | 'balance' | 'comfort';
+
 /** Available crank lengths (mm). */
 export type CrankLength = 165 | 170 | 172.5 | 175;
 
@@ -19,6 +27,8 @@ export interface RiderProfile {
   heightCm: number;
   inseamCm: number;
   isInseamEstimated: boolean;
+  /** Always-visible posture preset (`Баланс` when unset). */
+  posture?: Posture;
   /** Pro-mode optional fields. */
   flexibility?: Flexibility;
   armSpanCm?: number;
@@ -29,7 +39,8 @@ export interface RiderProfile {
 export type FitWarningCode =
   | 'EXTREME_HEIGHT'
   | 'DISPROPORTION_REACH_PRIORITY'
-  | 'ESTIMATED_INSEAM';
+  | 'ESTIMATED_INSEAM'
+  | 'ANOMALY_PROPORTIONS';
 
 /** Result of the client-side fit calculation. */
 export interface FitCalculationResult {
@@ -41,6 +52,8 @@ export interface FitCalculationResult {
   crankLengthMm: CrankLength;
   toeOverlapRisk: boolean;
   warnings: FitWarningCode[];
+  /** Extreme (Velomutant / Slenderman) proportions — excluded from B2B analytics. */
+  isAnomaly: boolean;
 }
 
 /** Frame geometry record mirroring the backend schema. */
@@ -154,4 +167,6 @@ export interface FrameComparisonSummary {
   reachDeltaMm: number;
   feelVerdict: string;
   riderFitVerdict: string | null;
+  /** Which contour is closer to the rider targets (`tie` within 5 mm). */
+  betterFrame: 'a' | 'b' | 'tie';
 }

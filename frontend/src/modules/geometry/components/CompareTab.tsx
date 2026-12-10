@@ -97,15 +97,18 @@ export function CompareTab({
   if (checked.blue && frameA) overlayFrames.push({ frame: frameA, accent: 'blue' });
   if (checked.orange && frameB) overlayFrames.push({ frame: frameB, accent: 'orange' });
 
-  const diagnostics = buildDiagnostics(
-    overlayFrames.map((item) => item.frame),
-    riderResult,
-  );
+  const diagnostics = buildDiagnostics(overlayFrames, riderResult);
   const comparison = frameA && frameB ? compareTwoFrames(frameA, frameB, riderResult) : null;
 
   const openTips = (frameId: string) => {
     const frame = frames.find((item) => item.id === frameId);
     if (frame) setSheet({ frame, tips: personalTips(frame, riderProfile, riderResult) });
+  };
+
+  /** «Вам лучше подойдёт…» tap → geometry sheet of the winning bike + tips. */
+  const openBetter = () => {
+    const better = comparison?.betterFrame === 'b' ? frameB : comparison?.betterFrame === 'a' ? frameA : null;
+    if (better) setSheet({ frame: better, tips: personalTips(better, riderProfile, riderResult) });
   };
 
   return (
@@ -164,6 +167,8 @@ export function CompareTab({
           stackDeltaMm={comparison.stackDeltaMm}
           reachDeltaMm={comparison.reachDeltaMm}
           riderFitVerdict={comparison.riderFitVerdict}
+          betterFrame={comparison.betterFrame}
+          onOpenBetter={openBetter}
         />
       ) : null}
 

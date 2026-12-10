@@ -50,8 +50,8 @@ export function VerticalSlider({
     'flex h-7 w-7 items-center justify-center rounded-full bg-soft text-sm font-bold text-ink ring-1 ring-line disabled:opacity-40';
 
   return (
-    <div className="flex w-14 flex-col items-center gap-1.5">
-      <p className="min-h-[28px] text-center text-[10px] font-semibold leading-tight text-muted">
+    <div className="flex w-[68px] shrink-0 flex-col items-center gap-1.5">
+      <p className="h-3 whitespace-nowrap text-center text-[9px] font-semibold leading-none tracking-tight text-muted">
         {label}
       </p>
       <p className={`text-xs font-black tabular-nums ${disabled ? 'text-muted' : 'text-accent'}`}>
@@ -90,7 +90,9 @@ export function VerticalSlider({
       >
         −
       </button>
-      {hint ? <p className="text-center text-[9px] leading-tight text-muted">{hint}</p> : null}
+      {hint ? (
+        <p className="whitespace-nowrap text-center text-[9px] leading-tight text-muted">{hint}</p>
+      ) : null}
     </div>
   );
 }

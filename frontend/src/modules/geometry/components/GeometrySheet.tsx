@@ -1,7 +1,18 @@
 import type { CatalogFrame } from '../types/geometry.types';
-import { ETT_TERM, REACH_TERM, STACK_TERM } from '../math/fitTerms';
+import {
+  ETT_TERM,
+  REACH_EXPLANATION,
+  REACH_INFO_TITLE,
+  REACH_TERM,
+  REACH_TERM_SENTENCE,
+  STACK_EXPLANATION,
+  STACK_INFO_TITLE,
+  STACK_TERM,
+  STACK_TERM_SENTENCE,
+} from '../math/fitTerms';
 import CommercialSlotCta from '../../commercial/components/CommercialSlotCta';
 import FrameInsight from './FrameInsight';
+import InfoTooltip from './InfoTooltip';
 
 export interface GeometrySheetProps {
   /** Frame currently inspected; the sheet renders nothing when `null`. */
@@ -11,11 +22,22 @@ export interface GeometrySheetProps {
   onClose: () => void;
 }
 
+/** Explanations attached to a metric cell (`ⓘ` tooltip). */
+interface MetricInfo {
+  title: string;
+  text: string;
+  label: string;
+  align?: 'start' | 'center' | 'end';
+}
+
 /** One metric cell of the geometry grid. */
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, info }: { label: string; value: string; info?: MetricInfo }) {
   return (
     <div className="rounded-xl bg-soft px-2 py-1.5 ring-1 ring-line">
-      <p className="text-[9px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+      <div className="flex items-start gap-1">
+        <p className="text-[9px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+        {info ? <InfoTooltip {...info} /> : null}
+      </div>
       <p className="text-[11px] font-bold tabular-nums leading-tight text-ink">{value}</p>
     </div>
   );
@@ -77,8 +99,25 @@ export function GeometrySheet({ frame, tips, onClose }: GeometrySheetProps) {
         <FrameInsight frame={frame} />
 
         <div className="grid grid-cols-3 gap-1.5">
-          <Metric label={STACK_TERM} value={`${frame.stackMm} мм`} />
-          <Metric label={REACH_TERM} value={`${frame.reachMm} мм`} />
+          <Metric
+            label={STACK_TERM}
+            value={`${frame.stackMm} мм`}
+            info={{
+              title: STACK_INFO_TITLE,
+              text: STACK_EXPLANATION,
+              label: `Что такое ${STACK_TERM_SENTENCE}`,
+            }}
+          />
+          <Metric
+            label={REACH_TERM}
+            value={`${frame.reachMm} мм`}
+            info={{
+              title: REACH_INFO_TITLE,
+              text: REACH_EXPLANATION,
+              label: `Что такое ${REACH_TERM_SENTENCE}`,
+              align: 'center',
+            }}
+          />
           <Metric label={ETT_TERM} value={`${frame.ettMm} мм`} />
         </div>
 

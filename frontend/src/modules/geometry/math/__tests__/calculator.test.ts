@@ -160,6 +160,44 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
   },
 ];
 
+describe('posture and flexibility stay independent', () => {
+  const base: RiderProfile = {
+    discipline: 'road',
+    heightCm: 178,
+    inseamCm: 83,
+    isInseamEstimated: false,
+  };
+
+  it('posture shifts the targets without touching the flexibility buckets', () => {
+    const neutral = calculateRiderFit(base);
+    const balance = calculateRiderFit({ ...base, posture: 'balance' });
+    const sport = calculateRiderFit({ ...base, posture: 'sport' });
+    const comfort = calculateRiderFit({ ...base, posture: 'comfort' });
+
+    // Default posture is `Баланс`, so an unset field behaves exactly like it.
+    expect(balance.targetStackMm).toBe(neutral.targetStackMm);
+    expect(balance.targetReachMm).toBe(neutral.targetReachMm);
+
+    expect(sport.targetStackMm).toBeLessThan(balance.targetStackMm);
+    expect(comfort.targetStackMm).toBeGreaterThan(balance.targetStackMm);
+    expect(sport.targetReachMm).toBeGreaterThan(comfort.targetReachMm);
+  });
+
+  it('flexibility and posture corrections add up independently', () => {
+    const neutral = calculateRiderFit(base);
+    const lowOnly = calculateRiderFit({ ...base, flexibility: 'low' });
+    const comfortOnly = calculateRiderFit({ ...base, posture: 'comfort' });
+    const both = calculateRiderFit({ ...base, flexibility: 'low', posture: 'comfort' });
+
+    const flexibilityDelta = lowOnly.targetStackMm - neutral.targetStackMm;
+    const postureDelta = comfortOnly.targetStackMm - neutral.targetStackMm;
+
+    expect(flexibilityDelta).not.toBe(0);
+    expect(postureDelta).not.toBe(0);
+    expect(both.targetStackMm - neutral.targetStackMm).toBe(flexibilityDelta + postureDelta);
+  });
+});
+
 describe('Geometry Fit Calculator — 15 Reference Profiles', () => {
   REFERENCE_PROFILES.forEach((tc) => {
     it(`[${tc.id}] ${tc.description}`, () => {

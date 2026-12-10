@@ -55,6 +55,9 @@ class MatchRequest(BaseModel):
     inseam_cm: float = Field(..., ge=0, le=120)
     target_stack_mm: int = Field(..., ge=400, le=800)
     target_reach_mm: int = Field(..., ge=300, le=600)
+    # Easter egg / test profiles (extreme proportions): stored with `is_anomaly`
+    # so B2B demand analytics can filter them out.
+    is_anomaly: bool = False
 
 
 class MatchedBikeDTO(BaseModel):

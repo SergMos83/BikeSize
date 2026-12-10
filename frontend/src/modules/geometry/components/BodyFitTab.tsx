@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { FitMode, MatchedBike, RiderProfile } from '../types/geometry.types';
 import type { FitResult } from '../math/calculator';
 import { DISCIPLINE_OPTIONS } from '../math/fitTerms';
@@ -22,14 +22,10 @@ export interface BodyFitTabProps {
   onOpenCatalog: () => void;
 }
 
-const MODE_OPTIONS: readonly { id: FitMode; label: string }[] = [
-  { id: 'basic', label: 'Базовый' },
-  { id: 'pro', label: 'Pro' },
-];
-
 /**
- * «Подбор размера» tab: discipline pills, basic / Pro toggle, garage profiles,
- * the symmetric measurement card, the one-tap controls and the results card.
+ * «Подбор размера» tab: discipline pills, garage profiles, the symmetric
+ * measurement card (its header holds the `Pro-режим` checkbox), the always-visible
+ * «Посадка» control and the results card.
  */
 export function BodyFitTab({
   profile,
@@ -43,10 +39,11 @@ export function BodyFitTab({
   const { hapticSelection } = useTelegram();
   const [mode, setMode] = useState<FitMode>('basic');
 
-  const selectMode = (next: FitMode) => {
-    setMode(next);
-    if (next === 'pro') trackEvent('pro_mode_opened');
-  };
+  /** `Pro-режим` checkbox of the «Замеры тела» card header. */
+  const togglePro = useCallback((next: boolean) => {
+    setMode(next ? 'pro' : 'basic');
+    if (next) trackEvent('pro_mode_opened');
+  }, []);
 
   return (
     <div className="space-y-3">
@@ -60,18 +57,10 @@ export function BodyFitTab({
         }}
       />
 
-      <SegmentedControl
-        options={MODE_OPTIONS}
-        value={mode}
-        ariaLabel="Режим подбора"
-        size="sm"
-        onChange={selectMode}
-      />
-
       <GarageProfileBar profile={profile} onApply={onChange} />
 
-      <MeasurementsCard profile={profile} mode={mode} onChange={onChange} />
-      <FitControls profile={profile} mode={mode} onChange={onChange} />
+      <MeasurementsCard profile={profile} mode={mode} onChange={onChange} onTogglePro={togglePro} />
+      <FitControls profile={profile} onChange={onChange} />
 
       <FitResultsCard
         profile={profile}

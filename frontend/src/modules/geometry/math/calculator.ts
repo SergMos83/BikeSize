@@ -3,6 +3,7 @@ import type {
   Discipline,
   FitCalculationResult,
   FitWarningCode,
+  Posture,
   RiderProfile,
 } from '../types/geometry.types';
 
@@ -34,6 +35,18 @@ const REACH_FACTORS: Record<Discipline, number> = { road: 3.15, gravel: 3.1, mtb
 /** Target reach intercepts (mm) per discipline. */
 const REACH_BASES: Record<Discipline, number> = { road: 88, gravel: 82, mtb: 105 };
 
+/**
+ * Always-visible posture preset → stack / reach correction (mm).
+ *
+ * Independent of the Pro `flexibility` buckets below: `Спорт` pulls the bars down
+ * and forward, `Комфорт` lifts them and shortens the reach.
+ */
+const POSTURE_DELTAS: Record<Posture, { s: number; r: number }> = {
+  sport: { s: -5, r: 5 },
+  balance: { s: 0, r: 0 },
+  comfort: { s: 5, r: -5 },
+};
+
 /** Returns the size step for `val`; values above every cut-off land on the last step. */
 const getStep = (val: number, cuts: number[]): number => {
   const i = cuts.findIndex((c) => val < c);
@@ -45,6 +58,31 @@ const pickCrankLength = (inseam: number): CrankLength =>
   inseam < 75 ? 165 : inseam <= 81 ? 170 : inseam <= 86 ? 172.5 : 175;
 
 /**
+ * Extreme body proportions that no stock frame can satisfy (Easter egg).
+ *
+ * A measured inseam above 55% or below 38% of the height, or an arm span that
+ * differs from the height by more than 25 cm, flags the rider as a
+ * «веломутант / Слендермен». Such profiles still get a real calculation, but the
+ * backend marks their analytics rows with `is_anomaly = True` so B2B demand data
+ * stays clean.
+ */
+export const ANOMALY_INSEAM_RATIO_HIGH = 0.55;
+export const ANOMALY_INSEAM_RATIO_LOW = 0.38;
+export const ANOMALY_APE_LIMIT_CM = 25;
+
+/** Returns `true` when the measured profile is far outside human proportions. */
+export function detectAnomaly(profile: RiderProfile): boolean {
+  const measured = !profile.isInseamEstimated && profile.inseamCm > 0 && profile.heightCm > 0;
+  const ratio = measured ? profile.inseamCm / profile.heightCm : 0;
+  const inseamOutlier =
+    measured && (ratio > ANOMALY_INSEAM_RATIO_HIGH || ratio < ANOMALY_INSEAM_RATIO_LOW);
+  const apeOutlier =
+    profile.armSpanCm !== undefined &&
+    Math.abs(profile.armSpanCm - profile.heightCm) > ANOMALY_APE_LIMIT_CM;
+  return inseamOutlier || apeOutlier;
+}
+
+/**
  * Computes the target fit for a rider profile.
  * Pure function: no I/O, no side effects.
  */
@@ -52,9 +90,11 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
   const warnings: FitWarningCode[] = [];
   const isEst = profile.isInseamEstimated || profile.inseamCm <= 0;
   const inseam = isEst ? profile.heightCm * 0.46 : profile.inseamCm;
+  const isAnomaly = detectAnomaly(profile);
 
   if (isEst) warnings.push('ESTIMATED_INSEAM');
   if (profile.heightCm < 150 || profile.heightCm > 205) warnings.push('EXTREME_HEIGHT');
+  if (isAnomaly) warnings.push('ANOMALY_PROPORTIONS');
 
   const torso = profile.heightCm - inseam;
   const flex =
@@ -63,18 +103,21 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
       : profile.flexibility === 'high'
         ? { s: -12, r: 8 }
         : { s: 0, r: 0 };
+  const posture = POSTURE_DELTAS[profile.posture ?? 'balance'];
   const ape = profile.armSpanCm ? (profile.armSpanCm - profile.heightCm) * 0.4 : 0;
 
   const discipline = profile.discipline;
-  const targetStackMm = Math.round(inseam * STACK_FACTORS[discipline] + flex.s);
+  const targetStackMm = Math.round(inseam * STACK_FACTORS[discipline] + flex.s + posture.s);
   const targetReachMm = Math.round(
-    torso * REACH_FACTORS[discipline] + REACH_BASES[discipline] + flex.r + ape,
+    torso * REACH_FACTORS[discipline] + REACH_BASES[discipline] + flex.r + posture.r + ape,
   );
 
   const stackIdx = getStep(inseam, INSEAM_CUTS);
+  const postureIdx = posture.r > 0 ? 1 : posture.r < 0 ? -1 : 0;
   const reachMetric =
     torso +
     ape / 3 +
+    postureIdx +
     (profile.flexibility === 'high' ? 3 : profile.flexibility === 'low' ? -2 : 0);
   const reachIdx = getStep(reachMetric, REACH_CUTS);
 
@@ -104,6 +147,7 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
     crankLengthMm: pickCrankLength(inseam),
     toeOverlapRisk,
     warnings,
+    isAnomaly,
     saddleHeightMm: Math.round(inseam * 10 * (discipline === 'mtb' ? 0.875 : 0.883)),
     stemRangeMm: discipline === 'mtb' ? [40, 60] : [90, 110],
   };

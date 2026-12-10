@@ -117,5 +117,7 @@ export function buildMatchPayload(profile: RiderProfile, result: FitResult) {
     inseam_cm: profile.isInseamEstimated ? 0 : profile.inseamCm,
     target_stack_mm: result.targetStackMm,
     target_reach_mm: result.targetReachMm,
+    /** Keeps Velomutant / Slenderman test runs out of the clean B2B analytics. */
+    is_anomaly: result.isAnomaly,
   };
 }
