@@ -6,10 +6,10 @@
  */
 
 /** Typed keys of the Vite environment this module reads. */
-type EnvKey = 'VITE_API_URL' | 'VITE_BOT_USERNAME';
+type EnvKey = 'VITE_API_URL' | 'VITE_BOT_USERNAME' | 'VITE_YM_COUNTER_ID';
 
 /** Reads a trimmed `import.meta.env` string; `''` when unset or not under Vite. */
-function readEnv(key: EnvKey): string {
+export function readEnvString(key: EnvKey): string {
   try {
     const value: unknown = import.meta.env[key];
     return typeof value === 'string' ? value.trim() : '';
@@ -17,6 +17,8 @@ function readEnv(key: EnvKey): string {
     return '';
   }
 }
+
+const readEnv = readEnvString;
 
 /** Base URL of the FastAPI backend (`VITE_API_URL`, local uvicorn by default). */
 export const API_URL = readEnv('VITE_API_URL') || 'http://localhost:8000';
@@ -36,3 +38,10 @@ export const BOT_USERNAME = readEnv('VITE_BOT_USERNAME') || 'BikeSizeBot';
  * frame-photo / feedback prompt (see `backend/app/bot/feedback.py`).
  */
 export const FRAME_FEEDBACK_BOT_URL = `https://t.me/${BOT_USERNAME}?start=frame`;
+
+/**
+ * Yandex Metrika counter id (`VITE_YM_COUNTER_ID`). Empty by default: the tag is
+ * then never loaded. `shared/analytics/metrika.ts` re-validates the value at call
+ * time (via `readEnvString`) and refuses anything that is not a plain numeric id.
+ */
+export const YM_COUNTER_ID = readEnvString('VITE_YM_COUNTER_ID');

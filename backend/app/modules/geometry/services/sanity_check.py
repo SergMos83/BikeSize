@@ -6,8 +6,38 @@ import re
 from typing import TypedDict
 
 SIZE_ORDER = ("XXXS", "XXS", "XS", "S", "M", "M/L", "L", "XL", "XXL")
-MONOTONIC_TOLERANCE_MM = 3
-STACK_BOUNDS, REACH_BOUNDS, ETT_BOUNDS = (430, 750), (310, 560), (460, 720)
+# Manufacturer catalogues mix the short and the long letter notation ("SM", "MD",
+# "LG"), so both spellings must land on the same ladder rung.
+SIZE_ALIASES = {
+    "XXXS": "XXXS",
+    "XXS": "XXS",
+    "XS": "XS",
+    "S": "S",
+    "SM": "S",
+    "SMALL": "S",
+    "M": "M",
+    "MD": "M",
+    "MED": "M",
+    "MEDIUM": "M",
+    "REG": "M",
+    "ML": "M/L",
+    "M/L": "M/L",
+    "L": "L",
+    "LG": "L",
+    "LARGE": "L",
+    "XL": "XL",
+    "XXL": "XXL",
+}
+SIZE_TOKEN_RE = re.compile(
+    r"^(?:" + "|".join(sorted(SIZE_ALIASES, key=len, reverse=True)) + r")\b"
+)
+WHEEL_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)?)\s+(.*)$")
+# Catalogue labels also put the wheel size in brackets: ``MD (27.5")``, ``S (29)``.
+WHEEL_SUFFIX_RE = re.compile(r"^(.*?)\s*\((\d+(?:\.\d+)?)\s*\"?\)$")
+# Published tables round to whole millimetres and some brands repeat a value
+# across two sizes, so a few millimetres of backwards drift is not a lie.
+MONOTONIC_TOLERANCE_MM = 5
+STACK_BOUNDS, REACH_BOUNDS, ETT_BOUNDS = (430, 750), (310, 560), (460, 715)
 STA_BOUNDS, HTA_BOUNDS = (68.0, 79.0), (62.0, 76.0)
 STACK_REACH_RATIO = 0.95
 
@@ -43,11 +73,33 @@ def _is_number(value: object) -> bool:
 
 def _size_rank(size_label: str) -> tuple[int, float]:
     """Sort key: letter sizes follow the ladder, numeric labels sort by prefix."""
-    label = size_label.strip().upper()
-    if label in SIZE_ORDER:
-        return (0, float(SIZE_ORDER.index(label)))
+    label = size_label.strip().upper().replace('"', "").strip()
+    canonical = SIZE_ALIASES.get(label, label)
+    if canonical in SIZE_ORDER:
+        return (0, float(SIZE_ORDER.index(canonical)))
+    token = SIZE_TOKEN_RE.match(label)
+    if token:
+        alias = SIZE_ALIASES[token.group()]
+        return (0, float(SIZE_ORDER.index(alias)))
     match = re.match(r"\d+(?:\.\d+)?", label)
     return (1, float(match.group())) if match else (2, 0.0)
+
+
+def _size_ladder(size_label: str) -> tuple[str, tuple[int, float]]:
+    """Split ``"27.5 M"`` / ``"MD (27.5\")"`` into its wheel group and size rank.
+
+    26" / 27.5" / 29" MTB lines are separate ladders: a ``29 M`` frame is smaller
+    than the ``27.5 L`` one, so sizes are only comparable inside a wheel group.
+    """
+    label = size_label.strip().upper()
+    wheel = ""
+    match = WHEEL_PREFIX_RE.match(label)
+    if match:
+        wheel, label = match.group(1), match.group(2)
+    match = WHEEL_SUFFIX_RE.match(label)
+    if match:
+        wheel, label = match.group(2), match.group(1)
+    return wheel, _size_rank(label)
 
 
 def _check_bounds(frame: dict, errors: list[str]) -> None:
@@ -82,16 +134,19 @@ def _check_angles(frame: dict, errors: list[str]) -> None:
 
 def _check_monotonicity(frames: list[dict], errors: list[str]) -> None:
     """Check 4: stack/reach must not shrink across an ascending size ladder."""
-    groups: dict[tuple[str, str], list[dict]] = {}
+    groups: dict[tuple[str, str, str], list[dict]] = {}
     for frame in frames:
         brand = str(frame.get("brand") or "").strip().lower()
         model = str(frame.get("model") or "").strip().lower()
-        groups.setdefault((brand, model), []).append(frame)
+        wheel = _size_ladder(str(frame.get("size_label") or ""))[0]
+        groups.setdefault((brand, model, wheel), []).append(frame)
 
     for family in groups.values():
         if len(family) < 2:
             continue
-        ordered = sorted(family, key=lambda f: _size_rank(str(f.get("size_label"))))
+        ordered = sorted(
+            family, key=lambda f: _size_ladder(str(f.get("size_label") or ""))[1]
+        )
         for prev, curr in zip(ordered, ordered[1:]):
             for field_name in ("stack_mm", "reach_mm"):
                 prev_value, curr_value = prev.get(field_name), curr.get(field_name)

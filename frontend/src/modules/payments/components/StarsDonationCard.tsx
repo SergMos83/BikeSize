@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTelegram } from '../../../shared/telegram/useTelegram';
 import { openStarsDonation } from '../services/stars';
+import { trackEvent } from '../../../shared/analytics/trackEvent';
 import { PRESET_STAR_AMOUNTS, type StarsDonationOutcome } from '../types/payments.types';
 
 /**
@@ -27,12 +28,12 @@ const OUTCOME_TEXT: Record<StarsDonationOutcome, string> = {
 /** Banner styling per outcome: the paid line is the only green one. */
 function bannerClass(outcome: StarsDonationOutcome): string {
   if (outcome === 'paid') {
-    return 'bg-emerald-50 text-emerald-800 ring-emerald-200';
+    return 'border-l-2 border-emerald-500 bg-soft text-ink';
   }
   if (outcome === 'failed' || outcome === 'error') {
-    return 'bg-rose-50 text-rose-700 ring-rose-200';
+    return 'border-l-2 border-rose-500 bg-soft text-ink';
   }
-  return 'bg-slate-50 text-slate-600 ring-slate-200';
+  return 'border-l-2 border-line bg-soft text-muted';
 }
 
 export function StarsDonationCard() {
@@ -44,6 +45,7 @@ export function StarsDonationCard() {
 
   const donate = (amountStars: number) => {
     if (isBusy) return;
+    trackEvent('donate_clicked', { stars_amount: amountStars });
     setPendingAmount(amountStars);
     setOutcome(null);
 
@@ -62,10 +64,10 @@ export function StarsDonationCard() {
   };
 
   return (
-    <section className="space-y-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <section className="space-y-2 rounded-2xl bg-card p-3 ring-1 ring-line">
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-slate-900">Поддержать проект звёздами</p>
-        <p className="text-xs text-slate-500">
+        <p className="text-[11px] font-semibold text-ink">Поддержать проект звёздами</p>
+        <p className="text-[10px] leading-snug text-muted">
           Подбор рамы бесплатный. Звёзды идут автору на новые обзоры и тесты геометрии
         </p>
       </div>
@@ -78,7 +80,7 @@ export function StarsDonationCard() {
             aria-busy={pendingAmount === amountStars}
             disabled={isBusy}
             onClick={() => donate(amountStars)}
-            className="rounded-xl border border-slate-300 bg-white px-2 py-2.5 text-sm font-semibold tabular-nums text-slate-900 transition active:bg-slate-50 disabled:opacity-50"
+            className="rounded-xl bg-soft px-2 py-2.5 text-xs font-semibold tabular-nums text-ink ring-1 ring-line transition active:opacity-80 disabled:opacity-50"
           >
             {pendingAmount === amountStars ? '…' : `${amountStars} ⭐️`}
           </button>
@@ -89,7 +91,7 @@ export function StarsDonationCard() {
         <p
           aria-live="polite"
           role="status"
-          className={`rounded-lg px-2.5 py-1.5 text-xs leading-snug ring-1 ${bannerClass(outcome)}`}
+          className={`rounded-lg px-2.5 py-1.5 text-[10px] leading-snug ${bannerClass(outcome)}`}
         >
           {OUTCOME_TEXT[outcome]}
         </p>

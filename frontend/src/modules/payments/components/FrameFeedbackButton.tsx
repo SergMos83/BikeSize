@@ -16,11 +16,11 @@ export function FrameFeedbackButton() {
       <button
         type="button"
         onClick={() => openTelegramUrl(FRAME_FEEDBACK_BOT_URL)}
-        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition active:bg-slate-50"
+        className="w-full rounded-xl bg-card px-4 py-2.5 text-xs font-semibold text-ink ring-1 ring-line transition active:opacity-80"
       >
         📸 Прислать фото рамы / Написать автору
       </button>
-      <p className="px-1 text-xs text-slate-500">
+      <p className="px-1 text-[10px] leading-snug text-muted">
         Откроется чат с ботом: пришлите фото рамы, ссылку на байк или вопрос — автору
       </p>
     </div>

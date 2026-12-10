@@ -95,6 +95,8 @@ class FrameCatalogItemDTO(BaseModel):
     claimed_max_height_cm: Optional[int] = None
     sta_deg: Optional[float] = None
     hta_deg: Optional[float] = None
+    is_current_market: bool = True
+    model_year: Optional[int] = None
 
 
 class FrameImportItem(BaseModel):
@@ -114,6 +116,8 @@ class FrameImportItem(BaseModel):
     standover_mm: Optional[int] = None
     wheelbase_mm: Optional[int] = None
     is_dream_benchmark: bool = False
+    is_current_market: bool = True
+    model_year: Optional[int] = Field(default=None, ge=1990, le=2030)
 
 
 class JsonImportRequest(BaseModel):

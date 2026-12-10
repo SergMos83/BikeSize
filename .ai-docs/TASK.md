@@ -20,3 +20,12 @@
 ### [T10] Frontend Integration (Matched Bikes & Badges UI)
 - **Files**: `frontend/src/modules/geometry/types/geometry.types.ts`, `frontend/src/modules/geometry/components/FitResultView.tsx`, `frontend/src/App.tsx`
 - **Scope**: Fetch real bike matches on rider metric changes (debounced 400 ms), render matched models list, expert brand badges, and pass real matched bike name into `DreamCardRequest`.
+
+### [T24] UI v2 visual system, real engines wiring & commercial slot
+- [x] Done — 22 new frontend files, `tsc` / 45 Vitest tests / `npm run build` green, every file in `frontend/src/` under 250 LOC (max 175).
+- **Files (new)**: `frontend/src/shared/theme/useTheme.ts`, `shared/ui/{SegmentedControl,ThemeToggle,VerticalSlider,Stepper}.tsx`, `modules/geometry/{math/fitTerms.ts, math/compareText.ts, services/mappers.ts, services/garageProfiles.ts, hooks/useBikeMatches.ts, hooks/useFrameCatalog.ts}`, `modules/geometry/components/{AppHeader,BodyFitTab,GarageProfileBar,MeasurementsCard,RiderSilhouette,HowToMeasureModal,FitControls,FitHighlights,FitWarnings,FitResultsCard,MatchList,DreamBikeBlock,StickySummaryBar,CompareTab,FrameSearchSelect,FrameInsight,CompareVerdict}.tsx`.
+- **Files (changed)**: `frontend/src/App.tsx` (UI v2 shell, dream-card PNG round-trip removed), `index.css` + `tailwind.config.js` + `index.html` (tokens, safe-area, theme-color), `shared/telegram/useTelegram.ts` (`colorScheme`, `themeChanged`, `openExternalUrl`), `modules/commercial/{services/slot.ts, components/CommercialSlotCta.tsx}` (`buildSlotUrl`, `postSlotClick`, `erid`), `modules/geometry/components/{BikeSvgVisualizer,ShareResultButton,FrameMarketBadge}.tsx`, `modules/payments/components/{StarsDonationCard,FrameFeedbackButton}.tsx`, `modules/geometry/types/geometry.types.ts` (`FitMode`).
+- **Files (deleted)**: `RiderInputForm.tsx`, `FitResultView.tsx`, `CompareBikesView.tsx`, `CatalogFrameControls.tsx` — superseded by the atomic UI v2 components.
+- **Scope**: Deep dark (`#0B0C0E` / `#15171B` / `#23262D`, accent `#2E8BE6`) + light theme synced with `Telegram.WebApp.colorScheme`; Telegram top safe area; Russian terminology (`СТЭК`, `РИЧ`, «Нога цепляет колесо (оверлап)», «Индекс рук», `ЕТТ (верхняя труба)`); Body Fit with garage profiles, 3-column measurement card, Pro controls and blue-border results card; searchable comparison tab with dual-frame overlay; server-driven commercial CTA with `erid`.
+- **Preserved**: `calculator.ts`, `comparator.ts`, `frameMarket.ts`, `stars.ts`, `trackEvent.ts` and all existing Vitest suites are untouched.
+

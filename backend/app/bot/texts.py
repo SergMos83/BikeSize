@@ -19,3 +19,18 @@ DONATION_THANKS = (
 ADMIN_MESSAGE_HEADER = "📩 Новое сообщение от {sender}:"
 
 ADMIN_PAYMENT_HEADER = "⭐ Донат {amount} Stars от {sender}."
+
+# --- Frame pre-moderation (two approval destinations) ---
+BUTTON_APPROVE_CURRENT = "✅ Одобрить в актуальные"
+BUTTON_APPROVE_ARCHIVE = "🗄 Одобрить в архив"
+
+APPROVED_CURRENT = "✅ Рама одобрена в актуальные."
+APPROVED_ARCHIVE = "🗄 Рама одобрена в архив / вторичка."
+FRAME_NOT_FOUND = "⚠️ Рама не найдена — возможно, её уже обработали."
+ADMIN_ONLY = "⚠️ Модерация доступна только автору."
+
+PENDING_HEADER = "🕓 Рамы на модерации: {count}"
+PENDING_EMPTY = "🕓 Нет рам, ожидающих модерации."
+PENDING_HINT = "Выберите, куда одобрить каждую раму."
+
+COMMAND_PENDING = "pending"

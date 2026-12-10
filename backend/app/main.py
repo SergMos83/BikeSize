@@ -10,6 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.bot.webhook import router as telegram_router
 from app.db.session import AsyncSessionLocal, init_db
+from app.modules.commercial.router import router as commercial_router
+from app.modules.commercial.services.slot_store import ensure_slot_config
 from app.modules.geometry.db.seed import seed_initial_frames
 from app.modules.geometry.router import router as geometry_router
 from app.modules.payments.router import router as payments_router
@@ -17,10 +19,11 @@ from app.modules.payments.router import router as payments_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Create tables and seed the frame catalog before serving traffic."""
+    """Create tables, seed the frame catalog and the commercial slot config."""
     await init_db()
     async with AsyncSessionLocal() as db:
         await seed_initial_frames(db)
+        await ensure_slot_config(db)
     yield
 
 
@@ -37,6 +40,7 @@ app.add_middleware(
 
 app.include_router(geometry_router)
 app.include_router(payments_router)
+app.include_router(commercial_router)
 app.include_router(telegram_router)
 
 

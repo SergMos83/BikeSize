@@ -10,8 +10,12 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import settings
+from app.db.sqlite_pragmas import configure_sqlite
 
 engine = create_async_engine(settings.DATABASE_URL, echo=False)
+
+# WAL + busy_timeout so concurrent writers queue instead of failing.
+configure_sqlite(engine.sync_engine)
 
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 

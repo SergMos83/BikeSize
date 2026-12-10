@@ -146,10 +146,10 @@ export function BikeSvgVisualizer({
       {!comparison && (
         <g fill="currentColor" fillOpacity="0.6" fontSize="10" fontFamily="inherit">
           <text x={BB.x + 4} y={(BB.y + frame.htTop.y) / 2} textAnchor="start">
-            Stack: {fmt(stackMm)} мм
+            СТЭК: {fmt(stackMm)} мм
           </text>
           <text x={(BB.x + frame.htTop.x) / 2} y={frame.htTop.y - 6} textAnchor="middle">
-            Reach: {fmt(reachMm)} мм
+            РИЧ: {fmt(reachMm)} мм
           </text>
           <text x={saddle.x - 16} y={saddle.y - 8} textAnchor="end">
             Седло: {fmt(saddleHeightMm)} мм

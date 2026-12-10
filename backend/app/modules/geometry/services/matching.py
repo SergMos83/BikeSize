@@ -74,12 +74,19 @@ def _abs_distance(req: MatchRequest):
     )
 
 
-def _approved_query(req: MatchRequest):
-    """Base query limited to the requested discipline and approved frames."""
-    return select(FrameGeometry).where(
+def _approved_query(req: MatchRequest, *, current_market_only: bool = True):
+    """Base query: requested discipline + approved frames.
+
+    ``current_market_only`` drops archive / secondary-market frames. Dream Bike
+    benchmark lookups pass ``False`` so classic reference frames keep working.
+    """
+    stmt = select(FrameGeometry).where(
         FrameGeometry.discipline == req.discipline.value,
         FrameGeometry.moderation_status == "approved",
     )
+    if current_market_only:
+        stmt = stmt.where(FrameGeometry.is_current_market.is_(True))
+    return stmt
 
 
 async def _find_candidates(
@@ -108,7 +115,7 @@ async def _find_dream_benchmark(
 ) -> FrameBenchmarkDTO | None:
     """Pick the Dream Bike benchmark whose geometry is closest to the targets."""
     stmt = (
-        _approved_query(req)
+        _approved_query(req, current_market_only=False)
         .where(FrameGeometry.is_dream_benchmark.is_(True))
         .order_by(_abs_distance(req))
         .limit(1)

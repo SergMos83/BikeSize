@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, DateTime, Float, Integer, String
+from sqlalchemy import BigInteger, Boolean, DateTime, Float, Integer, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
@@ -35,6 +35,17 @@ class FrameGeometry(Base):
     wheelbase_mm: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_dream_benchmark: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
+    )
+    # Market split: ``False`` marks archive / secondary-market frames that stay
+    # visible in the catalog but must never surface in Body Fit matching.
+    is_current_market: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+    )
+    model_year: Mapped[int | None] = mapped_column(
+        Integer, nullable=True, default=None
     )
     moderation_status: Mapped[str] = mapped_column(
         String(16), nullable=False, default="approved"

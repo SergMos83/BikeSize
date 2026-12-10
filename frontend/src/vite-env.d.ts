@@ -12,4 +12,9 @@ interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
   /** `@BotFather` bot name without `@` — host of the mini app and feedback sink. */
   readonly VITE_BOT_USERNAME?: string;
+  /**
+   * Yandex Metrika counter id (digits only). Unset = analytics disabled.
+   * Never put a Telegram user id or `initData` here.
+   */
+  readonly VITE_YM_COUNTER_ID?: string;
 }

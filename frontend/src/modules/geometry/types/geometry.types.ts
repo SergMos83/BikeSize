@@ -1,6 +1,9 @@
 /** Supported bike disciplines. */
 export type Discipline = 'road' | 'gravel' | 'mtb';
 
+/** UI v2 input depth of the Body Fit tab (`Pro` unlocks the extra metrics). */
+export type FitMode = 'basic' | 'pro';
+
 /** Pro-mode flexibility buckets. */
 export type Flexibility = 'low' | 'medium' | 'high';
 
@@ -57,6 +60,9 @@ export interface FrameGeometry {
   standoverMm?: number;
   wheelbaseMm?: number;
   isDreamBenchmark?: boolean;
+  /** Backend flag kept in snake_case: `false` marks archive / secondary-market frames. */
+  is_current_market: boolean;
+  model_year?: number | null;
 }
 
 /** Frame-to-frame delta + "Try on me" scoring output. */
@@ -113,6 +119,9 @@ export interface CatalogFrame {
   claimedMaxHeightCm: number | null;
   staDeg: number | null;
   htaDeg: number | null;
+  /** `false` renders the neutral «Архив / Вторичка» badge in the catalog. */
+  isCurrentMarket: boolean;
+  modelYear: number | null;
 }
 
 /** Plain-language breakdown of a single frame geometry. */

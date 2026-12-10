@@ -13,14 +13,29 @@ IMPORT_MODERATION_STATUS = "approved"
 
 
 async def _already_exists(
-    db: AsyncSession, brand: str, model: str, size_label: str
+    db: AsyncSession,
+    brand: str,
+    model: str,
+    size_label: str,
+    model_year: int | None,
 ) -> bool:
-    """Return ``True`` when the exact ``(brand, model, size_label)`` row exists."""
+    """Return ``True`` when ``(brand, model, size_label, model_year)`` already exists.
+
+    ``model_year`` is part of the key so the same brand/model/size can coexist for
+    several years (e.g. Welt G100 2026 current vs. the 2025 archive row). ``NULL``
+    years match only ``NULL`` rows — SQL ``=`` never matches ``NULL``.
+    """
+    year_filter = (
+        FrameGeometry.model_year.is_(None)
+        if model_year is None
+        else FrameGeometry.model_year == model_year
+    )
     stmt = (
         select(FrameGeometry.id)
         .where(FrameGeometry.brand == brand)
         .where(FrameGeometry.model == model)
         .where(FrameGeometry.size_label == size_label)
+        .where(year_filter)
         .limit(1)
     )
     return await db.scalar(stmt) is not None
@@ -45,7 +60,9 @@ async def import_frames_from_json(
     inserted = 0
     skipped_duplicates = 0
     for item in items:
-        if await _already_exists(db, item.brand, item.model, item.size_label):
+        if await _already_exists(
+            db, item.brand, item.model, item.size_label, item.model_year
+        ):
             skipped_duplicates += 1
             continue
         payload = item.model_dump(mode="json")

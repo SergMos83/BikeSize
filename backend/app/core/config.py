@@ -16,6 +16,16 @@ class Settings(BaseSettings):
     BOT_TOKEN: str = ""
     ADMIN_CHAT_ID: int = 0
     LLM_API_KEY: str = ""
+    BOT_USERNAME: str = "BikeSizeBot"
+
+    # Commercial slot defaults. They are seeded into ``commercial_slot_config``
+    # once (see ``app.modules.commercial.services.slot_store``); afterwards the
+    # DB row is the single source of truth and wins over these values.
+    COMMERCIAL_SLOT_IS_ACTIVE: bool = True
+    COMMERCIAL_SLOT_MODE: str = "b2b_pitch"
+    COMMERCIAL_SLOT_BUTTON_TEXT: str = ""
+    COMMERCIAL_SLOT_URL_TEMPLATE: str = ""
+    COMMERCIAL_SLOT_ERID_LABEL: str = ""
 
 
 settings = Settings()

@@ -2,13 +2,20 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B0C0E" />
     <title>Велогараж • Подбор рамы</title>
   </head>
   <body>
     <div id="root"></div>
     <!-- Telegram WebApp SDK: injects window.Telegram.WebApp (haptics, openInvoice, deep links). -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!--
+      Yandex Metrika is booted from src/shared/analytics/metrika.ts (PROD build +
+      numeric VITE_YM_COUNTER_ID only, sanitized `url` without #tgWebAppData).
+      Never paste the plain Yandex snippet here: it would also load in dev and
+      would send the Telegram launch hash to Webvisor.
+    -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

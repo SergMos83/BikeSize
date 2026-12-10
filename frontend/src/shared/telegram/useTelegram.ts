@@ -15,14 +15,21 @@ export type TelegramHapticNotification = 'success' | 'warning' | 'error';
 export interface TelegramWebApp {
   initData?: string;
   initDataUnsafe?: { user?: TelegramWebAppUser };
+  /** Active client color scheme (Bot API 7.x+). */
+  colorScheme?: 'light' | 'dark';
   HapticFeedback?: {
     selectionChanged?: () => void;
     notificationOccurred?: (type: TelegramHapticNotification) => void;
   };
   openTelegramLink?: (url: string) => void;
+  /** Opens an external http(s) link in the in-app browser. */
   openLink?: (url: string) => void;
   /** Bot API 8.x accepts a callback; older clients return nothing. */
   openInvoice?: (url: string, callback?: (status: string) => void) => void | Promise<string>;
+  onEvent?: (event: string, handler: () => void) => void;
+  offEvent?: (event: string, handler: () => void) => void;
+  ready?: () => void;
+  expand?: () => void;
 }
 
 /** Event fired in a plain browser when a Telegram deep-link cannot be opened. */
@@ -78,6 +85,26 @@ export function useTelegram() {
     [tg],
   );
 
+  /**
+   * Opens an external advertiser / partner URL. Inside Telegram the client's
+   * in-app browser (`openLink`) is used; a plain browser falls back to a tab.
+   */
+  const openExternalUrl = useCallback(
+    (url: string) => {
+      if (tg?.openLink) {
+        tg.openLink(url);
+        return;
+      }
+      if (typeof window === 'undefined') return;
+      try {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } catch {
+        /* webview blocked the tab — nothing else we can do */
+      }
+    },
+    [tg],
+  );
+
   const openTirePressureCalculator = useCallback(
     (discipline: string, bikeModel?: string) => {
       const params = new URLSearchParams({ startapp: `pressure_${discipline}` });
@@ -95,6 +122,7 @@ export function useTelegram() {
     hapticSelection,
     hapticNotification,
     openTelegramUrl,
+    openExternalUrl,
     openTirePressureCalculator,
   };
 }

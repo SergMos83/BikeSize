@@ -13,11 +13,20 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.bot import texts
 from app.bot.feedback import handle_message
-from app.bot.parsing import as_mapping, read_chat_id, read_message
+from app.bot.moderation import handle_callback_query, send_pending_report
+from app.bot.parsing import (
+    as_mapping,
+    parse_command,
+    read_chat_id,
+    read_message,
+    read_text,
+)
 from app.bot.payments import handle_successful_payment
 from app.bot.telegram_api import (
     TelegramApiCaller,
@@ -25,27 +34,39 @@ from app.bot.telegram_api import (
     safe_telegram_call,
 )
 from app.core.config import settings
+from app.db.session import get_db
 
 router = APIRouter(prefix="/api/v1/telegram", tags=["telegram"])
 
 
 @router.post("/webhook", summary="Telegram Bot API update sink")
-async def telegram_webhook(request: Request) -> JSONResponse:
+async def telegram_webhook(
+    request: Request, db: AsyncSession = Depends(get_db)
+) -> JSONResponse:
     """Handle one Telegram `Update` and always answer `{"ok": true}`."""
     try:
         update: Any = await request.json()
     except ValueError:
         update = None
 
-    handled = await dispatch_update(update, call_telegram_api)
+    handled = await dispatch_update(update, call_telegram_api, db)
     return JSONResponse({"ok": True, "handled": handled})
 
 
-async def dispatch_update(update: Any, call_api: TelegramApiCaller) -> str:
-    """Route one update: checkout confirmation, payment, then the feedback flow."""
+async def dispatch_update(
+    update: Any, call_api: TelegramApiCaller, db: AsyncSession
+) -> str:
+    """Route one update: moderation buttons, checkout, payment, feedback."""
     payload = as_mapping(update)
     if payload is None:
         return "ignored"
+
+    callback = as_mapping(payload.get("callback_query"))
+    if callback is not None:
+        # Admin pre-moderation: «Одобрить в актуальные» / «Одобрить в архив».
+        return await handle_callback_query(
+            callback, settings.ADMIN_CHAT_ID, call_api, db
+        )
 
     query = as_mapping(payload.get("pre_checkout_query"))
     query_id = query.get("id") if query is not None else None
@@ -73,6 +94,10 @@ async def dispatch_update(update: Any, call_api: TelegramApiCaller) -> str:
         sender = as_mapping(message.get("from"))
         sender_id = sender.get("id") if sender is not None else None
         if sender_id == admin_chat_id:
+            command = parse_command(read_text(message))
+            if command is not None and command[0] == texts.COMMAND_PENDING:
+                # `/pending` lists quarantined frames with both approval buttons.
+                return await send_pending_report(admin_chat_id, call_api, db)
             # The author's own messages are never echoed back to the admin chat.
             return "ignored"
     return await handle_message(message, admin_chat_id, chat_id, call_api)

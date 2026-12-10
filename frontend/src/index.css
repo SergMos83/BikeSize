@@ -1,3 +1,129 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * UI v2 theme tokens.
+ * Dark is the default (Telegram night scheme); `theme-light` on <html> flips the
+ * palette without touching any component class list.
+ */
+:root {
+  --c-bg: #0b0c0e;
+  --c-card: #15171b;
+  --c-soft: #1b1e24;
+  --c-border: #23262d;
+  --c-ink: #f2f4f7;
+  --c-muted: #8b9199;
+  color-scheme: dark;
+}
+
+html.theme-light {
+  --c-bg: #f2f3f5;
+  --c-card: #ffffff;
+  --c-soft: #edeff3;
+  --c-border: #e3e6eb;
+  --c-ink: #15181d;
+  --c-muted: #5b626c;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/*
+ * Telegram safe area: the native circular Close (X) button sits on top of the
+ * WebView. `--tg-safe-area-inset-top` is injected by the client, `env()` covers
+ * iOS notch / Android cutouts; 3rem is the minimum so the header never slides
+ * under the close button on clients that expose neither variable.
+ */
+.safe-top {
+  padding-top: max(
+    calc(env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + 12px),
+    3rem
+  );
+}
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+}
+
+/* Thin (4px) range track shared by the vertical body sliders. */
+.thin-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.thin-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--c-soft);
+}
+
+.thin-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 999px;
+  background: #2e8be6;
+  border: 2px solid var(--c-card);
+}
+
+.thin-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--c-soft);
+}
+
+.thin-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 999px;
+  background: #2e8be6;
+}
+
+.thin-range:disabled {
+  opacity: 0.4;
+}
+
+/* Horizontal T-pose stretch of the silhouette arms (Pro mode arm span). */
+@keyframes arm-extend {
+  from {
+    transform: scaleX(0.86);
+    opacity: 0.45;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.arm-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arm-extend 0.45s ease-out;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
