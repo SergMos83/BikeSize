@@ -1,6 +1,12 @@
 # AI Episodic Changelog
 Compressed history of completed features. Read this to understand past architectural decisions.
 
+## T33 — Bike-size mini app moved to `bikesizecalc.vercel.app`
+* Root cause of `/start` and `/size` still opening the old mini app: the address was hard-coded twice — `Settings.BIKESIZE_WEBAPP_URL` default (`core/config.py`) and `launcher.DEFAULT_BIKESIZE_WEBAPP_URL`, the fallback used whenever the `.env` value is not an absolute `https://` URL — so fixing only one left the other pointing at `bikesize.vercel.app`.
+* `backend/app/core/config.py`, `backend/app/bot/launcher.py`, `backend/.env.example` — the bike-size URL is now `https://bikesizecalc.vercel.app/` in all three places (setting default, fallback, template).
+* Verified: `backend/tests/smoke_bot_launcher.py` (13/13 PASS) and a direct probe — with no `BIKESIZE_WEBAPP_URL` in the environment, `settings.BIKESIZE_WEBAPP_URL`, `launcher.DEFAULT_BIKESIZE_WEBAPP_URL` and `launcher.bikesize_web_app_url()` all resolve to `https://bikesizecalc.vercel.app/`.
+* Note: a deployed host that still carries the old value in its own `BIKESIZE_WEBAPP_URL` env var wins over the code default, and already-sent messages keep their old keyboard — send `/start` again after deploying.
+
 ## T32 — Rich inline WebApp launcher tiles for `/start`, `/size`, `/tire`, `/feedback`
 * `backend/app/core/config.py` + `backend/.env.example` — two new settings: `BIKESIZE_WEBAPP_URL` (bike-size mini app, default `https://bikesize.vercel.app/`) and `TIRE_WEBAPP_URL` (Tire Pressure mini app, default `https://tire-pressure-calc.vercel.app/`).
 * `backend/app/bot/launcher.py` (new, 89 LOC) — the keyboard factory, mirroring the TirePressureCalc bot UX: `resolve_web_app_url` accepts an absolute `https://` URL only (a typo or `javascript:` in `.env` falls back to the built-in default instead of breaking `sendMessage`), `web_app_tile` emits `{"text", "web_app": {"url"}}` in a private chat and `{"text", "url"}` in a group (Telegram rejects `web_app` outside private chats), `build_start_keyboard` returns the three stacked rows (`🚲 Подобрать размер рамы` → `BIKESIZE_WEBAPP_URL`, `🛞 Давление в покрышках` → `TIRE_WEBAPP_URL`, `📸 Прислать фото рамы / Идея` → `callback_data: "feedback_prompt"`) and `build_launcher_keyboard` the single-tile `/size` / `/tire` card.

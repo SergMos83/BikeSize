@@ -19,7 +19,7 @@ from app.core.config import settings
 #: `callback_data` of the «📸 Прислать фото рамы / Идея» tile.
 FEEDBACK_CALLBACK_DATA = "feedback_prompt"
 
-DEFAULT_BIKESIZE_WEBAPP_URL = "https://bikesize.vercel.app/"
+DEFAULT_BIKESIZE_WEBAPP_URL = "https://bikesizecalc.vercel.app/"
 DEFAULT_TIRE_WEBAPP_URL = "https://tire-pressure-calc.vercel.app/"
 
 
