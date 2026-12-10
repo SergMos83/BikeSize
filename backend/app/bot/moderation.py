@@ -26,6 +26,9 @@ PENDING_STATUS = "pending"
 APPROVED_STATUS = "approved"
 MAX_PENDING_PER_MESSAGE = 10
 
+#: Webhook outcome for callback data this module does not own.
+IGNORED_OUTCOME = "moderation_ignored"
+
 #: action -> (is_current_market flag, admin confirmation text)
 DECISIONS: dict[str, tuple[bool, str]] = {
     ACTION_CURRENT: (True, texts.APPROVED_CURRENT),
@@ -128,7 +131,7 @@ async def handle_callback_query(
     parsed = parse_callback_data(callback.get("data"))
     if parsed is None:
         # Not our button: another handler (or nothing) owns this update.
-        return "moderation_ignored"
+        return IGNORED_OUTCOME
 
     is_admin = admin_chat_id > 0 and admin_chat_id in (chat_id, sender_id)
     if not is_admin:

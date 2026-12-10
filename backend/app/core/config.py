@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = ""
     BOT_USERNAME: str = "BikeSizeBot"
 
+    # Public HTTPS URLs of the two mini apps launched from the bot keyboards.
+    BIKESIZE_WEBAPP_URL: str = "https://bikesize.vercel.app/"
+    TIRE_WEBAPP_URL: str = "https://tire-pressure-calc.vercel.app/"
+
     # Commercial slot defaults. They are seeded into ``commercial_slot_config``
     # once (see ``app.modules.commercial.services.slot_store``); afterwards the
     # DB row is the single source of truth and wins over these values.

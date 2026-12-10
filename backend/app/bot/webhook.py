@@ -18,8 +18,12 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import texts
-from app.bot.feedback import handle_message
-from app.bot.moderation import handle_callback_query, send_pending_report
+from app.bot.feedback import handle_feedback_callback, handle_message
+from app.bot.moderation import (
+    IGNORED_OUTCOME as MODERATION_IGNORED,
+    handle_callback_query,
+    send_pending_report,
+)
 from app.bot.parsing import (
     as_mapping,
     parse_command,
@@ -64,9 +68,13 @@ async def dispatch_update(
     callback = as_mapping(payload.get("callback_query"))
     if callback is not None:
         # Admin pre-moderation: «Одобрить в актуальные» / «Одобрить в архив».
-        return await handle_callback_query(
+        outcome = await handle_callback_query(
             callback, settings.ADMIN_CHAT_ID, call_api, db
         )
+        if outcome != MODERATION_IGNORED:
+            return outcome
+        # Not a moderation button: the «📸 Прислать фото рамы / Идея» tile.
+        return await handle_feedback_callback(callback, call_api)
 
     query = as_mapping(payload.get("pre_checkout_query"))
     query_id = query.get("id") if query is not None else None

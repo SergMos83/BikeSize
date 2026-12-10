@@ -10,6 +10,9 @@ FRAME_COMMAND_PAYLOADS = frozenset({"feedback", "frame", "geometry"})
 
 IMAGE_DOCUMENT_MIME_PREFIX = "image/"
 
+#: `web_app` inline buttons are allowed in private chats only.
+PRIVATE_CHAT_TYPE = "private"
+
 
 def as_mapping(value: Any) -> Optional[Mapping[str, Any]]:
     """`value` as a mapping, or `None` when it is not a JSON object."""
@@ -40,6 +43,15 @@ def read_chat_id(message: Mapping[str, Any]) -> Optional[int]:
 def read_sender(message: Mapping[str, Any]) -> Optional[Mapping[str, Any]]:
     """Author of the message."""
     return as_mapping(message.get("from"))
+
+
+def read_chat_type(message: Mapping[str, Any]) -> str:
+    """`private`, `group`, … — decides whether a `web_app` tile is allowed."""
+    chat = as_mapping(message.get("chat"))
+    chat_type = chat.get("type") if chat is not None else None
+    if isinstance(chat_type, str) and chat_type:
+        return chat_type
+    return PRIVATE_CHAT_TYPE
 
 
 def read_text(message: Mapping[str, Any]) -> str:

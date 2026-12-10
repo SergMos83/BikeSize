@@ -2,21 +2,22 @@
 
 ## Infrastructure
 * `docker-compose.yml` — Main orchestration (FastAPI + Aiogram worker, PostgreSQL 16, Frontend).
-* `backend/.env.example` — Environment variables template (`BOT_TOKEN`, `ADMIN_CHAT_ID`, `DATABASE_URL`, `LLM_API_KEY`, `BOT_USERNAME`, `COMMERCIAL_SLOT_*`), read from the `backend/` working directory.
+* `backend/.env.example` — Environment variables template (`BOT_TOKEN`, `ADMIN_CHAT_ID`, `DATABASE_URL`, `LLM_API_KEY`, `BOT_USERNAME`, `BIKESIZE_WEBAPP_URL`, `TIRE_WEBAPP_URL`, `COMMERCIAL_SLOT_*`), read from the `backend/` working directory.
 * `frontend/.env.example` — Build-time frontend variables (`VITE_API_URL`, `VITE_BOT_USERNAME`, `VITE_YM_COUNTER_ID`, `VITE_TIRE_BOT_URL`) consumed by `frontend/src/shared/config/appConfig.ts`.
 
 ## Backend (`backend/app/`)
 * `main.py` — FastAPI application entry point, lifespan (starts Aiogram polling/webhook, seeds frames + the commercial slot config), CORS, router registration (`geometry`, `payments`, `commercial`, `telegram`).
-* `core/config.py` — App settings via `pydantic-settings` (Telegram, DB, LLM, `BOT_USERNAME`, `COMMERCIAL_SLOT_*` seed defaults).
+* `core/config.py` — App settings via `pydantic-settings` (Telegram, DB, LLM, `BOT_USERNAME`, `BIKESIZE_WEBAPP_URL` / `TIRE_WEBAPP_URL` mini app launch URLs, `COMMERCIAL_SLOT_*` seed defaults).
 * `core/security.py` — Telegram WebApp `initData` HMAC-SHA256 verification.
 * `db/session.py` — Async SQLAlchemy engine & `get_db` dependency; attaches the SQLite pragma listener on startup.
 * `db/sqlite_pragmas.py` — Connection listener running `PRAGMA journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout=5000` on every SQLite connection (concurrent analytics writes / webhooks never hit `database is locked`).
 * `bot/telegram_api.py` — Minimal Bot API transport over `httpx` (`call_telegram_api`, `safe_telegram_call`, `TelegramApiError`).
-* `bot/parsing.py` — Defensive readers for `Update` / `message` fields (sender, caption, image document, `/cmd` parsing).
-* `bot/texts.py` — User-facing bot texts (start instructions, frame-received confirmation, donation thank-you, admin headers).
-* `bot/feedback.py` — `/start`, `/start frame|feedback`, photo / image-document / text forwarding to `ADMIN_CHAT_ID`.
+* `bot/parsing.py` — Defensive readers for `Update` / `message` fields (sender, chat type, caption, image document, `/cmd` parsing).
+* `bot/texts.py` — User-facing bot texts (start welcome, launcher tile labels, size / tire cards, feedback prompt, frame-received confirmation, donation thank-you, admin headers).
+* `bot/launcher.py` — Inline WebApp launcher tiles: `resolve_web_app_url` (absolute `https://` only, else the built-in default), `web_app_tile` (`web_app` in private chats, plain `url` in groups), the three-row `/start` keyboard and the single-tile `/size` / `/tire` card (`FEEDBACK_CALLBACK_DATA = "feedback_prompt"`).
+* `bot/feedback.py` — `/start`, `/size`, `/tire`, `/feedback`, the `feedback_prompt` inline tile (`handle_feedback_callback` answers the press first) and photo / image-document / text forwarding to `ADMIN_CHAT_ID`.
 * `bot/payments.py` — `successful_payment` thank-you message plus Stars receipt to the author.
-* `bot/webhook.py` — `POST /api/v1/telegram/webhook`: answers `pre_checkout_query`, routes moderation callbacks and the admin `/pending` digest, then dispatches payments and feedback.
+* `bot/webhook.py` — `POST /api/v1/telegram/webhook`: answers `pre_checkout_query`, routes moderation callbacks (falling through to the feedback tile), the admin `/pending` digest, then payments and feedback.
 * `bot/moderation.py` — Admin pre-moderation over inline buttons: `mod:current:<id>` / `mod:archive:<id>` callback data, `apply_decision` (`approved` + market flag), `/pending` digest and the two-button keyboard («Одобрить в актуальные» / «Одобрить в архив»).
 * `modules/payments/services/stars.py` — Telegram Stars (`XTR`) `createInvoiceLink` call (1–2500 ⭐, default 50).
 * `modules/payments/schemas.py` — `CreateInvoiceRequest` / `CreateInvoiceResponse` (`{"invoiceLink": ...}`).
@@ -52,6 +53,7 @@
 * `backend/tests/smoke_commercial_slot.py` — Dependency-free async smoke test for the T22 commercial slot: WAL/`busy_timeout` pragmas, `.env` seeding, Cyrillic `{query}` encoding, `mode`/`erid_label` updates through `GET /api/v1/config/commercial-slot`, click logging via `/analytics/slot-click` and the `/api/v1/go` 302 (open-redirect guard, disabled slot → 503).
 * `backend/tests/commercial_helpers.py` — Shared T22 fixtures: throwaway SQLite DSN, deterministic `COMMERCIAL_SLOT_*` env, ASGI `httpx` client, click-log queries.
 * `backend/tests/smoke_anomaly_analytics.py` — Dependency-free T29 smoke test: `MatchRequest.is_anomaly` default, raw analytics insert defaulting to `false`, and `/match` logging `is_anomaly=True` for the Velomutant / Slenderman profile.
+* `backend/tests/smoke_bot_launcher.py` — Dependency-free T32 smoke test for the bot launcher tiles: `/start` three-row keyboard (size / tire `web_app` + `feedback_prompt`), `/size` and `/tire` single-tile cards, `/feedback` / `?start=frame` / inline-tile prompt with `answerCallbackQuery`, untouched photo / document / text forwarding, group chats getting plain `url` links, non-HTTPS `.env` fallback and the webhook fall-through from moderation.
 
 ## Frontend (`frontend/src/`)
 * `shared/telegram/useTelegram.ts` — Telegram WebApp SDK wrapper (`initData`, `colorScheme` + `themeChanged`, `selectionChanged` / `impactOccurred` haptics, `openTelegramUrl` deep links, `openExternalUrl` via `openLink`, Stars `openInvoice` typing). `openTirePressureCalculator(discipline)` opens `${TIRE_BOT_URL}?startapp=discipline_<discipline>` through `openTelegramLink` with a `window.open` fallback.
