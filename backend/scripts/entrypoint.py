@@ -10,12 +10,12 @@ Startup sequence (safe to repeat on every container start / restart):
 1. ``init_db()`` — ``Base.metadata.create_all`` adds missing tables only, it
    never drops anything, so analytics logs, clicks and user rows survive on a
    mounted persistent disk.
-2. ``seed_initial_frames`` — the 18 built-in frames are inserted only when the
-   catalog table is still empty.
+2. ``seed_initial_frames`` — the built-in frames (``INITIAL_FRAMES``) are inserted
+   only when the catalog table is still empty.
 3. ``scripts.load_seeds.main([])`` — every ``seeds/*.json`` catalog dump is
    imported through the standard pipeline (sanity gate + ``brand/model/size``
    dedupe), so a re-run on a populated DB imports nothing. Built-ins + dumps =
-   528 frames.
+   531 frames.
 4. ``ensure_slot_config`` — the single commercial slot row is seeded from env.
 5. ``uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`` (exec, so the
    container forwards SIGTERM to uvicorn).

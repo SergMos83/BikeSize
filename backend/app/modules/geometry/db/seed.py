@@ -43,7 +43,9 @@ def _frame(
     }
 
 
-# 18 real frames: 6 gravel, 6 road, 6 MTB (3 of them Dream Bike benchmarks).
+# 17 real frames: 6 gravel, 6 road, 5 MTB (3 of them Dream Bike benchmarks).
+# Tsunami SNM100 is not seeded here: it is a road/track frameset imported from
+# ``backend/seeds/tsunami.json`` (see ``scripts/load_seeds.py``).
 INITIAL_FRAMES: list[dict] = [
     # --- Gravel ---
     _frame("Shulz", "Wanderer", "gravel", "S",
@@ -80,8 +82,6 @@ INITIAL_FRAMES: list[dict] = [
            stack=612, reach=440, ett=600, lo=168, hi=178),
     _frame("Format", "1212", "mtb", "L",
            stack=628, reach=462, ett=625, lo=178, hi=188),
-    _frame("Tsunami", "SNM100 / MTB Pro", "mtb", "XL",
-           stack=645, reach=485, ett=650, lo=188, hi=198),
     _frame("Yeti", "ARC", "mtb", "M", dream=True,
            stack=612, reach=452, ett=612, lo=170, hi=181, sta=76.0, hta=67.0),
 ]
