@@ -69,30 +69,33 @@ export function MeasurementsCard({ profile, mode, onChange }: MeasurementsCardPr
         />
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-snug text-ink">
-        <input
-          type="checkbox"
-          checked={profile.isInseamEstimated}
-          onChange={(event) => patch({ isInseamEstimated: event.target.checked })}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-[#2E8BE6]"
-        />
-        <span>
-          Не знаю длину ног (инсим)
-          {profile.isInseamEstimated ? (
-            <span className="ml-1 text-muted">
-              — берем {estimatedInseamCm} см (46% роста), расчет приблизительный
-            </span>
-          ) : null}
-        </span>
-      </label>
+      <div className="flex items-start gap-2">
+        <label className="flex flex-1 cursor-pointer items-start gap-2 text-[11px] leading-snug text-ink">
+          <input
+            type="checkbox"
+            checked={profile.isInseamEstimated}
+            onChange={(event) => patch({ isInseamEstimated: event.target.checked })}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-[#2E8BE6]"
+          />
+          <span>
+            Не знаю длину ног (инсим)
+            {profile.isInseamEstimated ? (
+              <span className="ml-1 text-muted">
+                — берем {estimatedInseamCm} см (46% роста), расчет приблизительный
+              </span>
+            ) : null}
+          </span>
+        </label>
 
-      <button
-        type="button"
-        onClick={() => setHelpOpen(true)}
-        className="w-full rounded-xl bg-soft px-3 py-2 text-left text-[11px] font-semibold text-accent ring-1 ring-line active:opacity-80"
-      >
-        ? Как измерить с книгой
-      </button>
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          aria-label="Как измерить инсим с книгой"
+          className="shrink-0 rounded-full bg-soft px-2.5 py-1 text-[10px] font-semibold text-accent ring-1 ring-line active:opacity-80"
+        >
+          ? Как измерить
+        </button>
+      </div>
 
       <HowToMeasureModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </section>

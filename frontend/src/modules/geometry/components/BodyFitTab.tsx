@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { DreamBenchmark, FitMode, MatchedBike, RiderProfile } from '../types/geometry.types';
+import type { FitMode, MatchedBike, RiderProfile } from '../types/geometry.types';
 import type { FitResult } from '../math/calculator';
 import { DISCIPLINE_OPTIONS } from '../math/fitTerms';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
@@ -14,9 +14,12 @@ export interface BodyFitTabProps {
   profile: RiderProfile;
   result: FitResult;
   matches: MatchedBike[];
-  dreamBike: DreamBenchmark | null;
   isLoadingMatches: boolean;
   onChange: (next: RiderProfile) => void;
+  /** Top-3 row tap → «База и сравнение» with this bike in the blue slot. */
+  onSelectMatch: (bike: MatchedBike) => void;
+  /** «Посмотреть все подходящие модели» → catalog tab with «Под мой рост». */
+  onOpenCatalog: () => void;
 }
 
 const MODE_OPTIONS: readonly { id: FitMode; label: string }[] = [
@@ -25,16 +28,17 @@ const MODE_OPTIONS: readonly { id: FitMode; label: string }[] = [
 ];
 
 /**
- * «Подбор по телу»: discipline pills, basic / Pro toggle, garage profiles, the
- * symmetric measurement card, the one-tap controls and the results card.
+ * «Подбор размера» tab: discipline pills, basic / Pro toggle, garage profiles,
+ * the symmetric measurement card, the one-tap controls and the results card.
  */
 export function BodyFitTab({
   profile,
   result,
   matches,
-  dreamBike,
   isLoadingMatches,
   onChange,
+  onSelectMatch,
+  onOpenCatalog,
 }: BodyFitTabProps) {
   const { hapticSelection } = useTelegram();
   const [mode, setMode] = useState<FitMode>('basic');
@@ -73,8 +77,9 @@ export function BodyFitTab({
         profile={profile}
         result={result}
         matches={matches}
-        dreamBike={dreamBike}
         isLoadingMatches={isLoadingMatches}
+        onSelectMatch={onSelectMatch}
+        onOpenCatalog={onOpenCatalog}
       />
     </div>
   );

@@ -44,6 +44,16 @@ export const POSTURE_OPTIONS: readonly { id: Flexibility; label: string }[] = [
   { id: 'low', label: 'Комфорт' },
 ];
 
+/**
+ * Traffic-light colours of the posture control: `Спорт` rose, `Баланс` amber,
+ * `Комфорт` emerald.
+ */
+export const POSTURE_TONES: Record<Flexibility, string> = {
+  high: 'bg-[#EF4444] text-white shadow-sm',
+  medium: 'bg-[#F59E0B] text-white shadow-sm',
+  low: 'bg-[#10B981] text-white shadow-sm',
+};
+
 /** Pro-mode flexibility cards (mini-SVG icons live in `FitProControls`). */
 export const FLEXIBILITY_OPTIONS: readonly { id: Flexibility; label: string; hint: string }[] = [
   { id: 'low', label: 'Не достаю', hint: 'до пола' },

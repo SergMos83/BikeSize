@@ -12,6 +12,9 @@ export interface TelegramWebAppUser {
 /** Haptic notification kinds exposed by the client. */
 export type TelegramHapticNotification = 'success' | 'warning' | 'error';
 
+/** Haptic impact strength exposed by the client (`impactOccurred`). */
+export type TelegramHapticImpact = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft';
+
 export interface TelegramWebApp {
   initData?: string;
   initDataUnsafe?: { user?: TelegramWebAppUser };
@@ -19,6 +22,7 @@ export interface TelegramWebApp {
   colorScheme?: 'light' | 'dark';
   HapticFeedback?: {
     selectionChanged?: () => void;
+    impactOccurred?: (style: TelegramHapticImpact) => void;
     notificationOccurred?: (type: TelegramHapticNotification) => void;
   };
   openTelegramLink?: (url: string) => void;
@@ -51,6 +55,14 @@ export function useTelegram() {
   const hapticSelection = useCallback(() => {
     tg?.HapticFeedback?.selectionChanged?.();
   }, [tg]);
+
+  /** Light impact for the measurement steppers (`impactOccurred('light')`). */
+  const hapticImpact = useCallback(
+    (style: TelegramHapticImpact = 'light') => {
+      tg?.HapticFeedback?.impactOccurred?.(style);
+    },
+    [tg],
+  );
 
   const hapticNotification = useCallback(
     (type: TelegramHapticNotification) => {
@@ -120,6 +132,7 @@ export function useTelegram() {
     user,
     initData,
     hapticSelection,
+    hapticImpact,
     hapticNotification,
     openTelegramUrl,
     openExternalUrl,

@@ -124,6 +124,22 @@ export interface CatalogFrame {
   modelYear: number | null;
 }
 
+/**
+ * One `brand + model + model_year` family: every size of the same bike.
+ * The cascading «Бренд → Модель (год)» picker selects a family, the big size
+ * stepper then walks through `sizes` (ascending by stack).
+ */
+export interface FrameFamily {
+  /** `${brand}|${model}|${modelYear}` — stable key for selects / state. */
+  key: string;
+  brand: string;
+  model: string;
+  modelYear: number | null;
+  discipline: Discipline;
+  isCurrentMarket: boolean;
+  sizes: CatalogFrame[];
+}
+
 /** Plain-language breakdown of a single frame geometry. */
 export interface FrameExplanation {
   realHeightRangeCm: [number, number];

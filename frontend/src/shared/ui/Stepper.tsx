@@ -1,3 +1,5 @@
+import { useTelegram } from '../telegram/useTelegram';
+
 export interface StepperProps {
   id: string;
   label: string;
@@ -8,6 +10,11 @@ export interface StepperProps {
   /** Unit shown next to the value (e.g. `EU`). */
   unit?: string;
   hint?: string;
+  /**
+   * Haptic style of the `−` / `+` buttons: body measurements use a light impact,
+   * frame sizes use `selectionChanged()`.
+   */
+  haptic?: 'impact' | 'selection';
   onChange: (next: number) => void;
 }
 
@@ -21,9 +28,17 @@ export function Stepper({
   step = 1,
   unit,
   hint,
+  haptic = 'selection',
   onChange,
 }: StepperProps) {
-  const set = (next: number) => onChange(Math.min(max, Math.max(min, Math.round(next))));
+  const { hapticImpact, hapticSelection } = useTelegram();
+  const pulse = () => (haptic === 'impact' ? hapticImpact('light') : hapticSelection());
+  const set = (next: number) => {
+    const clamped = Math.min(max, Math.max(min, Math.round(next)));
+    if (clamped === value) return;
+    pulse();
+    onChange(clamped);
+  };
   const buttonClass =
     'flex h-9 w-9 items-center justify-center rounded-lg bg-soft text-lg font-bold text-ink ring-1 ring-line disabled:opacity-40';
 

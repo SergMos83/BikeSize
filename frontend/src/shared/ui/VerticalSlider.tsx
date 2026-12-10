@@ -1,3 +1,5 @@
+import { useTelegram } from '../telegram/useTelegram';
+
 export interface VerticalSliderProps {
   id: string;
   label: string;
@@ -37,8 +39,10 @@ export function VerticalSlider({
   hint,
   onChange,
 }: VerticalSliderProps) {
+  const { hapticImpact } = useTelegram();
   const nudge = (delta: number) => {
     if (disabled) return;
+    hapticImpact('light');
     onChange(clampToStep(value + delta, min, max, step));
   };
 

@@ -1,66 +1,99 @@
-import type { DreamBenchmark, MatchedBike, RiderProfile } from '../types/geometry.types';
+import type { MatchedBike, RiderProfile } from '../types/geometry.types';
 import type { FitResult } from '../math/calculator';
 import { REACH_TERM, STACK_TERM } from '../math/fitTerms';
 import { useTelegram } from '../../../shared/telegram/useTelegram';
-import ShareResultButton from './ShareResultButton';
+import { useCommercialSlot } from '../../commercial/hooks/useCommercialSlot';
 import FitHighlights from './FitHighlights';
 import MatchList from './MatchList';
-import DreamBikeBlock from './DreamBikeBlock';
-import CommercialSlotCta from '../../commercial/components/CommercialSlotCta';
+import ShareResultButton from './ShareResultButton';
 
 export interface FitResultsCardProps {
   profile: RiderProfile;
   result: FitResult;
   matches: MatchedBike[];
-  dreamBike: DreamBenchmark | null;
   isLoadingMatches: boolean;
+  /** Row tap → «База и сравнение» with the bike preselected in the blue slot. */
+  onSelectMatch: (bike: MatchedBike) => void;
+  /** «Посмотреть все подходящие модели» → catalog tab with «Под мой рост». */
+  onOpenCatalog: () => void;
 }
 
+/** DOM id the sticky summary pill scrolls to. */
+export const RESULTS_ID = 'fit-results';
+
 /**
- * The blue-bordered results card: geometry highlights, live matches, the Dream
- * Bike pairing, the commercial slot, the tire-pressure deep link and the
- * copy-for-chat action.
+ * The blue-bordered results card.
+ *
+ * Big СТЭК / РИЧ numbers, the size badge and the blueprint bike, the top-3
+ * matching bikes with their `💸` market buttons, the 50 / 50 tire pressure and
+ * share row. The old «Байк мечты» box is gone — the catalog tab covers it.
  */
 export function FitResultsCard({
   profile,
   result,
   matches,
-  dreamBike,
   isLoadingMatches,
+  onSelectMatch,
+  onOpenCatalog,
 }: FitResultsCardProps) {
   const { openTirePressureCalculator } = useTelegram();
-  const top = matches[0];
+  const slot = useCommercialSlot();
+
+  const openMarket = (bike: MatchedBike) =>
+    slot.openGo({
+      brand: bike.brand,
+      model: bike.model,
+      size: bike.sizeLabel,
+      discipline: profile.discipline,
+    });
+
+  const eridCaption =
+    slot.isActive && slot.eridLabel
+      ? `Иконка 💸 — поиск модели на Яндекс Маркете. ${slot.eridLabel}`
+      : undefined;
 
   return (
-    <section id="fit-results" className="scroll-mt-4 space-y-3 rounded-2xl border border-accent bg-card p-3">
+    <section
+      id={RESULTS_ID}
+      className="scroll-mt-4 space-y-3 rounded-2xl border border-accent bg-card p-3"
+    >
       <FitHighlights profile={profile} result={result} />
 
-      <div className="space-y-3">
-        <MatchList matches={matches} isLoading={isLoadingMatches} />
-        <DreamBikeBlock dreamBike={dreamBike} />
-
-        <CommercialSlotCta
-          brand={top?.brand ?? ''}
-          model={top?.model ?? ''}
-          size={top?.sizeLabel ?? result.recommendedSizeLabel}
-          discipline={profile.discipline}
+      <div className="space-y-1.5 border-t border-line pt-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+          Подходящие модели из базы
+        </p>
+        <MatchList
+          matches={matches}
+          isLoading={isLoadingMatches}
+          onSelect={onSelectMatch}
+          onCpa={slot.isActive ? openMarket : undefined}
+          caption={eridCaption}
         />
-
-        <div className="space-y-2 border-t border-line pt-2">
-          <button
-            type="button"
-            onClick={() => openTirePressureCalculator(profile.discipline)}
-            className="w-full rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white active:opacity-90"
-          >
-            Рассчитать давление в покрышках
-          </button>
-          <ShareResultButton profile={profile} result={result} topMatch={top} />
-          <p className="px-1 text-[10px] leading-snug text-muted">
-            {STACK_TERM} и {REACH_TERM} — целевые миллиметры рамы: с ними можно искать любую
-            модель в магазине, даже если ее нет в нашей базе
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onOpenCatalog}
+          className="w-full py-1 text-left text-[11px] font-semibold text-accent active:opacity-80"
+        >
+          Посмотреть все подходящие модели →
+        </button>
       </div>
+
+      <div className="grid grid-cols-2 gap-2 border-t border-line pt-2">
+        <button
+          type="button"
+          onClick={() => openTirePressureCalculator(profile.discipline)}
+          className="rounded-xl bg-accent px-2 py-2.5 text-[11px] font-semibold leading-tight text-white active:opacity-90"
+        >
+          Давление в шинах
+        </button>
+        <ShareResultButton profile={profile} result={result} topMatch={matches[0]} />
+      </div>
+
+      <p className="px-1 text-[10px] leading-snug text-muted">
+        {STACK_TERM} и {REACH_TERM} — целевые миллиметры рамы: с ними можно искать любую модель в
+        магазине, даже если её нет в нашей базе
+      </p>
     </section>
   );
 }

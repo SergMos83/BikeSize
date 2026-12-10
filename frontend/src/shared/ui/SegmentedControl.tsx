@@ -12,12 +12,19 @@ export interface SegmentedControlProps<T extends string> {
   ariaLabel: string;
   /** `sm` for the compact in-card switches. */
   size?: 'sm' | 'md';
+  /**
+   * Per-option active colours (traffic-light posture control).
+   * Missing entries fall back to the neutral card pill.
+   */
+  tones?: Partial<Record<T, string>>;
 }
 
 /**
- * Pill-style single-choice switcher used for discipline, mode, posture and the
- * two top-level tabs. Columns are computed from the option count, so the same
- * atom fits 2 / 3 / 4 choices without extra classes.
+ * Merged full-width pill switcher used for discipline, mode and posture.
+ *
+ * Segments share one rounded container and sit flush against each other (no
+ * gaps), so the group reads as a single control. Columns are computed from the
+ * option count, so the same atom fits 2 / 3 / 4 choices without extra classes.
  */
 export function SegmentedControl<T extends string>({
   options,
@@ -25,17 +32,19 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   size = 'md',
+  tones,
 }: SegmentedControlProps<T>) {
-  const pad = size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-2 py-2 text-xs';
+  const pad = size === 'sm' ? 'px-2 py-1.5 text-[11px]' : 'px-2 py-2 text-xs';
+  const neutralActive = 'bg-card text-ink shadow-sm ring-1 ring-line';
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="grid gap-1 rounded-xl bg-soft p-1 ring-1 ring-line"
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      className="flex w-full items-stretch overflow-hidden rounded-xl bg-soft p-1 ring-1 ring-line"
     >
       {options.map((option) => {
         const active = option.id === value;
+        const activeClass = (tones?.[option.id] ?? neutralActive).trim();
         return (
           <button
             key={option.id}
@@ -43,8 +52,8 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(option.id)}
-            className={`rounded-lg font-semibold transition ${pad} ${
-              active ? 'bg-card text-ink shadow-sm ring-1 ring-line' : 'text-muted active:text-ink'
+            className={`flex-1 rounded-lg text-center font-semibold leading-tight transition ${pad} ${
+              active ? activeClass : 'text-muted active:text-ink'
             }`}
           >
             {option.label}

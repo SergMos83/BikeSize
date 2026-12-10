@@ -3,6 +3,9 @@
 /** Neutral badge copy for archive / secondary-market frames. */
 export const ARCHIVE_BADGE_LABEL = 'Архив / Вторичка';
 
+/** Short form of the same badge (narrow dropdown hints / chips). */
+export const ARCHIVE_SHORT_LABEL = 'Архив';
+
 /** English equivalent of the badge (kept for future locale switching). */
 export const ARCHIVE_BADGE_LABEL_EN = 'Archive / Used';
 

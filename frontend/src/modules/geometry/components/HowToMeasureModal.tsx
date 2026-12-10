@@ -10,6 +10,37 @@ const STEPS = [
   'Запишите результат в сантиметрах — это и есть инсим (длина ноги по внутренней стороне).',
 ];
 
+/** Small SVG guide: standing figure against a wall, book at the crotch level. */
+function BookGuide() {
+  return (
+    <svg viewBox="0 0 220 110" className="h-auto w-full text-ink" role="img" aria-label="Схема замера инсима с книгой">
+      <line x1="8" y1="102" x2="212" y2="102" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" />
+      <line x1="18" y1="8" x2="18" y2="102" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" strokeDasharray="4 3" />
+
+      <circle cx="120" cy="18" r="7" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="2" />
+      <polyline
+        points="120,25 120,52 106,102"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.7"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <polyline points="120,52 132,102" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="2.6" />
+
+      <rect x="100" y="60" width="44" height="6" rx="1.5" fill="#2E8BE6" fillOpacity="0.85" />
+      <line x1="96" y1="63" x2="146" y2="63" stroke="#2E8BE6" strokeOpacity="0.5" strokeWidth="1" strokeDasharray="3 3" />
+
+      <line x1="70" y1="102" x2="70" y2="63" stroke="#2E8BE6" strokeWidth="1.6" strokeDasharray="4 3" />
+      <line x1="66" y1="102" x2="74" y2="102" stroke="#2E8BE6" strokeWidth="1.6" />
+      <line x1="66" y1="63" x2="74" y2="63" stroke="#2E8BE6" strokeWidth="1.6" />
+      <text x="76" y="88" fill="currentColor" fillOpacity="0.65" fontSize="9">
+        инсим
+      </text>
+    </svg>
+  );
+}
+
 /** «? Как измерить с книгой» — modal instructions for the inseam measurement. */
 export function HowToMeasureModal({ open, onClose }: HowToMeasureModalProps) {
   if (!open) return null;
@@ -36,6 +67,7 @@ export function HowToMeasureModal({ open, onClose }: HowToMeasureModalProps) {
             ✕
           </button>
         </div>
+        <BookGuide />
         <ol className="space-y-2">
           {STEPS.map((step, index) => (
             <li key={step} className="flex gap-2 text-[11px] leading-snug text-muted">

@@ -76,16 +76,18 @@ function createProfileId(): string {
 }
 
 /**
- * Saves `profile` as a new garage slot. Once the garage is full the oldest
- * profile is replaced, so one tap always produces a visible result.
+ * Saves `profile` as a new garage slot under `name` (defaults to the first free
+ * fixed title). Once the garage is full the oldest profile is replaced, so one
+ * tap always produces a visible result.
  */
 export function upsertGarageProfile(
   profiles: GarageProfile[],
   profile: RiderProfile,
+  name?: string,
 ): GarageProfile[] {
   const next: GarageProfile = {
     id: createProfileId(),
-    name: nextProfileName(profiles),
+    name: (name ?? '').trim() || nextProfileName(profiles),
     profile: { ...profile },
     savedAt: Date.now(),
   };

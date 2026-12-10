@@ -17,9 +17,13 @@ interface MetricProps {
 /** One cell of the saddle / cranks / stem grid. */
 function Metric({ label, value }: MetricProps) {
   return (
-    <div className="rounded-xl bg-soft px-2 py-2 ring-1 ring-line">
-      <p className="text-[9px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="text-xs font-bold tabular-nums leading-tight text-ink">{value}</p>
+    <div className="flex flex-col items-center rounded-xl bg-soft px-2 py-2 text-center ring-1 ring-line">
+      <p className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-wide text-muted">
+        {label}
+      </p>
+      <p className="whitespace-nowrap text-sm font-bold leading-tight tabular-nums text-ink">
+        {value}
+      </p>
     </div>
   );
 }
@@ -87,9 +91,9 @@ export function FitHighlights({ profile, result }: FitHighlightsProps) {
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <Metric label="Седло" value={`${result.saddleHeightMm} мм`} />
-        <Metric label="Шатуны" value={`${result.crankLengthMm} мм`} />
-        <Metric label="Вынос" value={`${result.stemRangeMm[0]}–${result.stemRangeMm[1]} мм`} />
+        <Metric label="Седло, мм" value={`${result.saddleHeightMm}`} />
+        <Metric label="Шатуны, мм" value={`${result.crankLengthMm}`} />
+        <Metric label="Вынос, мм" value={`${result.stemRangeMm[0]}–${result.stemRangeMm[1]}`} />
       </div>
 
       <FitWarnings result={result} />

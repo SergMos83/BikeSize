@@ -6,6 +6,7 @@ import {
   APE_INDEX_TERM,
   FLEXIBILITY_OPTIONS,
   POSTURE_OPTIONS,
+  POSTURE_TONES,
   apeIndexCm,
 } from '../math/fitTerms';
 
@@ -57,6 +58,7 @@ export function FitControls({ profile, mode, onChange }: FitControlsProps) {
           value={flexibility}
           ariaLabel="Посадка"
           size="sm"
+          tones={POSTURE_TONES}
           onChange={(next) => {
             hapticSelection();
             patch({ flexibility: next });
@@ -146,6 +148,7 @@ export function FitControls({ profile, mode, onChange }: FitControlsProps) {
             min={35}
             max={48}
             unit="EU"
+            haptic="impact"
             hint="Влияет на длину шатунов и риск оверлапа"
             onChange={(next) => patch({ shoeSizeEu: next })}
           />
