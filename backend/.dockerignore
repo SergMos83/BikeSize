@@ -1,0 +1,43 @@
+# =============================================================================
+# Backend build context — only app/, scripts/, seeds/ and requirements.txt are
+# needed inside the image. The container seeds its own SQLite database, so no
+# local runtime artefacts or secrets ever enter the build.
+# =============================================================================
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Bytecode / caches
+__pycache__/
+*.pyc
+*.pyo
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.eggs/
+
+# Local SQLite databases and their WAL sidecars
+*.db*
+*.sqlite
+*.sqlite3
+
+# Secrets — injected at runtime by the host (Render env vars / docker -e)
+.env
+.env*
+*.env
+
+# Tests and local tooling
+tests/
+
+# Docs / editor noise
+*.md
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
