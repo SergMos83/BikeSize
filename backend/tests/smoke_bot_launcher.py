@@ -12,6 +12,9 @@ Covers the acceptance criteria (pytest is not installed in the venv):
 4. Photos / image documents / plain text are still forwarded to `ADMIN_CHAT_ID`.
 5. Only private chats get `web_app`; groups get a plain `url` button, and a
    non-HTTPS URL in `.env` falls back to the built-in default.
+6. The author (`ADMIN_CHAT_ID`) may run `/start`, `/size`, `/tire`, `/feedback`
+   and `/help` to test the tiles, while his plain text / photos stay ignored so
+   forwarded reports never loop back.
 """
 
 from __future__ import annotations
@@ -38,9 +41,10 @@ TIRE_URL = "https://tires.example.app/"
 
 
 def use_test_urls() -> None:
-    """Deterministic mini app URLs instead of whatever `.env` holds."""
+    """Deterministic mini app URLs / admin id instead of whatever `.env` holds."""
     settings.BIKESIZE_WEBAPP_URL = SIZE_URL
     settings.TIRE_WEBAPP_URL = TIRE_URL
+    settings.ADMIN_CHAT_ID = ADMIN_ID
 
 
 def message(
@@ -183,6 +187,66 @@ async def test_unsafe_url_falls_back() -> None:
     assert urls == [launcher.DEFAULT_BIKESIZE_WEBAPP_URL, launcher.DEFAULT_TIRE_WEBAPP_URL]
 
 
+async def test_admin_runs_launcher_and_help_commands() -> None:
+    """Criterion 6: the author may test every tile from `ADMIN_CHAT_ID`."""
+    from app.bot.webhook import dispatch_update
+
+    expected = (
+        ("/start", "start"),
+        ("/size", "size"),
+        ("/tire", "tire"),
+        ("/feedback", "feedback_prompt"),
+        ("/help", "help"),
+    )
+    for command, outcome_name in expected:
+        api = FakeApi()
+        outcome = await dispatch_update(
+            {"message": message(command, chat_id=ADMIN_ID)},
+            api,
+            None,  # type: ignore[arg-type]
+        )
+        assert outcome == outcome_name, (command, outcome)
+        assert len(api.payloads("sendMessage")) == 1, (command, api.calls)
+
+    api = FakeApi()
+    await dispatch_update(
+        {"message": message("/start", chat_id=ADMIN_ID)}, api, None  # type: ignore[arg-type]
+    )
+    card = api.payloads("sendMessage")[0]
+    assert card["text"] == texts.START_WELCOME
+    rows = card["reply_markup"]["inline_keyboard"]
+    assert rows[0][0] == {"text": texts.BUTTON_START_SIZE, "web_app": {"url": SIZE_URL}}
+    assert rows[1][0] == {"text": texts.BUTTON_START_TIRE, "web_app": {"url": TIRE_URL}}
+
+
+async def test_help_card_lists_the_commands() -> None:
+    """`/help` answers with the command list plus the same three launcher tiles."""
+    api = FakeApi()
+    assert await handle_message(message("/help"), ADMIN_ID, USER_CHAT_ID, api) == "help"
+    card = api.payloads("sendMessage")[0]
+    assert card["text"] == texts.HELP_CARD
+    assert len(card["reply_markup"]["inline_keyboard"]) == 3
+
+
+async def test_admin_plain_messages_are_still_ignored() -> None:
+    """Criterion 6 (loop guard): the author's reports are never copied back to him."""
+    from app.bot.webhook import dispatch_update
+
+    api = FakeApi()
+    payloads = (
+        message("переслал сам себе", chat_id=ADMIN_ID),
+        message(photo=[{"file_id": "f1"}], chat_id=ADMIN_ID),
+        message("/start unknown", chat_id=ADMIN_ID),
+        message("/pending", chat_id=USER_CHAT_ID),
+    )
+    for payload in payloads:
+        outcome = await dispatch_update(
+            {"message": payload}, api, None  # type: ignore[arg-type]
+        )
+        assert outcome == "ignored", (payload, outcome)
+    assert api.calls == [], api.calls
+
+
 async def test_unknown_command_is_ignored() -> None:
     """`/pending` and an unknown `/start` payload stay silent for a regular user."""
     api = FakeApi()
@@ -217,6 +281,9 @@ async def main() -> None:
         test_photo_and_text_reach_the_author,
         test_group_chat_gets_plain_links,
         test_unsafe_url_falls_back,
+        test_admin_runs_launcher_and_help_commands,
+        test_help_card_lists_the_commands,
+        test_admin_plain_messages_are_still_ignored,
         test_unknown_command_is_ignored,
         test_webhook_routes_feedback_tile,
     )

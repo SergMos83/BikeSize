@@ -1,8 +1,10 @@
-"""`/start`, `/size`, `/tire`, `/feedback`, frame photos and free-form messages.
+"""`/start`, `/size`, `/tire`, `/feedback`, `/help`, frame photos and free-form messages.
 
 Every command answers with an inline WebApp launcher tile (`web_app` buttons,
 see `app.bot.launcher`), while any photo / image document / plain text keeps
-being forwarded to the author.
+being forwarded to the author. The author himself may only run the launcher /
+help commands (`ADMIN_LAUNCHER_COMMANDS`); his other messages are dropped so a
+forwarded report never loops back into the admin chat.
 """
 
 from __future__ import annotations
@@ -29,6 +31,19 @@ START_COMMAND = "start"
 SIZE_COMMAND = "size"
 TIRE_COMMAND = "tire"
 FEEDBACK_COMMAND = "feedback"
+HELP_COMMAND = "help"
+
+#: Launcher / help commands the bot owner may run in `ADMIN_CHAT_ID` to test the
+#: tiles. Everything else the author sends is dropped, so `copyMessage` reports
+#: forwarded to him never bounce back and forth.
+ADMIN_LAUNCHER_COMMANDS = frozenset(
+    {START_COMMAND, SIZE_COMMAND, TIRE_COMMAND, FEEDBACK_COMMAND, HELP_COMMAND}
+)
+
+
+def is_admin_launcher_command(command: tuple[str, str]) -> bool:
+    """`True` for a launcher / help command the author is allowed to run himself."""
+    return command[0] in ADMIN_LAUNCHER_COMMANDS
 
 
 async def handle_message(
@@ -106,6 +121,12 @@ async def handle_command(
 
     if name == FEEDBACK_COMMAND:
         return await send_feedback_prompt(call_api, chat_id)
+
+    if name == HELP_COMMAND:
+        await send_card(
+            call_api, chat_id, texts.HELP_CARD, launcher.build_start_keyboard(chat_type)
+        )
+        return "help"
 
     return "ignored"
 

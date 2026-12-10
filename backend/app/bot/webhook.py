@@ -18,7 +18,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import texts
-from app.bot.feedback import handle_feedback_callback, handle_message
+from app.bot.feedback import (
+    handle_feedback_callback,
+    handle_message,
+    is_admin_launcher_command,
+)
 from app.bot.moderation import (
     IGNORED_OUTCOME as MODERATION_IGNORED,
     handle_callback_query,
@@ -106,6 +110,8 @@ async def dispatch_update(
             if command is not None and command[0] == texts.COMMAND_PENDING:
                 # `/pending` lists quarantined frames with both approval buttons.
                 return await send_pending_report(admin_chat_id, call_api, db)
-            # The author's own messages are never echoed back to the admin chat.
-            return "ignored"
+            if command is None or not is_admin_launcher_command(command):
+                # The author's own messages are never echoed back to the admin chat.
+                return "ignored"
+            # Launcher / help commands fall through so the owner can test the tiles.
     return await handle_message(message, admin_chat_id, chat_id, call_api)
