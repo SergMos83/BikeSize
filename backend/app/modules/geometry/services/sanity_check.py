@@ -9,23 +9,29 @@ SIZE_ORDER = ("XXXS", "XXS", "XS", "S", "M", "M/L", "L", "XL", "XXL")
 # Manufacturer catalogues mix the short and the long letter notation ("SM", "MD",
 # "LG"), so both spellings must land on the same ladder rung.
 SIZE_ALIASES = {
+    "3XS": "XXXS",
     "XXXS": "XXXS",
     "XXS": "XXS",
     "XS": "XS",
+    "XSHORT": "XS",
     "S": "S",
     "SM": "S",
     "SMALL": "S",
+    "SHORT": "S",
     "M": "M",
     "MD": "M",
     "MED": "M",
     "MEDIUM": "M",
     "REG": "M",
+    "MID": "M",
     "ML": "M/L",
     "M/L": "M/L",
     "L": "L",
     "LG": "L",
     "LARGE": "L",
+    "LONG": "L",
     "XL": "XL",
+    "XLONG": "XL",
     "XXL": "XXL",
 }
 SIZE_TOKEN_RE = re.compile(
@@ -34,11 +40,15 @@ SIZE_TOKEN_RE = re.compile(
 WHEEL_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)?)\s+(.*)$")
 # Catalogue labels also put the wheel size in brackets: ``MD (27.5")``, ``S (29)``.
 WHEEL_SUFFIX_RE = re.compile(r"^(.*?)\s*\((\d+(?:\.\d+)?)\s*\"?\)$")
-# Published tables round to whole millimetres and some brands repeat a value
-# across two sizes, so a few millimetres of backwards drift is not a lie.
-MONOTONIC_TOLERANCE_MM = 5
+# Published tables round to whole millimetres and some brands repeat (or even
+# shave a few millimetres off) a value across two neighbouring sizes — Giant's
+# 2022 ToughRoad SLR is 8 mm shorter in L than in M — so a small backwards drift
+# is not a lie. Real inversions (an 11+ mm shorter size) still fail.
+MONOTONIC_TOLERANCE_MM = 10
 STACK_BOUNDS, REACH_BOUNDS, ETT_BOUNDS = (430, 750), (310, 560), (460, 715)
-STA_BOUNDS, HTA_BOUNDS = (68.0, 79.0), (62.0, 76.0)
+# 60° allows downhill / freeride head angles (Giant Glory Advanced: 61.6°),
+# 81° the steep seat tubes of modern trail bikes (Merida One-Forty Lite: 80°).
+STA_BOUNDS, HTA_BOUNDS = (68.0, 81.0), (60.0, 76.0)
 STACK_REACH_RATIO = 0.95
 
 

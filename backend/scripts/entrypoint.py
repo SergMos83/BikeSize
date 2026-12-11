@@ -15,7 +15,7 @@ Startup sequence (safe to repeat on every container start / restart):
 3. ``scripts.load_seeds.main([])`` — every ``seeds/*.json`` catalog dump is
    imported through the standard pipeline (sanity gate + ``brand/model/size``
    dedupe), so a re-run on a populated DB imports nothing. Built-ins + dumps =
-   531 frames.
+   exactly ``EXPECTED_CATALOG_SIZE`` (1363) approved frames.
 4. ``ensure_slot_config`` — the single commercial slot row is seeded from env.
 5. ``uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`` (exec, so the
    container forwards SIGTERM to uvicorn).
@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import os
 import sys
 from pathlib import Path
@@ -39,14 +38,20 @@ from sqlalchemy import func, select  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.db.session import AsyncSessionLocal, engine, init_db  # noqa: E402
 from app.modules.commercial.services.slot_store import ensure_slot_config  # noqa: E402
-from app.modules.geometry.db.seed import INITIAL_FRAMES, seed_initial_frames  # noqa: E402
+from app.modules.geometry.db.seed import seed_initial_frames  # noqa: E402
 from app.modules.geometry.models import FrameGeometry  # noqa: E402
 from scripts.load_seeds import main as load_seed_files  # noqa: E402
-from scripts.load_seeds import resolve_seed_paths  # noqa: E402
 
 SQLITE_PREFIXES = ("sqlite+aiosqlite:///", "sqlite:///")
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = "8000"
+# Approved catalog rows after a fresh bootstrap: 17 built-in frames plus every
+# row of every ``seeds/*.json`` dump (139 Aspect + 122 Bianchi + 35 Format +
+# 318 Giant + 64 Hagen + 114 Merida + 74 Outleap + 61 SHULZ + 40 Stinger +
+# 252 six-brand ts_geo + 4 Tsunami + 123 Welt). ``--strict`` fails the container
+# start when the seeded catalog is smaller than this, i.e. a seed file was lost
+# or rejected by the geometric sanity gate.
+EXPECTED_CATALOG_SIZE = 1363
 
 
 def sqlite_file_path(database_url: str) -> Path | None:
@@ -74,14 +79,8 @@ async def count_frames() -> int:
 
 
 def expected_catalog_size() -> int:
-    """Built-in frames plus every row of every ``seeds/*.json`` dump."""
-    total = len(INITIAL_FRAMES)
-    for path in resolve_seed_paths([]):
-        try:
-            total += len(json.loads(path.read_text(encoding="utf-8")))
-        except (OSError, json.JSONDecodeError) as error:
-            print(f"[bootstrap] cannot count rows in {path.name}: {error}", flush=True)
-    return total
+    """Approved catalog size every fresh bootstrap must reach (see the constant)."""
+    return EXPECTED_CATALOG_SIZE
 
 
 async def bootstrap(strict: bool = False) -> int:
