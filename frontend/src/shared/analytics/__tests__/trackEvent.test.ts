@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sanitizeParams, trackEvent } from '../trackEvent';
 import { getMetrikaCounterId, isMetrikaEnabled, sanitizeUrl } from '../metrika';
 
@@ -20,6 +20,11 @@ function stubWindow(options: { search?: string; ym?: unknown } = {}) {
   vi.stubGlobal('window', win);
   return ym;
 }
+
+beforeEach(() => {
+  // `trackEvent` also posts the mapped funnel event: never hit the network here.
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true })));
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();

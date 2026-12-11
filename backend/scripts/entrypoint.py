@@ -13,9 +13,10 @@ Startup sequence (safe to repeat on every container start / restart):
 2. ``seed_initial_frames`` — the built-in frames (``INITIAL_FRAMES``) are inserted
    only when the catalog table is still empty.
 3. ``scripts.load_seeds.main([])`` — every ``seeds/*.json`` catalog dump is
-   imported through the standard pipeline (sanity gate + ``brand/model/size``
-   dedupe), so a re-run on a populated DB imports nothing. Built-ins + dumps =
-   exactly ``EXPECTED_CATALOG_SIZE`` (1363) approved frames.
+   imported through the standard pipeline (sanity gate + ``brand/model/size/
+   year`` dedupe) and synced with its file (renamed ``size_label`` rows from an
+   older release are pruned), so a re-run on a populated DB imports nothing.
+   Built-ins + dumps = exactly ``EXPECTED_CATALOG_SIZE`` (1363) approved frames.
 4. ``ensure_slot_config`` — the single commercial slot row is seeded from env.
 5. ``uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`` (exec, so the
    container forwards SIGTERM to uvicorn).

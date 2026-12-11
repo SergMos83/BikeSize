@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.telemetry import router as telemetry_router
 from app.bot.webhook import router as telegram_router
 from app.db.session import AsyncSessionLocal, init_db
 from app.modules.commercial.router import router as commercial_router
@@ -42,6 +43,7 @@ app.include_router(geometry_router)
 app.include_router(payments_router)
 app.include_router(commercial_router)
 app.include_router(telegram_router)
+app.include_router(telemetry_router)
 
 
 @app.get("/health", tags=["system"], summary="Liveness probe")

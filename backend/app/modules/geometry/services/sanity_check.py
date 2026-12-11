@@ -32,6 +32,8 @@ SIZE_ALIASES = {
     "LONG": "L",
     "XL": "XL",
     "XLONG": "XL",
+    # Stinger prints the biggest frame as ``2XL``; keep it on the same rung.
+    "2XL": "XXL",
     "XXL": "XXL",
 }
 SIZE_TOKEN_RE = re.compile(

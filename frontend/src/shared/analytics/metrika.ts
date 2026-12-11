@@ -11,8 +11,12 @@
  */
 import { readEnvString } from '../config/appConfig';
 
-/** Goals shipped through `reachGoal`. */
+/** Goals shipped through `reachGoal` (funnel names are logged as-is). */
 export type MetrikaGoal =
+  | 'app_open'
+  | 'calculate_size'
+  | 'compare_frames'
+  | 'slot_click'
   | 'calc_used'
   | 'pro_mode_opened'
   | 'compare_tab_opened'
@@ -29,7 +33,17 @@ export type YandexMetrikaApi = (counterId: number, action: string, ...args: unkn
 /** Counter ids are numeric only; anything else means "analytics disabled". */
 const COUNTER_ID_PATTERN = /^\d{4,12}$/;
 
-const TAG_SRC = 'https://mc.yandex.ru/metrika/tag.js';
+/**
+ * Metrika tag mirrors, tried in order: the primary host, then a jsDelivr lift.
+ * A blocked / dead mirror is skipped silently — analytics never blocks the app.
+ */
+export const TAG_SOURCES = [
+  'https://mc.yandex.ru/metrika/tag.js',
+  'https://cdn.jsdelivr.net/npm/yandex-metrika-tag@1/tag.js',
+] as const;
+
+/** Address-bar keys that carry Telegram credentials and must never leave. */
+const SENSITIVE_KEYS = ['tgWebAppData', 'initData', 'token', 'access_token', 'hash'];
 
 let isInitialized = false;
 
@@ -110,38 +124,100 @@ function cleanReferrer(): string | undefined {
   return referrer || undefined;
 }
 
+/** Drops every sensitive key from a query / hash string (keeps the rest). */
+function dropSensitive(params: URLSearchParams): string {
+  for (const key of SENSITIVE_KEYS) params.delete(key);
+  return params.toString();
+}
+
 /**
- * Injects the Metrika tag once. No-op in dev, without a counter id, or when a
- * script blocker removes `mc.yandex.ru` — the app keeps working either way.
+ * Rewrites the address bar without `#tgWebAppData=...` / token fragments.
+ *
+ * Telegram appends the whole `initData` payload to the launch hash; Metrika and
+ * Webvisor read `location.href`, so the secret is dropped *before* any hit is
+ * sent. The remaining `tgWebApp*` platform flags stay intact.
  */
-export function initMetrika(): void {
+export function stripSensitiveFragments(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const { origin, pathname, search, hash } = window.location;
+    const cleanSearch = dropSensitive(new URLSearchParams(search));
+    const rawHash = hash.replace(/^#/, '');
+    const cleanHash = rawHash.includes('=') ? dropSensitive(new URLSearchParams(rawHash)) : rawHash;
+    const next = `${origin}${pathname}${cleanSearch ? `?${cleanSearch}` : ''}${
+      cleanHash ? `#${cleanHash}` : ''
+    }`;
+    const history = window.history;
+    if (history && typeof history.replaceState === 'function') {
+      history.replaceState(null, '', next);
+    }
+    return next;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Injects the Metrika tag once. No-op in dev, without a counter id, or when
+ * every mirror is blocked — the app keeps working either way.
+ *
+ * `onReady` runs after a successful `init`, so the caller can send the first
+ * sanitized `hit` once Telegram WebApp is ready.
+ */
+export function initMetrika(onReady?: () => void): void {
   if (isInitialized || !isMetrikaEnabled()) return;
   const counterId = getMetrikaCounterId();
   if (counterId === null || typeof document === 'undefined') return;
   isInitialized = true;
+  loadMetrikaTag(counterId, onReady);
+}
+
+/** Tries every mirror in `TAG_SOURCES` until one of them loads. */
+export function loadMetrikaTag(counterId: number, onReady?: () => void): void {
+  const loadMirror = (index: number): void => {
+    const src = TAG_SOURCES[index];
+    if (!src) return;
+    try {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = src;
+      script.dataset.bikesizeYm = String(counterId);
+      script.onerror = () => {
+        script.remove();
+        loadMirror(index + 1);
+      };
+      script.onload = () => {
+        startCounter(counterId);
+        onReady?.();
+      };
+      document.head.appendChild(script);
+    } catch {
+      /* a broken DOM must not break the render */
+    }
+  };
+
+  loadMirror(0);
+}
+
+/** `ym(id, 'init', ...)` with `defer: true` and a sanitized `url`. */
+function startCounter(counterId: number): void {
+  const ym = getYm();
+  if (!ym) return;
   try {
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = TAG_SRC;
-    script.dataset.bikesizeYm = String(counterId);
-    script.onload = () => {
-      const ym = getYm();
-      if (!ym) return;
-      try {
-        ym(counterId, 'init', {
-          clickmap: true,
-          trackLinks: true,
-          accurateTrackBounce: true,
-          webvisor: true,
-          url: sanitizeUrl(),
-          referrer: cleanReferrer(),
-        });
-      } catch {
-        /* a broken tag must not break the render */
-      }
-    };
-    document.head.appendChild(script);
+    ym(counterId, 'init', {
+      defer: true,
+      clickmap: true,
+      trackLinks: true,
+      accurateTrackBounce: true,
+      url: sanitizeUrl(),
+      referrer: cleanReferrer(),
+    });
   } catch {
-    isInitialized = false;
+    /* a broken tag must not break the render */
   }
+}
+
+/** Test hook: forget that the tag was already injected. */
+export function resetMetrikaForTests(): void {
+  isInitialized = false;
 }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AppHeader from './modules/geometry/components/AppHeader';
 import BodyFitTab from './modules/geometry/components/BodyFitTab';
 import CompareTab from './modules/geometry/components/CompareTab';
@@ -49,6 +49,14 @@ export default function App() {
 
   // Anonymous `calc_used` goal, debounced 2 500 ms after the last input change.
   useCalcUsedGoal(profile);
+
+  // `app_open`: once per launch (the ref survives StrictMode's double effect).
+  const appOpenTracked = useRef(false);
+  useEffect(() => {
+    if (appOpenTracked.current) return;
+    appOpenTracked.current = true;
+    trackEvent('app_open');
+  }, []);
 
   /**
    * SPA navigation: a sanitized virtual pageview (origin + path only — the

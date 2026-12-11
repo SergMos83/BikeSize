@@ -32,5 +32,9 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def init_db() -> None:
     """Create all tables declared on Base metadata."""
+    # Imported lazily (avoids a circular import) so non-module models such as
+    # ``app.models.telemetry.TelemetryEvent`` are registered before create_all.
+    from app import models  # noqa: F401
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
