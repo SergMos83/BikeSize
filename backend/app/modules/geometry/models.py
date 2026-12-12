@@ -33,6 +33,15 @@ class FrameGeometry(Base):
     hta_deg: Mapped[float | None] = mapped_column(Float, nullable=True)
     standover_mm: Mapped[int | None] = mapped_column(Integer, nullable=True)
     wheelbase_mm: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Schema v2.0 contour fields: NULL means "the brand did not publish it",
+    # so the legacy 16-field rows keep working unchanged.
+    seat_tube_mm: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    head_tube_mm: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    chainstay_mm: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    bb_drop_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fork_rake_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    front_center_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    trail_mm: Mapped[float | None] = mapped_column(Float, nullable=True)
     is_dream_benchmark: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False
     )

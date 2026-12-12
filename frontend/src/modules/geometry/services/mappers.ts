@@ -54,11 +54,13 @@ export interface RawCatalogFrame {
   hta_deg?: number | null;
   standover_mm?: number | null;
   wheelbase_mm?: number | null;
-  head_tube_length_mm?: number | null;
-  seat_tube_length_mm?: number | null;
+  /** Schema v2.0 contour fields (exact API names). */
+  seat_tube_mm?: number | null;
+  head_tube_mm?: number | null;
   chainstay_mm?: number | null;
   bb_drop_mm?: number | null;
-  fork_offset_mm?: number | null;
+  fork_rake_mm?: number | null;
+  front_center_mm?: number | null;
   trail_mm?: number | null;
   wheel_size?: number | null;
   is_current_market?: boolean;
@@ -115,11 +117,12 @@ export function toCatalogFrame(frame: RawCatalogFrame): CatalogFrame {
     htaDeg: frame.hta_deg ?? null,
     standoverMm: frame.standover_mm ?? null,
     wheelbaseMm: frame.wheelbase_mm ?? null,
-    headTubeLengthMm: frame.head_tube_length_mm ?? null,
-    seatTubeLengthMm: frame.seat_tube_length_mm ?? null,
+    headTubeLengthMm: frame.head_tube_mm ?? null,
+    seatTubeLengthMm: frame.seat_tube_mm ?? null,
     chainstayMm: frame.chainstay_mm ?? null,
     bbDropMm: frame.bb_drop_mm ?? null,
-    forkOffsetMm: frame.fork_offset_mm ?? null,
+    forkRakeMm: frame.fork_rake_mm ?? null,
+    frontCenterMm: frame.front_center_mm ?? null,
     trailMm: frame.trail_mm ?? null,
     wheelSize: frame.wheel_size ?? null,
     isCurrentMarket: frame.is_current_market !== false,

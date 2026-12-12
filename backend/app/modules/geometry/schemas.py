@@ -14,6 +14,7 @@ class DisciplineEnum(str, Enum):
     ROAD = "road"
     GRAVEL = "gravel"
     MTB = "mtb"
+    CITY = "city"
 
 
 class DreamCardRequest(BaseModel):
@@ -100,6 +101,14 @@ class FrameCatalogItemDTO(BaseModel):
     hta_deg: Optional[float] = None
     standover_mm: Optional[int] = None
     wheelbase_mm: Optional[int] = None
+    # Schema v2.0 contour fields: optional, so 16-field rows serialize with null.
+    seat_tube_mm: Optional[int] = None
+    head_tube_mm: Optional[int] = None
+    chainstay_mm: Optional[int] = None
+    bb_drop_mm: Optional[float] = None
+    fork_rake_mm: Optional[float] = None
+    front_center_mm: Optional[float] = None
+    trail_mm: Optional[float] = None
     is_current_market: bool = True
     model_year: Optional[int] = None
 
@@ -120,6 +129,14 @@ class FrameImportItem(BaseModel):
     hta_deg: Optional[float] = None
     standover_mm: Optional[int] = None
     wheelbase_mm: Optional[int] = None
+    # Schema v2.0 contour fields (all optional: legacy payloads omit them).
+    seat_tube_mm: Optional[int] = None
+    head_tube_mm: Optional[int] = None
+    chainstay_mm: Optional[int] = None
+    bb_drop_mm: Optional[float] = None
+    fork_rake_mm: Optional[float] = None
+    front_center_mm: Optional[float] = None
+    trail_mm: Optional[float] = None
     is_dream_benchmark: bool = False
     is_current_market: bool = True
     model_year: Optional[int] = Field(default=None, ge=1990, le=2030)

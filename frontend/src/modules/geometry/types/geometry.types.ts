@@ -1,5 +1,5 @@
 /** Supported bike disciplines. */
-export type Discipline = 'road' | 'gravel' | 'mtb';
+export type Discipline = 'road' | 'gravel' | 'mtb' | 'city';
 
 /** UI v2 input depth of the Body Fit tab (`Pro` unlocks the extra metrics). */
 export type FitMode = 'basic' | 'pro';
@@ -76,7 +76,10 @@ export interface FrameGeometry {
   seatTubeLengthMm?: number | null;
   chainstayMm?: number | null;
   bbDropMm?: number | null;
-  forkOffsetMm?: number | null;
+  /** Fork rake (`fork_rake_mm`); the legacy fork offset. */
+  forkRakeMm?: number | null;
+  /** Front centre (`front_center_mm`) — derived when the DB row is null. */
+  frontCenterMm?: number | null;
   trailMm?: number | null;
   /** Wheel size in inches (`29`, `27.5`) when the catalog knows it. */
   wheelSize?: number | null;
@@ -148,7 +151,10 @@ export interface CatalogFrame {
   seatTubeLengthMm?: number | null;
   chainstayMm?: number | null;
   bbDropMm?: number | null;
-  forkOffsetMm?: number | null;
+  /** Fork rake (`fork_rake_mm`); the legacy fork offset. */
+  forkRakeMm?: number | null;
+  /** Front centre (`front_center_mm`) — derived when the DB row is null. */
+  frontCenterMm?: number | null;
   trailMm?: number | null;
   wheelSize?: number | null;
   /** `false` renders the neutral «Архив / Вторичка» badge in the catalog. */

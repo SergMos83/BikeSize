@@ -2,19 +2,20 @@
 
 Usage (from ``backend/``):
     .venv\\Scripts\\python.exe scripts\\load_seeds.py
-    .venv\\Scripts\\python.exe scripts\\load_seeds.py outleap_2026.json
-    .venv\\Scripts\\python.exe scripts\\load_seeds.py shulz_2026.json outleap_2026.json
+    .venv\\Scripts\\python.exe scripts\\load_seeds.py outleap.json
+    .venv\\Scripts\\python.exe scripts\\load_seeds.py shulz.json outleap.json
 
 With no arguments every ``seeds/*.json`` file is imported. Each file must hold a
 JSON array of frame rows accepted by ``FrameImportItem``. Rows go through the
 standard import pipeline (geometric sanity gate + ``(brand, model, size_label,
 model_year)`` dedupe) and are stored pre-approved (``moderation_status='approved'``)
 because the payloads are trusted admin catalog dumps. After a fully valid import
-the family is synced with the seed file: seed-owned rows whose ``size_label`` is
-no longer listed (a renamed label from the ``v1.1`` cleanup) are deleted, so a
-re-run never keeps both the old and the new label. The market flag is derived per
-row: single-size ``One Size`` frames are catalog-only (``is_current_market=False``
-— visible in Catalog and Compare, never in Body Fit), every other row keeps the
+the family is synced with the seed file (renamed ``size_label`` rows are deleted),
+and after a fully valid run every dated seed-owned row of a seeded brand is
+compared with the union of all files, so a re-parsed brand never keeps models or
+years that dropped out of the v2 catalogue. The market flag is derived per row:
+single-size ``One Size`` frames are catalog-only (``is_current_market=False`` —
+visible in Catalog and Compare, never in Body Fit), every other row keeps the
 ``is_current_market`` value declared in the JSON.
 """
 
@@ -27,21 +28,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sqlalchemy import select  # noqa: E402
-from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
-
 from app.db.session import AsyncSessionLocal, engine  # noqa: E402
-from app.modules.geometry.models import FrameGeometry  # noqa: E402
 from app.modules.geometry.schemas import FrameImportItem  # noqa: E402
 from app.modules.geometry.services.importer import import_frames_from_json  # noqa: E402
+from scripts.seed_sync import (  # noqa: E402
+    backfill_contour_columns,
+    prune_obsolete_rows,
+    prune_stale_brand_rows,
+)
 
 SEEDS_DIR = Path(__file__).resolve().parents[1] / "seeds"
 ONE_SIZE_LABEL = "one size"
-# Every seed row is stored with ``author_telegram_id=0`` (built-ins and admin
-# imports use the same id), while crowdsourced rows always carry the real
-# Telegram id — that is the discriminator the cleanup below relies on.
-SEED_AUTHOR_ID = 0
-
 
 
 def is_catalog_only(size_label: str) -> bool:
@@ -87,59 +84,16 @@ def resolve_seed_paths(arguments: list[str]) -> list[Path]:
     return resolved
 
 
-def seed_family_labels(
-    items: list[FrameImportItem],
-) -> dict[tuple[str, str, int | None], set[str]]:
-    """Map every ``(brand, model, model_year)`` family to its seed size labels."""
-    families: dict[tuple[str, str, int | None], set[str]] = {}
-    for item in items:
-        key = (item.brand.strip(), item.model.strip(), item.model_year)
-        families.setdefault(key, set()).add(item.size_label.strip())
-    return families
-
-
-async def prune_obsolete_rows(db: AsyncSession, items: list[FrameImportItem]) -> int:
-    """Delete seed-owned rows whose ``size_label`` left the catalogue.
-
-    Renaming a label (``"M (500)"`` → ``"M"``, ``'18"(29)'`` → ``'29 18"'``) is not
-    a new frame, but the key-based upsert would keep the old row and the catalog
-    would grow past ``EXPECTED_CATALOG_SIZE``. Cleanup is limited to rows the
-    seeds own (``author_telegram_id == 0``) inside families present in the seed
-    file, so admin-approved crowdsourced frames (real Telegram id) are untouched.
-    """
-    deleted = 0
-    for (brand, model, model_year), labels in seed_family_labels(items).items():
-        year_filter = (
-            FrameGeometry.model_year.is_(None)
-            if model_year is None
-            else FrameGeometry.model_year == model_year
-        )
-        stmt = (
-            select(FrameGeometry)
-            .where(FrameGeometry.brand == brand)
-            .where(FrameGeometry.model == model)
-            .where(year_filter)
-            .where(FrameGeometry.author_telegram_id == SEED_AUTHOR_ID)
-            .where(FrameGeometry.size_label.notin_(labels))
-        )
-        for row in (await db.scalars(stmt)).all():
-            await db.delete(row)
-            deleted += 1
-    if deleted:
-        await db.commit()
-    return deleted
-
-
-async def import_seed_file(path: Path) -> bool:
-    """Import one seed file and print its counters. Returns ``False`` on failure."""
+async def import_seed_file(path: Path) -> list[FrameImportItem] | None:
+    """Import one seed file and print its counters (``None`` on failure)."""
     if not path.exists():
         print(f"[{path.name}] missing seed file: {path}")
-        return False
+        return None
     try:
         items = load_seed_items(path)
     except (json.JSONDecodeError, ValueError) as error:
         print(f"[{path.name}] invalid payload: {error}")
-        return False
+        return None
 
     catalog_only = sum(1 for item in items if not item.is_current_market)
     families = group_by_family(items)
@@ -151,6 +105,7 @@ async def import_seed_file(path: Path) -> bool:
     inserted = 0
     skipped = 0
     pruned = 0
+    backfilled = 0
     errors: list[str] = []
     async with AsyncSessionLocal() as db:
         for family in families:
@@ -162,13 +117,14 @@ async def import_seed_file(path: Path) -> bool:
         # existing catalog untouched instead of silently deleting frames.
         if not errors:
             pruned = await prune_obsolete_rows(db, items)
+            backfilled = await backfill_contour_columns(db, items)
 
     if errors:
         print(f"[{path.name}] sanity check rejected {len(errors)} frame(s):")
         for error in errors:
             print(f"  - {error}")
         print(f"[{path.name}] imported before the rejection: {inserted}")
-        return False
+        return None
 
     print(f"[{path.name}] imported: {inserted}")
     print(
@@ -177,7 +133,9 @@ async def import_seed_file(path: Path) -> bool:
     )
     if pruned:
         print(f"[{path.name}] pruned obsolete size labels: {pruned}")
-    return True
+    if backfilled:
+        print(f"[{path.name}] backfilled schema v2.0 contour fields: {backfilled}")
+    return items
 
 
 async def main(arguments: list[str]) -> int:
@@ -188,8 +146,19 @@ async def main(arguments: list[str]) -> int:
         return 1
 
     ok = True
+    catalog: list[FrameImportItem] = []
     for path in seeds:
-        ok = await import_seed_file(path) and ok
+        imported = await import_seed_file(path)
+        ok = imported is not None and ok
+        catalog.extend(imported or [])
+    # Brand-level sweep runs once over the whole run: an explicit single-file
+    # import stays authoritative for that brand, while a full bootstrap compares
+    # every dated seed row with the union of all files.
+    if ok:
+        async with AsyncSessionLocal() as db:
+            stale = await prune_stale_brand_rows(db, catalog)
+        if stale:
+            print(f"[brands] pruned stale seed rows: {stale}")
     await engine.dispose()
     return 0 if ok else 1
 

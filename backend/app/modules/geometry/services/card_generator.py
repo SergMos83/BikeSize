@@ -17,7 +17,7 @@ COLOR_TEXT, COLOR_MUTED, COLOR_FAINT = (226, 232, 240), (148, 163, 184), (100, 1
 COLOR_BLUE, COLOR_ORANGE, COLOR_MATCH = (59, 130, 246), (249, 115, 22), (34, 197, 94)
 
 DISCIPLINE_LABELS = {DisciplineEnum.ROAD: "ШОССЕ", DisciplineEnum.GRAVEL: "ГРАВЕЛ",
-                     DisciplineEnum.MTB: "МТБ"}
+                     DisciplineEnum.MTB: "МТБ", DisciplineEnum.CITY: "ГОРОД"}
 
 BikeTuple = tuple[str, str, int, int]  # (name, size_label, stack_mm, reach_mm)
 
@@ -34,6 +34,10 @@ STAGE1_BENCHMARKS: dict[DisciplineEnum, tuple[BikeTuple, BikeTuple]] = {
     DisciplineEnum.MTB: (
         ("Format 1212", "M", 610, 450),
         ("Yeti ARC / S-Works Epic", "M", 612, 452),
+    ),
+    DisciplineEnum.CITY: (
+        ("Giant Escape Disc", "M", 570, 404),
+        ("Aspect Glider", "M", 586, 432),
     ),
 }
 

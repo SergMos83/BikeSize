@@ -85,6 +85,28 @@ export function TubularFramePath({ nodes, project, color }: TubularFramePathProp
           </g>
         );
       })}
+      {nodes.seatMastTop ? (
+        <g data-tube="seat-mast">
+          <line
+            x1={project(nodes.stTop).x}
+            y1={project(nodes.stTop).y}
+            x2={project(nodes.seatMastTop).x}
+            y2={project(nodes.seatMastTop).y}
+            stroke={color}
+            strokeWidth="3.4"
+            strokeOpacity="0.92"
+          />
+          <line
+            x1={project(nodes.stTop).x}
+            y1={project(nodes.stTop).y}
+            x2={project(nodes.seatMastTop).x}
+            y2={project(nodes.seatMastTop).y}
+            stroke="var(--c-card)"
+            strokeWidth="1.3"
+            strokeOpacity="0.86"
+          />
+        </g>
+      ) : null}
     </g>
   );
 }

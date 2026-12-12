@@ -18,6 +18,7 @@ const SIZE_LABELS: Record<Discipline, string[]> = {
   road: ['XXXS', 'XXS / 47', 'S / 51', 'M / 54', 'M/L / 56', 'L / 56', 'L / 58', 'XXL / 62+'],
   gravel: ['XXXS', 'XXS / 47', 'S / 51', 'M / 54', 'M/L / 56', 'L / 56', 'L / 58', 'XL'],
   mtb: ['XS', 'S', 'S', 'M', 'M', 'L', 'XL', 'XXL'],
+  city: ['XS', 'S', 'S/M', 'M', 'M/L', 'L', 'XL', 'XXL'],
 };
 
 /** Inseam cut-offs (cm) mapped onto the 0..7 size index. */
@@ -27,13 +28,44 @@ const INSEAM_CUTS = [70, 75, 79, 83.2, 85.5, 88, 95];
 const REACH_CUTS = [81, 87, 92, 95.3, 97.5, 100.5, 106];
 
 /** Target stack multipliers per discipline. */
-const STACK_FACTORS: Record<Discipline, number> = { road: 6.65, gravel: 6.95, mtb: 7.55 };
+const STACK_FACTORS: Record<Discipline, number> = {
+  road: 6.65,
+  gravel: 6.95,
+  mtb: 7.55,
+  city: 7.2,
+};
 
 /** Target reach multipliers per discipline. */
-const REACH_FACTORS: Record<Discipline, number> = { road: 3.15, gravel: 3.1, mtb: 3.65 };
+const REACH_FACTORS: Record<Discipline, number> = {
+  road: 3.15,
+  gravel: 3.1,
+  mtb: 3.65,
+  city: 3.3,
+};
 
 /** Target reach intercepts (mm) per discipline. */
-const REACH_BASES: Record<Discipline, number> = { road: 88, gravel: 82, mtb: 105 };
+const REACH_BASES: Record<Discipline, number> = {
+  road: 88,
+  gravel: 82,
+  mtb: 105,
+  city: 95,
+};
+
+/** Saddle height per cm of inseam — hybrids sit marginally higher than MTB. */
+const SADDLE_FACTORS: Record<Discipline, number> = {
+  road: 0.883,
+  gravel: 0.88,
+  mtb: 0.875,
+  city: 0.884,
+};
+
+/** Comfortable stem length windows (mm): flat city bars, short MTB stems. */
+const STEM_RANGES: Record<Discipline, [number, number]> = {
+  road: [90, 110],
+  gravel: [90, 110],
+  mtb: [40, 60],
+  city: [70, 90],
+};
 
 /**
  * Always-visible posture preset → stack / reach correction (mm).
@@ -148,7 +180,7 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
     toeOverlapRisk,
     warnings,
     isAnomaly,
-    saddleHeightMm: Math.round(inseam * 10 * (discipline === 'mtb' ? 0.875 : 0.883)),
-    stemRangeMm: discipline === 'mtb' ? [40, 60] : [90, 110],
+    saddleHeightMm: Math.round(inseam * 10 * SADDLE_FACTORS[discipline]),
+    stemRangeMm: STEM_RANGES[discipline],
   };
 }

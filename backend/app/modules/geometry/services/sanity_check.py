@@ -49,9 +49,31 @@ WHEEL_SUFFIX_RE = re.compile(r"^(.*?)\s*\((\d+(?:\.\d+)?)\s*\"?\)$")
 MONOTONIC_TOLERANCE_MM = 10
 STACK_BOUNDS, REACH_BOUNDS, ETT_BOUNDS = (430, 750), (310, 560), (460, 715)
 # 60° allows downhill / freeride head angles (Giant Glory Advanced: 61.6°),
-# 81° the steep seat tubes of modern trail bikes (Merida One-Forty Lite: 80°).
+# 81° the steep seat tubes of modern trail / enduro bikes (Merida One-Forty: 80°).
 STA_BOUNDS, HTA_BOUNDS = (68.0, 81.0), (60.0, 76.0)
 STACK_REACH_RATIO = 0.95
+# Per-discipline windows that replace the defaults for the listed fields.
+# ``city`` = urban / hybrid frames: taller front end (stack ≥ 480), flatter
+# head tube (66–75°), steeper seat tube (68–77°) and a short cockpit (ETT ≤ 715).
+DISCIPLINE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
+    "city": {
+        "stack_mm": (480, STACK_BOUNDS[1]),
+        "ett_mm": (ETT_BOUNDS[0], 715),
+        "hta_deg": (66.0, 75.0),
+        "sta_deg": (68.0, 77.0),
+    },
+}
+# Schema v2.0 contour fields: validated only when the brand published a value,
+# so a legacy 16-field row (all ``None``) still passes the gate untouched.
+CONTOUR_BOUNDS: dict[str, tuple[float, float]] = {
+    "seat_tube_mm": (300, 850),  # integrated seatmast (ISP) frames reach ~800 mm
+    "head_tube_mm": (70, 260),
+    "chainstay_mm": (380, 520),
+    "bb_drop_mm": (20, 95),
+    "fork_rake_mm": (30, 70),
+    "front_center_mm": (500, 900),
+    "trail_mm": (40, 150),
+}
 
 
 class _FrameRequired(TypedDict):
@@ -71,6 +93,13 @@ class FrameValidationItem(_FrameRequired, total=False):
 
     sta_deg: float | None
     hta_deg: float | None
+    seat_tube_mm: float | None
+    head_tube_mm: float | None
+    chainstay_mm: float | None
+    bb_drop_mm: float | None
+    fork_rake_mm: float | None
+    front_center_mm: float | None
+    trail_mm: float | None
 
 
 def _label(frame: dict) -> str:
@@ -114,10 +143,19 @@ def _size_ladder(size_label: str) -> tuple[str, tuple[int, float]]:
     return wheel, _size_rank(label)
 
 
+def _bounds(
+    frame: dict, field_name: str, defaults: tuple[float, float]
+) -> tuple[float, float]:
+    """Return the discipline-specific window when the field has an override."""
+    discipline = str(frame.get("discipline") or "").strip().lower()
+    return DISCIPLINE_BOUNDS.get(discipline, {}).get(field_name, defaults)
+
+
 def _check_bounds(frame: dict, errors: list[str]) -> None:
     """Check 1: absolute sanity windows for stack, reach and ETT."""
     bounds = (("stack_mm", STACK_BOUNDS), ("reach_mm", REACH_BOUNDS), ("ett_mm", ETT_BOUNDS))
-    for field_name, (low, high) in bounds:
+    for field_name, defaults in bounds:
+        low, high = _bounds(frame, field_name, defaults)
         value = frame.get(field_name)
         if not _is_number(value):
             errors.append(f"{_label(frame)}: missing or invalid {field_name}")
@@ -134,7 +172,8 @@ def _check_proportion(frame: dict, errors: list[str]) -> None:
 
 def _check_angles(frame: dict, errors: list[str]) -> None:
     """Check 3: optional seat/head tube angles must stay plausible."""
-    for field_name, (low, high) in (("sta_deg", STA_BOUNDS), ("hta_deg", HTA_BOUNDS)):
+    for field_name, defaults in (("sta_deg", STA_BOUNDS), ("hta_deg", HTA_BOUNDS)):
+        low, high = _bounds(frame, field_name, defaults)
         value = frame.get(field_name)
         if value is None:
             continue
@@ -144,8 +183,20 @@ def _check_angles(frame: dict, errors: list[str]) -> None:
             errors.append(f"{_label(frame)}: {field_name}={value} outside {low}-{high} deg")
 
 
+def _check_contour(frame: dict, errors: list[str]) -> None:
+    """Check 4: optional v2.0 contour fields stay inside plausible windows."""
+    for field_name, (low, high) in CONTOUR_BOUNDS.items():
+        value = frame.get(field_name)
+        if value is None:  # legacy 16-field row / brand did not publish it
+            continue
+        if not _is_number(value):
+            errors.append(f"{_label(frame)}: invalid {field_name}={value!r}")
+        elif not low <= value <= high:
+            errors.append(f"{_label(frame)}: {field_name}={value} outside {low}-{high} mm")
+
+
 def _check_monotonicity(frames: list[dict], errors: list[str]) -> None:
-    """Check 4: stack/reach must not shrink across an ascending size ladder."""
+    """Check 5: stack/reach must not shrink across an ascending size ladder."""
     groups: dict[tuple[str, str, str], list[dict]] = {}
     for frame in frames:
         brand = str(frame.get("brand") or "").strip().lower()
@@ -182,5 +233,6 @@ def validate_geometry_sanity(frames: list[dict]) -> tuple[bool, list[str]]:
         _check_bounds(frame, errors)
         _check_proportion(frame, errors)
         _check_angles(frame, errors)
+        _check_contour(frame, errors)
     _check_monotonicity(frames, errors)
     return (not errors, errors)

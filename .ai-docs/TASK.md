@@ -67,3 +67,16 @@
 - **Scope**: the horizontal `РИЧ` arrowed line is raised 24 px above the highest drawn point (saddle / handlebar / head tube top) and closed by two vertical dashed extension guides — one continuing the BB axis through the `СТЭК` line, one from the head tube top centre; the `РИЧ {reach} мм` pill sits centred just above the lifted line and the `viewBox` headroom keeps it unclipped (pill top ≈ 7 px on road / gravel / MTB). A subtle `ⓘ` button next to `СТЭК` and `РИЧ` in the results card and the geometry sheet toggles a compact dismissible card with the plain-Russian explanation of stack / reach; the open card also closes on any outside `pointerdown` or `Escape` (global listeners installed by `useEffect`, removed on cleanup).
 
 
+### [T39] Backend geometry schema v2.0 (23 fields + `city` discipline) + idempotent SQLite migration
+- [x] `app/db/migrations.py` (new, 59 LOC) — `run_schema_migrations(engine)` inspects `PRAGMA table_info(frame_geometries)` and `ALTER TABLE ... ADD COLUMN` only the missing 7 fields; second boot returns `[]`.
+- [x] `app/db/session.py` (44 LOC) — `init_db()` calls the migration immediately after `Base.metadata.create_all`.
+- [x] `app/modules/geometry/models.py` (107 LOC) — 7 nullable contour columns on `FrameGeometry`.
+- [x] `app/modules/geometry/schemas.py` (156 LOC) — `DisciplineEnum.CITY`, the 7 optional fields on `FrameImportItem` / `FrameCatalogItemDTO`.
+- [x] `app/modules/geometry/services/sanity_check.py` (238 LOC) — `city` windows (`stack ≥ 480`, HTA 66–75°, STA 68–77°, ETT ≤ 715), STA ≤ 81°, optional `CONTOUR_BOUNDS` checks skipped on `null`.
+- [x] `scripts/load_seeds.py` (247 LOC) — non-null contour backfill for deduped v2 rows; root seeds and `EXPECTED_CATALOG_SIZE = 1363` untouched.
+- [x] `card_generator.py` / `delete_frames.py` — `ГОРОД` label + `--discipline city`.
+- [x] `tests/test_schema_v2.py` (148 LOC) — migration upgrade, 23-field `city` + 16-field legacy import/API serialization, entrypoint `--bootstrap-only --strict` 1363 / 1363.
+- [x] Verified: `py_compile` clean, `pytest tests` → 10 passed, 4 smoke suites green, every touched file `< 250 LOC` (`migrations.py` < 80).
+- [x] `backend/seeds/v2/` validated separately: 787 rows / 68 `city`, 0 rejected families; explicit load → 787 imported, re-run → 0 imported + 1 backfill.
+- [x] `.ai-docs/CODEBASE_MAP.md` + `.ai-docs/CHANGELOG_AI.md` updated.
+

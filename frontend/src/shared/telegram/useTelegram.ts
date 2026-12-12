@@ -1,5 +1,4 @@
 import { useCallback, useMemo } from 'react';
-import { TIRE_BOT_URL } from '../config/appConfig';
 
 /** Minimal surface of the Telegram WebApp SDK we rely on. */
 export interface TelegramWebAppUser {
@@ -118,30 +117,6 @@ export function useTelegram() {
     [tg],
   );
 
-  /**
-   * «Давление в шинах» → the tire-pressure mini app.
-   *
-   * The deep link is `{TIRE_BOT_URL}?startapp=discipline_<discipline>` and it is
-   * opened with `Telegram.WebApp.openTelegramLink`; a plain browser (or a client
-   * without the method) falls back to a new tab.
-   */
-  const openTirePressureCalculator = useCallback(
-    (discipline: string) => {
-      const url = `${TIRE_BOT_URL}?startapp=discipline_${encodeURIComponent(discipline)}`;
-      if (tg?.openTelegramLink) {
-        tg.openTelegramLink(url);
-        return;
-      }
-      if (typeof window === 'undefined') return;
-      try {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      } catch {
-        /* webview blocked the tab — nothing else we can do */
-      }
-    },
-    [tg],
-  );
-
   return {
     tg,
     user,
@@ -151,7 +126,6 @@ export function useTelegram() {
     hapticNotification,
     openTelegramUrl,
     openExternalUrl,
-    openTirePressureCalculator,
   };
 }
 

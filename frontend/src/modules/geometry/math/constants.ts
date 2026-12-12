@@ -31,6 +31,7 @@ export const DISCIPLINE_MULTIPLIERS: Record<Discipline, DisciplineProfile> = {
   road: { stackFactor: 0.365, reachFactor: 0.275, saddleFactor: 0.883 },
   gravel: { stackFactor: 0.385, reachFactor: 0.265, saddleFactor: 0.88 },
   mtb: { stackFactor: 0.34, reachFactor: 0.31, saddleFactor: 0.87 },
+  city: { stackFactor: 0.395, reachFactor: 0.29, saddleFactor: 0.884 },
 };
 
 /**

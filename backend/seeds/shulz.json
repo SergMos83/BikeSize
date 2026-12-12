@@ -15,7 +15,14 @@
     "wheelbase_mm": 1070,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 480,
+    "head_tube_mm": 110,
+    "chainstay_mm": 460,
+    "bb_drop_mm": 79,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 70
   },
   {
     "brand": "Shulz",
@@ -33,7 +40,14 @@
     "wheelbase_mm": 1107,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 530,
+    "head_tube_mm": 140,
+    "chainstay_mm": 460,
+    "bb_drop_mm": 79,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 70
   },
   {
     "brand": "Shulz",
@@ -51,7 +65,14 @@
     "wheelbase_mm": 1143,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 585,
+    "head_tube_mm": 185,
+    "chainstay_mm": 460,
+    "bb_drop_mm": 79,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 70
   },
   {
     "brand": "Shulz",
@@ -69,7 +90,14 @@
     "wheelbase_mm": 1010,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 510,
+    "head_tube_mm": 115,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 68,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 59
   },
   {
     "brand": "Shulz",
@@ -87,7 +115,14 @@
     "wheelbase_mm": 1047,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 550,
+    "head_tube_mm": 145,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 68,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 59
   },
   {
     "brand": "Shulz",
@@ -105,7 +140,14 @@
     "wheelbase_mm": 1084,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 580,
+    "head_tube_mm": 190,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 68,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 59
   },
   {
     "brand": "Shulz",
@@ -123,7 +165,14 @@
     "wheelbase_mm": 1014,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 515,
+    "head_tube_mm": 105,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
@@ -141,7 +190,14 @@
     "wheelbase_mm": 1040,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 550,
+    "head_tube_mm": 140,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
@@ -159,7 +215,14 @@
     "wheelbase_mm": 1081,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 585,
+    "head_tube_mm": 155,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
@@ -177,7 +240,14 @@
     "wheelbase_mm": 1005,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 470,
+    "head_tube_mm": 105,
+    "chainstay_mm": 440,
+    "bb_drop_mm": 73,
+    "fork_rake_mm": 47,
+    "front_center_mm": null,
+    "trail_mm": 73.8
   },
   {
     "brand": "Shulz",
@@ -195,7 +265,14 @@
     "wheelbase_mm": 1047,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 520,
+    "head_tube_mm": 145,
+    "chainstay_mm": 440,
+    "bb_drop_mm": 73,
+    "fork_rake_mm": 47,
+    "front_center_mm": null,
+    "trail_mm": 73.8
   },
   {
     "brand": "Shulz",
@@ -213,7 +290,14 @@
     "wheelbase_mm": 1082,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 550,
+    "head_tube_mm": 195,
+    "chainstay_mm": 440,
+    "bb_drop_mm": 73,
+    "fork_rake_mm": 47,
+    "front_center_mm": null,
+    "trail_mm": 73.8
   },
   {
     "brand": "Shulz",
@@ -231,7 +315,14 @@
     "wheelbase_mm": 1165,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 420,
+    "head_tube_mm": 120,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 58,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 123
   },
   {
     "brand": "Shulz",
@@ -249,7 +340,14 @@
     "wheelbase_mm": 1196,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 450,
+    "head_tube_mm": 125,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 58,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 123
   },
   {
     "brand": "Shulz",
@@ -267,7 +365,14 @@
     "wheelbase_mm": 1227,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 480,
+    "head_tube_mm": 130,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 58,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 123
   },
   {
     "brand": "Shulz",
@@ -285,7 +390,14 @@
     "wheelbase_mm": 1034,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 450,
+    "head_tube_mm": 100,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 79
   },
   {
     "brand": "Shulz",
@@ -303,7 +415,14 @@
     "wheelbase_mm": 1073,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 470,
+    "head_tube_mm": 140,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 79
   },
   {
     "brand": "Shulz",
@@ -321,7 +440,14 @@
     "wheelbase_mm": 1117,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 520,
+    "head_tube_mm": 190,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 79
   },
   {
     "brand": "Shulz",
@@ -339,7 +465,14 @@
     "wheelbase_mm": 1149,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 415,
+    "head_tube_mm": 90,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 44,
+    "front_center_mm": null,
+    "trail_mm": 115
   },
   {
     "brand": "Shulz",
@@ -357,7 +490,14 @@
     "wheelbase_mm": 1183,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 460,
+    "head_tube_mm": 100,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 44,
+    "front_center_mm": null,
+    "trail_mm": 115
   },
   {
     "brand": "Shulz",
@@ -375,7 +515,14 @@
     "wheelbase_mm": 1211,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 505,
+    "head_tube_mm": 110,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 44,
+    "front_center_mm": null,
+    "trail_mm": 115
   },
   {
     "brand": "Shulz",
@@ -393,7 +540,39 @@
     "wheelbase_mm": 1240,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 540,
+    "head_tube_mm": 113,
+    "chainstay_mm": 435,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 44,
+    "front_center_mm": null,
+    "trail_mm": 115
+  },
+  {
+    "brand": "Shulz",
+    "model": "Ласточка",
+    "discipline": "city",
+    "size_label": "One Size",
+    "stack_mm": 556,
+    "reach_mm": 385,
+    "ett_mm": 555,
+    "claimed_min_height_cm": 165,
+    "claimed_max_height_cm": 185,
+    "sta_deg": 73.0,
+    "hta_deg": 72.0,
+    "standover_mm": 750,
+    "wheelbase_mm": 1013,
+    "is_current_market": true,
+    "model_year": 2026,
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 480,
+    "head_tube_mm": null,
+    "chainstay_mm": 410,
+    "bb_drop_mm": null,
+    "fork_rake_mm": null,
+    "front_center_mm": null,
+    "trail_mm": 56
   },
   {
     "brand": "Shulz",
@@ -411,7 +590,14 @@
     "wheelbase_mm": 1150,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 430,
+    "head_tube_mm": 120,
+    "chainstay_mm": 450,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 109
   },
   {
     "brand": "Shulz",
@@ -429,7 +615,14 @@
     "wheelbase_mm": 1180,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 460,
+    "head_tube_mm": 125,
+    "chainstay_mm": 450,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 109
   },
   {
     "brand": "Shulz",
@@ -447,7 +640,14 @@
     "wheelbase_mm": 1200,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 485,
+    "head_tube_mm": 140,
+    "chainstay_mm": 450,
+    "bb_drop_mm": 63,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 109
   },
   {
     "brand": "Shulz",
@@ -465,7 +665,14 @@
     "wheelbase_mm": 1105,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 450,
+    "head_tube_mm": 115,
+    "chainstay_mm": 443,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 48,
+    "front_center_mm": null,
+    "trail_mm": 95
   },
   {
     "brand": "Shulz",
@@ -483,7 +690,14 @@
     "wheelbase_mm": 1136,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 460,
+    "head_tube_mm": 125,
+    "chainstay_mm": 443,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 48,
+    "front_center_mm": null,
+    "trail_mm": 95
   },
   {
     "brand": "Shulz",
@@ -501,7 +715,14 @@
     "wheelbase_mm": 1167,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 500,
+    "head_tube_mm": 140,
+    "chainstay_mm": 443,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 48,
+    "front_center_mm": null,
+    "trail_mm": 95
   },
   {
     "brand": "Shulz",
@@ -519,7 +740,14 @@
     "wheelbase_mm": 1142,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 460,
+    "head_tube_mm": 153,
+    "chainstay_mm": 440,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 85
   },
   {
     "brand": "Shulz",
@@ -537,7 +765,14 @@
     "wheelbase_mm": 1179,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 510,
+    "head_tube_mm": 190,
+    "chainstay_mm": 440,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 85
   },
   {
     "brand": "Shulz",
@@ -555,7 +790,14 @@
     "wheelbase_mm": 1121,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 445,
+    "head_tube_mm": 143,
+    "chainstay_mm": 448,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 60,
+    "front_center_mm": null,
+    "trail_mm": 84
   },
   {
     "brand": "Shulz",
@@ -573,7 +815,14 @@
     "wheelbase_mm": 1152,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 470,
+    "head_tube_mm": 155,
+    "chainstay_mm": 448,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 60,
+    "front_center_mm": null,
+    "trail_mm": 84
   },
   {
     "brand": "Shulz",
@@ -591,12 +840,19 @@
     "wheelbase_mm": 1187,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 505,
+    "head_tube_mm": 175,
+    "chainstay_mm": 448,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 60,
+    "front_center_mm": null,
+    "trail_mm": 84
   },
   {
     "brand": "Shulz",
     "model": "Шмель",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "One Size",
     "stack_mm": 544,
     "reach_mm": 424,
@@ -607,9 +863,16 @@
     "hta_deg": 70.0,
     "standover_mm": 742,
     "wheelbase_mm": 1102,
-    "is_current_market": false,
+    "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 466,
+    "head_tube_mm": null,
+    "chainstay_mm": 425,
+    "bb_drop_mm": null,
+    "fork_rake_mm": 42,
+    "front_center_mm": null,
+    "trail_mm": 54
   },
   {
     "brand": "Shulz",
@@ -627,7 +890,14 @@
     "wheelbase_mm": 1086,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 420,
+    "head_tube_mm": 115,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 88
   },
   {
     "brand": "Shulz",
@@ -645,7 +915,14 @@
     "wheelbase_mm": 1114,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 460,
+    "head_tube_mm": 120,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 88
   },
   {
     "brand": "Shulz",
@@ -663,7 +940,14 @@
     "wheelbase_mm": 1150,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 486,
+    "head_tube_mm": 130,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 88
   },
   {
     "brand": "Shulz",
@@ -681,7 +965,14 @@
     "wheelbase_mm": 1084,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 410,
+    "head_tube_mm": 115,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 88
   },
   {
     "brand": "Shulz",
@@ -699,12 +990,19 @@
     "wheelbase_mm": 1108,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 440,
+    "head_tube_mm": 120,
+    "chainstay_mm": 425,
+    "bb_drop_mm": 60,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 88
   },
   {
     "brand": "Shulz",
     "model": "Flower bud fairy",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "One Size",
     "stack_mm": 573,
     "reach_mm": 395,
@@ -715,9 +1013,16 @@
     "hta_deg": 70.0,
     "standover_mm": 565,
     "wheelbase_mm": 1094,
-    "is_current_market": false,
+    "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 450,
+    "head_tube_mm": 140,
+    "chainstay_mm": 465,
+    "bb_drop_mm": 75,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 68
   },
   {
     "brand": "Shulz",
@@ -735,7 +1040,14 @@
     "wheelbase_mm": 967,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 510,
+    "head_tube_mm": 100,
+    "chainstay_mm": 410,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 69
   },
   {
     "brand": "Shulz",
@@ -753,7 +1065,14 @@
     "wheelbase_mm": 1007,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 550,
+    "head_tube_mm": 120,
+    "chainstay_mm": 410,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 69
   },
   {
     "brand": "Shulz",
@@ -771,30 +1090,19 @@
     "wheelbase_mm": 1043,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
-  },
-  {
-    "brand": "Shulz",
-    "model": "Ласточка",
-    "discipline": "road",
-    "size_label": "One Size",
-    "stack_mm": 556,
-    "reach_mm": 385,
-    "ett_mm": 555,
-    "claimed_min_height_cm": 165,
-    "claimed_max_height_cm": 185,
-    "sta_deg": 73.0,
-    "hta_deg": 72.0,
-    "standover_mm": 750,
-    "wheelbase_mm": 1013,
-    "is_current_market": false,
-    "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 580,
+    "head_tube_mm": 150,
+    "chainstay_mm": 410,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 69
   },
   {
     "brand": "Shulz",
     "model": "Lucky clover",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "S",
     "stack_mm": 541,
     "reach_mm": 380,
@@ -807,12 +1115,19 @@
     "wheelbase_mm": 1017,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 480,
+    "head_tube_mm": 100,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 58
   },
   {
     "brand": "Shulz",
     "model": "Lucky clover",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "M",
     "stack_mm": 569,
     "reach_mm": 401,
@@ -825,12 +1140,19 @@
     "wheelbase_mm": 1053,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 530,
+    "head_tube_mm": 130,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 58
   },
   {
     "brand": "Shulz",
     "model": "Lucky clover",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "L",
     "stack_mm": 612,
     "reach_mm": 429,
@@ -843,12 +1165,19 @@
     "wheelbase_mm": 1095,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 565,
+    "head_tube_mm": 175,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 58
   },
   {
     "brand": "Shulz",
     "model": "Lucky clover",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "XL",
     "stack_mm": 638,
     "reach_mm": 452,
@@ -861,12 +1190,19 @@
     "wheelbase_mm": 1121,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 590,
+    "head_tube_mm": 195,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 58
   },
   {
     "brand": "Shulz",
     "model": "Lucky Clover Low",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "S",
     "stack_mm": 541,
     "reach_mm": 380,
@@ -879,12 +1215,19 @@
     "wheelbase_mm": 1017,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 480,
+    "head_tube_mm": 100,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 58
   },
   {
     "brand": "Shulz",
     "model": "Lucky Clover Low",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "M",
     "stack_mm": 569,
     "reach_mm": 401,
@@ -897,7 +1240,14 @@
     "wheelbase_mm": 1053,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 530,
+    "head_tube_mm": 130,
+    "chainstay_mm": 430,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 58
   },
   {
     "brand": "Shulz",
@@ -915,7 +1265,14 @@
     "wheelbase_mm": 966,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 510,
+    "head_tube_mm": 95,
+    "chainstay_mm": 410,
+    "bb_drop_mm": 70,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 51
   },
   {
     "brand": "Shulz",
@@ -933,7 +1290,14 @@
     "wheelbase_mm": 997,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 540,
+    "head_tube_mm": 125,
+    "chainstay_mm": 410,
+    "bb_drop_mm": 70,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 51
   },
   {
     "brand": "Shulz",
@@ -951,12 +1315,19 @@
     "wheelbase_mm": 1027,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 570,
+    "head_tube_mm": 160,
+    "chainstay_mm": 410,
+    "bb_drop_mm": 70,
+    "fork_rake_mm": 51,
+    "front_center_mm": null,
+    "trail_mm": 51
   },
   {
     "brand": "Shulz",
     "model": "OK Commuter",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "S",
     "stack_mm": 568,
     "reach_mm": 367,
@@ -969,12 +1340,19 @@
     "wheelbase_mm": 1025,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 500,
+    "head_tube_mm": 115,
+    "chainstay_mm": 445,
+    "bb_drop_mm": 71,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
     "model": "OK Commuter",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "M",
     "stack_mm": 592,
     "reach_mm": 394,
@@ -987,12 +1365,19 @@
     "wheelbase_mm": 1060,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 530,
+    "head_tube_mm": 140,
+    "chainstay_mm": 445,
+    "bb_drop_mm": 71,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
     "model": "OK Commuter",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "L",
     "stack_mm": 611,
     "reach_mm": 420,
@@ -1005,12 +1390,19 @@
     "wheelbase_mm": 1087,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 560,
+    "head_tube_mm": 160,
+    "chainstay_mm": 445,
+    "bb_drop_mm": 71,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
     "model": "OK Commuter",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "XL",
     "stack_mm": 639,
     "reach_mm": 446,
@@ -1023,12 +1415,19 @@
     "wheelbase_mm": 1122,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 590,
+    "head_tube_mm": 190,
+    "chainstay_mm": 445,
+    "bb_drop_mm": 71,
+    "fork_rake_mm": 50,
+    "front_center_mm": null,
+    "trail_mm": 66
   },
   {
     "brand": "Shulz",
     "model": "Roadkiller Lady",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "One Size",
     "stack_mm": 583,
     "reach_mm": 378,
@@ -1039,14 +1438,21 @@
     "hta_deg": 70.0,
     "standover_mm": 545,
     "wheelbase_mm": 1052,
-    "is_current_market": false,
+    "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 450,
+    "head_tube_mm": 150,
+    "chainstay_mm": 443,
+    "bb_drop_mm": 65,
+    "fork_rake_mm": 45,
+    "front_center_mm": null,
+    "trail_mm": 80
   },
   {
     "brand": "Shulz",
     "model": "Mushroom wizard",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "S/M",
     "stack_mm": 574,
     "reach_mm": 390,
@@ -1059,12 +1465,19 @@
     "wheelbase_mm": 1089,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 520,
+    "head_tube_mm": 138,
+    "chainstay_mm": 465,
+    "bb_drop_mm": 75,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 68
   },
   {
     "brand": "Shulz",
     "model": "Mushroom wizard",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "L/XL",
     "stack_mm": 600,
     "reach_mm": 423,
@@ -1077,12 +1490,19 @@
     "wheelbase_mm": 1131,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 566,
+    "head_tube_mm": 166,
+    "chainstay_mm": 465,
+    "bb_drop_mm": 75,
+    "fork_rake_mm": 55,
+    "front_center_mm": null,
+    "trail_mm": 68
   },
   {
     "brand": "Shulz",
     "model": "The Tentacle",
-    "discipline": "road",
+    "discipline": "city",
     "size_label": "One Size",
     "stack_mm": 520,
     "reach_mm": 406,
@@ -1093,8 +1513,15 @@
     "hta_deg": 70.0,
     "standover_mm": 784,
     "wheelbase_mm": 1066,
-    "is_current_market": false,
+    "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 520,
+    "head_tube_mm": 110,
+    "chainstay_mm": 405,
+    "bb_drop_mm": 20,
+    "fork_rake_mm": 60,
+    "front_center_mm": null,
+    "trail_mm": null
   }
 ]

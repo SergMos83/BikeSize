@@ -39,6 +39,7 @@ export const DISCIPLINE_OPTIONS: readonly { id: Discipline; label: string }[] = 
   { id: 'road', label: 'Шоссе' },
   { id: 'gravel', label: 'Грэвел' },
   { id: 'mtb', label: 'МТБ' },
+  { id: 'city', label: 'Город' },
 ];
 
 /** Lower-case discipline name for sentences. */
@@ -46,6 +47,7 @@ export const DISCIPLINE_SENTENCE: Record<Discipline, string> = {
   road: 'шоссе',
   gravel: 'грэвел',
   mtb: 'МТБ',
+  city: 'город',
 };
 
 /** Riding posture presets — always visible, independent of Pro flexibility. */

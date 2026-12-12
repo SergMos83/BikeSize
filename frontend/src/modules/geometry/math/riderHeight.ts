@@ -37,14 +37,21 @@ const ETT_OFFSET = -282.5;
 /** MTB cockpits are far longer per rider cm — a separate reach curve. */
 const MTB_REACH_SLOPE = 0.3;
 const MTB_REACH_OFFSET = 41;
+/** Flat-bar city / hybrid cockpits: long top tube, but no drop-bar stretch. */
+const CITY_REACH_SLOPE = 0.55;
+const CITY_REACH_OFFSET = -50;
+const CITY_ETT_SLOPE = 0.5;
+const CITY_ETT_OFFSET = -125;
 const MTB_HALF_WIDTH = 5;
+const CITY_HALF_WIDTH = 4;
 const HALF_WIDTH = 3.5;
 
-/** Endurance / gravel / MTB stack-to-reach baselines. */
+/** Endurance / gravel / MTB / flat-bar city stack-to-reach baselines. */
 export const STACK_BASELINE_STR: Record<Discipline, number> = {
   road: 1.44,
   gravel: 1.5,
   mtb: 1.3,
+  city: 1.5,
 };
 const STACK_PENALTY_CM_PER_RATIO = 40;
 const MAX_STACK_PENALTY_CM = 3;
@@ -74,6 +81,12 @@ function cockpitCenterCm(input: GeometryHeightInput): number {
   if (input.discipline === 'mtb') {
     return MTB_REACH_SLOPE * input.reachMm + MTB_REACH_OFFSET + stackAdj;
   }
+  if (input.discipline === 'city') {
+    const reachEstimate = CITY_REACH_SLOPE * input.reachMm + CITY_REACH_OFFSET;
+    if (!hasEtt(input.ettMm)) return reachEstimate + stackAdj;
+    const ettEstimate = CITY_ETT_SLOPE * input.ettMm + CITY_ETT_OFFSET;
+    return REACH_WEIGHT * reachEstimate + ETT_WEIGHT * ettEstimate + stackAdj;
+  }
   const reachEstimate = REACH_SLOPE * input.reachMm + REACH_OFFSET;
   if (!hasEtt(input.ettMm)) return reachEstimate + stackAdj;
   const ettEstimate = ETT_SLOPE * input.ettMm + ETT_OFFSET;
@@ -89,7 +102,12 @@ export function ettGuardrailMaxCm(ettMm?: number | null): number | null {
 /** Recommended rider height window for one frame size. */
 export function estimateRiderHeight(input: GeometryHeightInput): RiderHeightRange {
   const center = cockpitCenterCm(input);
-  const half = input.discipline === 'mtb' ? MTB_HALF_WIDTH : HALF_WIDTH;
+  const half =
+    input.discipline === 'mtb'
+      ? MTB_HALF_WIDTH
+      : input.discipline === 'city'
+        ? CITY_HALF_WIDTH
+        : HALF_WIDTH;
   let minCm = Math.round(center - half);
   let maxCm = Math.round(center + half);
 

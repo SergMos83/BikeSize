@@ -7,66 +7,13 @@
  * shapes into their own projections, so both drawings are always consistent.
  */
 import type { Discipline } from '../types/geometry.types';
+import { DISCIPLINE_SPECS } from './bikeSpecs';
 
 /** Point in millimetres (BB-centred, `+y` up). */
 export interface Vec {
   x: number;
   y: number;
 }
-
-/** Per-discipline reference numbers (mm / degrees). */
-interface DisciplineSpec {
-  wheelRadiusMm: number;
-  bbDropMm: number;
-  chainstayMm: number;
-  wheelbaseMm: number;
-  headTubeMm: number;
-  htaDeg: number;
-  staDeg: number;
-  stemRiseMm: number;
-  stemLengthMm: number;
-  flatBar: boolean;
-}
-
-/** 700c wheels are 350 mm radius, 29" MTB wheels 368 mm; BB drop per class. */
-const SPECS: Record<Discipline, DisciplineSpec> = {
-  road: {
-    wheelRadiusMm: 350,
-    bbDropMm: 70,
-    chainstayMm: 410,
-    wheelbaseMm: 995,
-    headTubeMm: 150,
-    htaDeg: 73,
-    staDeg: 73.5,
-    stemRiseMm: 30,
-    stemLengthMm: 100,
-    flatBar: false,
-  },
-  gravel: {
-    wheelRadiusMm: 352,
-    bbDropMm: 72,
-    chainstayMm: 425,
-    wheelbaseMm: 1035,
-    headTubeMm: 160,
-    htaDeg: 71,
-    staDeg: 73.5,
-    stemRiseMm: 34,
-    stemLengthMm: 90,
-    flatBar: false,
-  },
-  mtb: {
-    wheelRadiusMm: 368,
-    bbDropMm: 60,
-    chainstayMm: 435,
-    wheelbaseMm: 1160,
-    headTubeMm: 110,
-    htaDeg: 66,
-    staDeg: 75,
-    stemRiseMm: 26,
-    stemLengthMm: 60,
-    flatBar: true,
-  },
-};
 
 /** Input of `buildBikeShape`. */
 export interface BikeShapeInput {
@@ -106,7 +53,7 @@ export function buildBikeShape({
   discipline,
   saddleHeightMm,
 }: BikeShapeInput): BikeShape {
-  const spec = SPECS[discipline];
+  const spec = DISCIPLINE_SPECS[discipline];
   const htaRad = toRad(spec.htaDeg);
   const staRad = toRad(spec.staDeg);
 

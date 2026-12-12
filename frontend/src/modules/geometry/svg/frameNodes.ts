@@ -8,6 +8,7 @@
  */
 import type { Discipline } from '../types/geometry.types';
 import { roundMm, type Vec } from '../services/bikeGeometry';
+import { deriveFrontCenterMm, frontCenterHorizontalMm } from '../services/contourMath';
 import { frameDefaults, resolveWheelRadius } from './frameDefaults';
 
 /** Fields the solver reads; `CatalogFrame` is assignable to it. */
@@ -22,6 +23,7 @@ export interface FrameNodeSource {
   seatTubeLengthMm?: number | null;
   chainstayMm?: number | null;
   bbDropMm?: number | null;
+  frontCenterMm?: number | null;
   wheelbaseMm?: number | null;
   wheelSize?: number | null;
 }
@@ -32,6 +34,8 @@ export interface FrameNodes {
   htTop: Vec;
   htBot: Vec;
   stTop: Vec;
+  /** ISP seatmast stub above the clamped top-tube junction, `null` otherwise. */
+  seatMastTop: Vec | null;
   rearAxle: Vec;
   frontAxle: Vec;
   wheelRadiusMm: number;
@@ -41,7 +45,13 @@ export interface FrameNodes {
   chainstayMm: number;
   bbDropMm: number;
   wheelbaseMm: number;
+  frontCenterMm: number;
 }
+
+/** Integrated seatmasts never rise above the real top tube. */
+const ISP_TOP_RATIO = 0.94;
+/** Small rounding guard before a seat tube counts as an ISP mast. */
+const ISP_MIN_EXCESS_MM = 1;
 
 const toRad = (deg: number): number => (deg * Math.PI) / 180;
 
@@ -75,11 +85,24 @@ export function computeFrameNodes(frame: FrameNodeSource): FrameNodes {
   const seatTubeMm = positive(frame.seatTubeLengthMm);
   const ettMm = positive(frame.ettMm);
   let stTop: Vec;
+  let seatMastTop: Vec | null = null;
   if (seatTubeMm !== null) {
-    stTop = {
+    const raw: Vec = {
       x: roundMm(Math.cos(staRad) * seatTubeMm),
       y: roundMm(Math.sin(staRad) * seatTubeMm),
     };
+    // Integrated seatmasts (Giant TCR / Propel Advanced SL, 680–800 mm) are
+    // measured to the mast tip, not to the top-tube junction. Clamp the junction
+    // to the real top-tube height so a tall mast never tilts the top tube up.
+    const ettSeatY =
+      ettMm !== null && ettMm > frame.reachMm ? (htTop.x + ettMm) * Math.tan(staRad) : null;
+    const clampY = Math.min(stackMm * ISP_TOP_RATIO, ettSeatY ?? Number.POSITIVE_INFINITY);
+    if (raw.y > clampY + ISP_MIN_EXCESS_MM) {
+      stTop = { x: roundMm(clampY / Math.tan(staRad)), y: roundMm(clampY) };
+      seatMastTop = raw;
+    } else {
+      stTop = raw;
+    }
   } else if (ettMm !== null) {
     const seatX = htTop.x + ettMm;
     stTop = { x: roundMm(seatX), y: roundMm(seatX * Math.tan(staRad)) };
@@ -98,8 +121,15 @@ export function computeFrameNodes(frame: FrameNodeSource): FrameNodes {
     x: roundMm(Math.sqrt(Math.max(chainstayMm ** 2 - bbDropMm ** 2, 1))),
     y: roundMm(bbDropMm),
   };
+  // Prefer the published front centre; derive it from WB / CS / BB drop when the
+  // DB row is null, so the front axle and fork land on the real wheelbase.
+  const frontCenterMm =
+    positive(frame.frontCenterMm) ??
+    deriveFrontCenterMm(wheelbaseMm, chainstayMm, bbDropMm) ??
+    wheelbaseMm - rearAxle.x;
+  const frontHorizontalMm = frontCenterHorizontalMm(frontCenterMm, bbDropMm);
   const frontAxle: Vec = {
-    x: roundMm(rearAxle.x - wheelbaseMm),
+    x: roundMm(-frontHorizontalMm),
     y: rearAxle.y,
   };
 
@@ -110,6 +140,7 @@ export function computeFrameNodes(frame: FrameNodeSource): FrameNodes {
     htTop,
     htBot,
     stTop,
+    seatMastTop,
     rearAxle,
     frontAxle,
     wheelRadiusMm,
@@ -119,5 +150,6 @@ export function computeFrameNodes(frame: FrameNodeSource): FrameNodes {
     chainstayMm: roundMm(chainstayMm),
     bbDropMm: roundMm(bbDropMm),
     wheelbaseMm: roundMm(wheelbaseMm),
+    frontCenterMm: roundMm(frontCenterMm),
   };
 }

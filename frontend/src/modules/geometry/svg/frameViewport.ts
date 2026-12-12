@@ -36,6 +36,7 @@ export function buildFrameViewport(
     // The drawing faces left: the front wheel is the leftmost element.
     xs.push(nodes.frontAxle.x - nodes.wheelRadiusMm, nodes.rearAxle.x + nodes.wheelRadiusMm);
     ys.push(nodes.groundY, nodes.htTop.y, nodes.htBot.y, nodes.stTop.y);
+    if (nodes.seatMastTop) ys.push(nodes.seatMastTop.y);
   }
 
   const minX = Math.min(...xs);

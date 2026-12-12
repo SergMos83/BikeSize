@@ -6,6 +6,7 @@
  * two-frame comparison only shows the geometry both bikes really report.
  */
 import type { CatalogFrame } from '../types/geometry.types';
+import { deriveFrontCenterMm } from './contourMath';
 
 export type GeometryUnit = 'мм' | '°';
 
@@ -19,8 +20,9 @@ export type GeometryFieldKey =
   | 'seatTubeLengthMm'
   | 'chainstayMm'
   | 'wheelbaseMm'
+  | 'frontCenterMm'
   | 'bbDropMm'
-  | 'forkOffsetMm'
+  | 'forkRakeMm'
   | 'standoverMm'
   | 'trailMm';
 
@@ -43,8 +45,9 @@ export const GEOMETRY_FIELDS: readonly GeometryField[] = [
   { key: 'seatTubeLengthMm', label: 'Длина подседельной трубы', unit: 'мм', decimals: 0 },
   { key: 'chainstayMm', label: 'Длина перьев (Chainstay)', unit: 'мм', decimals: 0 },
   { key: 'wheelbaseMm', label: 'Колёсная база (Wheelbase)', unit: 'мм', decimals: 0 },
+  { key: 'frontCenterMm', label: 'Передний центр (Front Center)', unit: 'мм', decimals: 0 },
   { key: 'bbDropMm', label: 'Провис каретки (BB Drop)', unit: 'мм', decimals: 0 },
-  { key: 'forkOffsetMm', label: 'Вылет вилки (Fork Offset)', unit: 'мм', decimals: 0 },
+  { key: 'forkRakeMm', label: 'Вылет вилки (Fork Rake)', unit: 'мм', decimals: 0 },
   { key: 'standoverMm', label: 'Стендовер (Standover)', unit: 'мм', decimals: 0 },
   { key: 'trailMm', label: 'Трейл (Trail)', unit: 'мм', decimals: 0 },
 ];
@@ -52,7 +55,13 @@ export const GEOMETRY_FIELDS: readonly GeometryField[] = [
 /** Numeric value of one field, or `null` when the API omitted it. */
 export function geometryValue(frame: CatalogFrame, key: GeometryFieldKey): number | null {
   const value = frame[key];
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  // Brands that publish the wheelbase and chainstay but not `front_center_mm`
+  // still get the front-centre row from the shared derivation.
+  if (key === 'frontCenterMm') {
+    return deriveFrontCenterMm(frame.wheelbaseMm, frame.chainstayMm, frame.bbDropMm);
+  }
+  return null;
 }
 
 /** One table row: the field plus one value per visible frame. */

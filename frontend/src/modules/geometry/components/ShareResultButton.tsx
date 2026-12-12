@@ -13,10 +13,11 @@ export interface ShareResultButtonProps {
 
 type ShareState = 'idle' | 'copied' | 'error';
 
-const DISCIPLINE_LABEL: Record<Discipline, string> = {
+export const DISCIPLINE_LABEL: Record<Discipline, string> = {
   road: 'шоссе',
   gravel: 'гревел',
   mtb: 'МТБ',
+  city: 'город',
 };
 
 /** Human-readable summary: numbers only, no personal data. */

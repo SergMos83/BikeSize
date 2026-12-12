@@ -105,6 +105,8 @@ interface OutlineAnchors {
   footY: number;
   footR: number;
   fingertipHalf: number;
+  /** City / hybrid flat bar: hands reach slightly further out and down. */
+  flatBar: boolean;
 }
 
 /**
@@ -116,8 +118,9 @@ function buildOutline(a: OutlineAnchors, pose: 'rest' | 'tpose'): string {
   const { shoulderY, armpitY, waistY, crotchY, footY, footR } = a;
   const tPose = pose === 'tpose';
   const anchorY = shoulderY + 1.6 - (tPose ? ARM_HALF : 0);
-  const handX = SHOULDER_HALF + ARM_SIN * ARM_LENGTH;
-  const handY = anchorY + ARM_COS * ARM_LENGTH;
+  const flatBar = !tPose && a.flatBar;
+  const handX = SHOULDER_HALF + ARM_SIN * ARM_LENGTH + (flatBar ? 5.5 : 0);
+  const handY = anchorY + ARM_COS * ARM_LENGTH + (flatBar ? 2 : 0);
   const handOuter: [number, number] = [handX + ARM_COS * ARM_HALF, handY - ARM_SIN * ARM_HALF];
   const handInner: [number, number] = [handX - ARM_COS * ARM_HALF, handY + ARM_SIN * ARM_HALF];
   const r = px(ARM_HALF);
@@ -208,6 +211,7 @@ export function buildRiderFigure({
     footY,
     footR,
     fingertipHalf,
+    flatBar: discipline === 'city',
   };
 
   return {

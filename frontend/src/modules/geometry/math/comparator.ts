@@ -11,6 +11,9 @@ const DELTA_EPSILON_MM = 3;
 
 /** Maps the stack/reach ratio onto a plain-language posture verdict. */
 function describePosture(frame: CatalogFrame, strRatio: number): string {
+  if (frame.discipline === 'city') {
+    return 'Вертикальная городская посадка (гибрид, прямой руль)';
+  }
   if (frame.discipline === 'mtb') {
     return frame.reachMm >= 460
       ? 'Современная длинная трейловая геометрия'

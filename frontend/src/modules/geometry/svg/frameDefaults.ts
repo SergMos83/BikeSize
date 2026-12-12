@@ -47,6 +47,15 @@ export const FRAME_DEFAULTS: Record<Discipline, DisciplineFrameDefaults> = {
     htaDeg: 66,
     staDeg: 75,
   },
+  city: {
+    wheelRadiusMm: 350,
+    bbDropMm: 65,
+    chainstayMm: 430,
+    wheelbaseMm: 1060,
+    headTubeMm: 175,
+    htaDeg: 70,
+    staDeg: 73.5,
+  },
 };
 
 /** Class defaults of one discipline (unknown discipline → road). */

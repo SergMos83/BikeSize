@@ -16,7 +16,7 @@ Startup sequence (safe to repeat on every container start / restart):
    imported through the standard pipeline (sanity gate + ``brand/model/size/
    year`` dedupe) and synced with its file (renamed ``size_label`` rows from an
    older release are pruned), so a re-run on a populated DB imports nothing.
-   Built-ins + dumps = exactly ``EXPECTED_CATALOG_SIZE`` (1363) approved frames.
+   Built-ins + dumps = exactly ``EXPECTED_CATALOG_SIZE`` (1647) approved frames.
 4. ``ensure_slot_config`` — the single commercial slot row is seeded from env.
 5. ``uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`` (exec, so the
    container forwards SIGTERM to uvicorn).
@@ -47,12 +47,13 @@ SQLITE_PREFIXES = ("sqlite+aiosqlite:///", "sqlite:///")
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = "8000"
 # Approved catalog rows after a fresh bootstrap: 17 built-in frames plus every
-# row of every ``seeds/*.json`` dump (139 Aspect + 122 Bianchi + 35 Format +
-# 318 Giant + 64 Hagen + 114 Merida + 74 Outleap + 61 SHULZ + 40 Stinger +
-# 252 six-brand ts_geo + 4 Tsunami + 123 Welt). ``--strict`` fails the container
-# start when the seeded catalog is smaller than this, i.e. a seed file was lost
-# or rejected by the geometric sanity gate.
-EXPECTED_CATALOG_SIZE = 1363
+# row of every ``seeds/*.json`` v2.0 dump (1630 rows: Aspect 140, Bianchi 122,
+# Cannondale 165, Corratec 81, Format 35, GT 24, Giant 232, Hagen 79, Intense 76,
+# Jamis 120, Merida 135, Norco 16, Outleap 82, SHULZ 61, Stinger 40, Tsunami 4,
+# Twitter 95, Welt 123). ``--strict`` fails the container start when the seeded
+# catalog is smaller than this, i.e. a seed file was lost or rejected by the
+# geometric sanity gate.
+EXPECTED_CATALOG_SIZE = 1647
 
 
 def sqlite_file_path(database_url: str) -> Path | None:

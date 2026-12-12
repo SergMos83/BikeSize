@@ -34,7 +34,15 @@ export function SegmentedControl<T extends string>({
   size = 'md',
   tones,
 }: SegmentedControlProps<T>) {
-  const pad = size === 'sm' ? 'px-2 py-1.5 text-[11px]' : 'px-2 py-2 text-xs';
+  // Four disciplines must stay on one line inside a 360 px viewport, so the
+  // medium control tightens its horizontal padding / font for 4+ segments.
+  const dense = options.length >= 4;
+  const pad =
+    size === 'sm'
+      ? 'px-2 py-1.5 text-[11px]'
+      : dense
+        ? 'px-1 py-2 text-[11px]'
+        : 'px-2 py-2 text-xs';
   const neutralActive = 'bg-card text-ink shadow-sm ring-1 ring-line';
   return (
     <div

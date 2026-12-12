@@ -31,8 +31,8 @@ export const RESULTS_ID = 'fit-results';
  * The blue-bordered results card.
  *
  * Big СТЭК / РИЧ numbers, the size badge and the blueprint bike, the top-3
- * matching bikes with their `💸` market buttons, the 50 / 50 tire pressure and
- * share row. The old «Байк мечты» box is gone — the catalog tab covers it.
+ * matching bikes with their `💸` market buttons and the full-width share action.
+ * The old «Байк мечты» box is gone — the catalog tab covers it.
  */
 export function FitResultsCard({
   profile,
@@ -42,7 +42,7 @@ export function FitResultsCard({
   onSelectMatch,
   onOpenCatalog,
 }: FitResultsCardProps) {
-  const { openTirePressureCalculator, hapticImpact } = useTelegram();
+  const { hapticImpact } = useTelegram();
   const slot = useCommercialSlot();
   // `stack_reach` keeps the clean default blueprint; a second tap resets it.
   const [activeDimension, setActiveDimension] = useState<ActiveFitDimension>('stack_reach');
@@ -97,14 +97,7 @@ export function FitResultsCard({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 border-t border-line pt-2">
-        <button
-          type="button"
-          onClick={() => openTirePressureCalculator(profile.discipline)}
-          className="rounded-xl bg-accent px-2 py-2.5 text-[11px] font-semibold leading-tight text-white active:opacity-90"
-        >
-          Давление в шинах
-        </button>
+      <div className="border-t border-line pt-2">
         <ShareResultButton profile={profile} result={result} topMatch={matches[0]} />
       </div>
 

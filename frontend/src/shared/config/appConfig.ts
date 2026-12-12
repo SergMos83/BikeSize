@@ -9,8 +9,7 @@
 type EnvKey =
   | 'VITE_API_URL'
   | 'VITE_BOT_USERNAME'
-  | 'VITE_YM_COUNTER_ID'
-  | 'VITE_TIRE_BOT_URL';
+  | 'VITE_YM_COUNTER_ID';
 
 /** Reads a trimmed `import.meta.env` string; `''` when unset or not under Vite. */
 export function readEnvString(key: EnvKey): string {
@@ -42,14 +41,6 @@ export const BOT_USERNAME = readEnv('VITE_BOT_USERNAME') || 'BikeSizeBot';
  * frame-photo / feedback prompt (see `backend/app/bot/feedback.py`).
  */
 export const FRAME_FEEDBACK_BOT_URL = `https://t.me/${BOT_USERNAME}?start=frame`;
-
-/**
- * Base link of the tire-pressure mini app (`VITE_TIRE_BOT_URL`).
- *
- * The «Давление в шинах» button appends `?startapp=discipline_<discipline>` to
- * this base and opens it through `Telegram.WebApp.openTelegramLink`.
- */
-export const TIRE_BOT_URL = readEnv('VITE_TIRE_BOT_URL') || 'https://t.me';
 
 /**
  * Yandex Metrika counter id (`VITE_YM_COUNTER_ID`). Empty by default: the tag is

@@ -115,6 +115,18 @@ function vented(cx: number, cy: number): HelmetFigure {
   };
 }
 
+/** Urban commuter helmet: vented hybrid dome with a brow visor line. */
+function urban(cx: number, cy: number): HelmetFigure {
+  const base = vented(cx, cy);
+  return {
+    ...base,
+    details: [
+      ...base.details,
+      `M ${px(cx - 11.4)} ${px(cy - 4.6)} Q ${px(cx)} ${px(cy - 8.4)} ${px(cx + 11.4)} ${px(cy - 4.6)}`,
+    ],
+  };
+}
+
 /** Helmet of the requested discipline, centred on the head. */
 export function buildHelmet({
   discipline,
@@ -125,5 +137,7 @@ export function buildHelmet({
   center: number;
   headCY: number;
 }): HelmetFigure {
-  return discipline === 'mtb' ? fullFace(center, headCY) : vented(center, headCY);
+  if (discipline === 'mtb') return fullFace(center, headCY);
+  if (discipline === 'city') return urban(center, headCY);
+  return vented(center, headCY);
 }

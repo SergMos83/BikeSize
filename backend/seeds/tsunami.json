@@ -15,7 +15,14 @@
     "wheelbase_mm": 950,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 490,
+    "head_tube_mm": 100,
+    "chainstay_mm": 390,
+    "bb_drop_mm": 50,
+    "fork_rake_mm": null,
+    "front_center_mm": null,
+    "trail_mm": null
   },
   {
     "brand": "Tsunami",
@@ -33,7 +40,14 @@
     "wheelbase_mm": 950,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 520,
+    "head_tube_mm": 105,
+    "chainstay_mm": 390,
+    "bb_drop_mm": 50,
+    "fork_rake_mm": null,
+    "front_center_mm": null,
+    "trail_mm": null
   },
   {
     "brand": "Tsunami",
@@ -51,7 +65,14 @@
     "wheelbase_mm": 959,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 550,
+    "head_tube_mm": 135,
+    "chainstay_mm": 390,
+    "bb_drop_mm": 50,
+    "fork_rake_mm": null,
+    "front_center_mm": null,
+    "trail_mm": null
   },
   {
     "brand": "Tsunami",
@@ -69,6 +90,13 @@
     "wheelbase_mm": 984,
     "is_current_market": true,
     "model_year": 2026,
-    "is_dream_benchmark": false
+    "is_dream_benchmark": false,
+    "seat_tube_mm": 580,
+    "head_tube_mm": 165,
+    "chainstay_mm": 390,
+    "bb_drop_mm": 50,
+    "fork_rake_mm": null,
+    "front_center_mm": null,
+    "trail_mm": null
   }
 ]

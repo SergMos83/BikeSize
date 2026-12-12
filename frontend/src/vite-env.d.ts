@@ -17,9 +17,4 @@ interface ImportMetaEnv {
    * Never put a Telegram user id or `initData` here.
    */
   readonly VITE_YM_COUNTER_ID?: string;
-  /**
-   * Base link of the tire-pressure mini app, e.g. `https://t.me/tire_bot`.
-   * The button appends `?startapp=discipline_<discipline>`.
-   */
-  readonly VITE_TIRE_BOT_URL?: string;
 }

@@ -12,7 +12,7 @@ import { DISCIPLINE_SENTENCE } from '../math/fitTerms';
 import { estimateRiderHeight, heightFitsRange } from '../math/riderHeight';
 
 /** Filter chips of the catalog card, in display order. */
-export type FrameFilter = 'mine' | 'all' | 'road' | 'gravel' | 'mtb';
+export type FrameFilter = 'mine' | 'all' | 'road' | 'gravel' | 'mtb' | 'city';
 
 export const FRAME_FILTERS: readonly { id: FrameFilter; label: string }[] = [
   { id: 'mine', label: 'Под мой рост' },
@@ -20,6 +20,7 @@ export const FRAME_FILTERS: readonly { id: FrameFilter; label: string }[] = [
   { id: 'road', label: 'Шоссе' },
   { id: 'gravel', label: 'Грэвел' },
   { id: 'mtb', label: 'МТБ' },
+  { id: 'city', label: 'Город' },
 ];
 
 /** «Под мой рост» window: same ±18 mm as the backend matching engine. */

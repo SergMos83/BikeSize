@@ -43,9 +43,10 @@ from scripts.load_seeds import (  # noqa: E402
     group_by_family,
     load_seed_items,
     prune_obsolete_rows,
+    prune_stale_brand_rows,
 )
 
-CLEANED_SEEDS = ("hagen_geometry.json", "stinger_geometry.json", "tsunami.json")
+CLEANED_SEEDS = ("hagen.json", "stinger.json", "tsunami.json")
 
 
 def _row(
@@ -53,10 +54,11 @@ def _row(
     author: int,
     model: str = "Rename",
     year: int | None = 2026,
+    brand: str = "Sync",
 ) -> dict:
     """Build a plausible frame payload for direct ORM inserts / imports."""
     return {
-        "brand": "Sync",
+        "brand": brand,
         "model": model,
         "discipline": "gravel",
         "size_label": size_label,
@@ -146,6 +148,36 @@ async def test_upgrade_prunes_renamed_labels() -> None:
         assert await prune_obsolete_rows(db, _items("M", "L")) == 0
 
 
+async def test_brand_sweep_removes_stale_dated_rows() -> None:
+    """Criterion 5: a fully valid run retires stale dated rows of a seeded brand."""
+    async with AsyncSessionLocal() as db:
+        db.add_all(
+            [
+                FrameGeometry(**_row("M", 0, model="Kept", brand="Branch")),
+                FrameGeometry(**_row("M", 0, model="KEPT", brand="Branch")),
+                FrameGeometry(**_row("M", 0, model="Retired", brand="Branch")),
+                FrameGeometry(**_row("M", 777, model="Retired", brand="Branch")),
+                FrameGeometry(
+                    **_row("M", 0, model="Builtin", year=None, brand="Branch")
+                ),
+            ]
+        )
+        await db.commit()
+
+    items = [
+        FrameImportItem.model_validate(_row("M", 0, model="Kept", brand="Branch"))
+    ]
+    async with AsyncSessionLocal() as db:
+        assert await prune_stale_brand_rows(db, items) == 2
+        stored = (
+            await db.scalars(
+                select(FrameGeometry).where(FrameGeometry.brand == "Branch")
+            )
+        ).all()
+        labels = sorted(f"{row.model}:{row.author_telegram_id}" for row in stored)
+        assert labels == ["Builtin:0", "Kept:0", "Retired:777"], labels
+
+
 async def main() -> None:
     await _reset_schema()
     tests = (
@@ -153,6 +185,7 @@ async def main() -> None:
         test_seed_families_pass_the_gate,
         test_catalog_size_is_still_pinned,
         test_upgrade_prunes_renamed_labels,
+        test_brand_sweep_removes_stale_dated_rows,
     )
     for test in tests:
         await test()

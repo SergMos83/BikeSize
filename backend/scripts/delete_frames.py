@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--discipline",
         default=None,
-        choices=("road", "gravel", "mtb"),
+        choices=("road", "gravel", "mtb", "city"),
         help="only delete rows of this discipline (optional)",
     )
     parser.add_argument(

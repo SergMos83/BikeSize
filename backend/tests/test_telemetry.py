@@ -55,6 +55,9 @@ async def _recreate_schema() -> None:
     if TEST_DB.exists():
         TEST_DB.unlink()
     async with engine.begin() as conn:
+        # drop_all keeps the suite clean even when another test module configured
+        # DATABASE_URL first (the engine is built at import time).
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
 
 
