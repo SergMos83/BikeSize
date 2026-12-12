@@ -47,13 +47,14 @@ SQLITE_PREFIXES = ("sqlite+aiosqlite:///", "sqlite:///")
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = "8000"
 # Approved catalog rows after a fresh bootstrap: 17 built-in frames plus every
-# row of every ``seeds/*.json`` v2.0 dump (1652 rows: Aspect 140, Bianchi 122,
-# Cannondale 165, Corratec 81, Format 35, GT 24, Giant 232, Hagen 79, Intense 76,
-# Jamis 120, Merida 135, Norco 16, Outleap 82, SHULZ 61, Specialized 22,
+# row of every ``seeds/*.json`` v2.0 dump (1748 rows: Aspect 140, Bianchi 122,
+# Cannondale 165, Canyon 24, Corratec 81, Format 35, GT 24, Giant 232, Hagen 79,
+# Intense 76, Jamis 120, Merida 135, Norco 16, Outleap 82, SHULZ 61,
+# Specialized 94 (97 rows minus the 3 Demo 11 frames without a published Reach),
 # Stinger 40, Tsunami 4, Twitter 95, Welt 123). ``--strict`` fails the container
 # start when the seeded catalog is smaller than this, i.e. a seed file was lost
 # or rejected by the geometric sanity gate.
-EXPECTED_CATALOG_SIZE = 1669
+EXPECTED_CATALOG_SIZE = 1765
 
 
 def sqlite_file_path(database_url: str) -> Path | None:

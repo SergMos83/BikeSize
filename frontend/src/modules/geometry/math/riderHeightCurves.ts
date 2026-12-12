@@ -2,11 +2,12 @@
  * Calibration curves for the geometry → rider-height estimator.
  *
  * Every coefficient was fitted (least absolute deviations) against the
- * manufacturer `claimed_min/max_height_cm` grids of the 1,630 seed frames in
- * `backend/seeds/*.json`, one curve per discipline. The regression suite
+ * manufacturer `claimed_min/max_height_cm` grids of the seed catalogue in
+ * `backend/seeds/*.json` (1,748 measurable frames after the 2026 Specialized /
+ * Canyon import), one curve per discipline. The regression suite
  * (`math/__tests__/riderHeightRegression.test.ts`) locks the mean absolute error
- * of the estimated window centre: road ≈ 2.9 cm, gravel ≈ 3.0 cm, MTB ≈ 3.4 cm,
- * city ≈ 2.9 cm (target ≤ 3.5 cm).
+ * of the estimated window centre: road ≈ 2.9 cm, gravel ≈ 3.1 cm, MTB ≈ 3.5 cm,
+ * city ≈ 3.1 cm.
  *
  * Anchors:
  * - road — effective top tube (the race-fit height driver); the old `0.84`

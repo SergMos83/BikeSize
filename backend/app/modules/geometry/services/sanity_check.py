@@ -11,6 +11,8 @@ SIZE_ORDER = ("XXXS", "XXS", "XS", "S", "M", "M/L", "L", "XL", "XXL")
 SIZE_ALIASES = {
     "3XS": "XXXS",
     "XXXS": "XXXS",
+    # Canyon's smallest frame; without it the label sorts after ``2XL``.
+    "2XS": "XXS",
     "XXS": "XXS",
     "XS": "XS",
     "XSHORT": "XS",
@@ -56,11 +58,14 @@ STACK_REACH_RATIO = 0.95
 # ``city`` = urban / hybrid frames: taller front end (stack ≥ 480), flatter
 # head tube (66–75°), steeper seat tube (68–77°) and a short cockpit (ETT ≤ 715).
 DISCIPLINE_BOUNDS: dict[str, dict[str, tuple[float, float]]] = {
+    # Downhill frames run slack head tubes (Specialized Demo 11: 62.5°).
+    "mtb": {"hta_deg": (61.5, 76.0)},
     "city": {
         "stack_mm": (480, STACK_BOUNDS[1]),
         "ett_mm": (ETT_BOUNDS[0], 715),
         "hta_deg": (66.0, 75.0),
-        "sta_deg": (68.0, 77.0),
+        # Cruiser frames (Specialized Roll 2026) sit at 67°.
+        "sta_deg": (67.0, 77.0),
     },
 }
 # Schema v2.0 contour fields: validated only when the brand published a value,

@@ -39,6 +39,10 @@ from scripts.seed_sync import (  # noqa: E402
 
 SEEDS_DIR = Path(__file__).resolve().parents[1] / "seeds"
 ONE_SIZE_LABEL = "one size"
+# A frame cannot be matched (or stored: ``reach_mm`` is ``NOT NULL``) without
+# these columns. Specialized publishes no Reach for the Demo 11 downhill frames,
+# so such rows are dropped and reported instead of aborting the whole dump.
+REQUIRED_MEASUREMENTS = ("stack_mm", "reach_mm", "ett_mm")
 
 
 def is_catalog_only(size_label: str) -> bool:
@@ -46,15 +50,29 @@ def is_catalog_only(size_label: str) -> bool:
     return size_label.strip().lower() == ONE_SIZE_LABEL
 
 
-def load_seed_items(path: Path) -> list[FrameImportItem]:
-    """Parse one seed file and force the market flag for ``One Size`` rows."""
+def is_measurable(entry: dict) -> bool:
+    """Return ``False`` for a row without a published stack / reach / ETT."""
+    return all(entry.get(name) is not None for name in REQUIRED_MEASUREMENTS)
+
+
+def parse_seed_file(path: Path) -> tuple[list[FrameImportItem], int]:
+    """Parse one seed file; return its items plus the unmeasurable row count."""
     raw = json.loads(path.read_text(encoding="utf-8"))
     items: list[FrameImportItem] = []
+    unmeasurable = 0
     for entry in raw:
+        if not is_measurable(entry):
+            unmeasurable += 1
+            continue
         if is_catalog_only(str(entry.get("size_label", ""))):
             entry = {**entry, "is_current_market": False}
         items.append(FrameImportItem.model_validate(entry))
-    return items
+    return items, unmeasurable
+
+
+def load_seed_items(path: Path) -> list[FrameImportItem]:
+    """Parse one seed file, dropping rows without a required measurement."""
+    return parse_seed_file(path)[0]
 
 
 def group_by_family(items: list[FrameImportItem]) -> list[list[FrameImportItem]]:
@@ -90,7 +108,7 @@ async def import_seed_file(path: Path) -> list[FrameImportItem] | None:
         print(f"[{path.name}] missing seed file: {path}")
         return None
     try:
-        items = load_seed_items(path)
+        items, unmeasurable = parse_seed_file(path)
     except (json.JSONDecodeError, ValueError) as error:
         print(f"[{path.name}] invalid payload: {error}")
         return None
@@ -101,6 +119,8 @@ async def import_seed_file(path: Path) -> list[FrameImportItem] | None:
         f"[{path.name}] {len(items)} frames in {len(families)} model families "
         f"({len(items) - catalog_only} current-market, {catalog_only} catalog-only)"
     )
+    if unmeasurable:
+        print(f"[{path.name}] skipped rows without stack/reach/ETT: {unmeasurable}")
 
     inserted = 0
     skipped = 0

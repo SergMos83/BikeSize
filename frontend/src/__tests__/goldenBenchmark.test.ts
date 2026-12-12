@@ -162,10 +162,10 @@ type SpecializedCase = { model: string; discipline: Discipline; heightCm: number
  * model — the same ladder slack the Canyon `58` / `56` check above allows.
  */
 const SPECIALIZED_CASES: SpecializedCase[] = [
-  { model: 'Crux', discipline: 'gravel', heightCm: 173, size: '54' },
-  { model: 'Crux', discipline: 'gravel', heightCm: 178, size: '56' },
-  { model: 'Crux', discipline: 'gravel', heightCm: 185, size: '56' },
-  { model: 'Crux', discipline: 'gravel', heightCm: 189, size: '58' },
+  { model: 'Crux 5', discipline: 'gravel', heightCm: 173, size: '54' },
+  { model: 'Crux 5', discipline: 'gravel', heightCm: 178, size: '56' },
+  { model: 'Crux 5', discipline: 'gravel', heightCm: 185, size: '56' },
+  { model: 'Crux 5', discipline: 'gravel', heightCm: 189, size: '58' },
   { model: 'Aethos 2', discipline: 'road', heightCm: 173, size: '54' },
   { model: 'Aethos 2', discipline: 'road', heightCm: 178, size: '56' },
   { model: 'Aethos 2', discipline: 'road', heightCm: 185, size: '58' },
@@ -183,8 +183,8 @@ function rankSpecialized(model: string, discipline: Discipline, heightCm: number
 }
 
 describe('Specialized 2026 chart sizes inside the calculator ranking', () => {
-  it('loads the 22 Specialized 2026 frames', () => {
-    expect(CATALOG.filter((row) => row.brand === 'Specialized')).toHaveLength(22);
+  it('loads the 94 Specialized 2026 frames', () => {
+    expect(CATALOG.filter((row) => row.brand === 'Specialized')).toHaveLength(94);
   });
 
   for (const item of SPECIALIZED_CASES) {
