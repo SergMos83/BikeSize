@@ -1,7 +1,7 @@
 /**
  * Shared seed-catalog fixtures for the fit calibration tests.
  *
- * All 19 `backend/seeds/*.json` dumps are flattened into one typed list. The
+ * All 20 `backend/seeds/*.json` dumps are flattened into one typed list. The
  * `heightCohort()` helper keeps only current-market frames
  * (`is_current_market !== false`), so pre-2020 archive rows with legacy short
  * Reach cannot skew a 2025–2026 catalog comparison.
@@ -21,6 +21,7 @@ import merida from '../../../../../../backend/seeds/merida.json';
 import norco from '../../../../../../backend/seeds/norco.json';
 import outleap from '../../../../../../backend/seeds/outleap.json';
 import shulz from '../../../../../../backend/seeds/shulz.json';
+import specialized from '../../../../../../backend/seeds/specialized.json';
 import stinger from '../../../../../../backend/seeds/stinger.json';
 import tsunami from '../../../../../../backend/seeds/tsunami.json';
 import twitter from '../../../../../../backend/seeds/twitter.json';
@@ -39,7 +40,8 @@ export interface SeedRow {
 
 const RAW = [
   aspect, bianchi, cannondale, cannondaleLegacy, corratec, format, giant, gt,
-  hagen, intense, jamis, merida, norco, outleap, shulz, stinger, tsunami, twitter, welt,
+  hagen, intense, jamis, merida, norco, outleap, shulz, specialized, stinger,
+  tsunami, twitter, welt,
 ];
 
 /** Every seed row (current market plus archive). */

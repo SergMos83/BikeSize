@@ -145,3 +145,55 @@ describe('frame matching — center profiles hit the expected sizes', () => {
     });
   }
 });
+
+/** Height-only fit (the brand chart omits the inseam, so 0.46 × height applies). */
+const heightFit = (discipline: Discipline, heightCm: number) =>
+  calculateRiderFit({
+    discipline, heightCm, inseamCm: 0, isInseamEstimated: true, posture: 'balance',
+  });
+
+/** One official Specialized chart entry: rider height and the listed size. */
+type SpecializedCase = { model: string; discipline: Discipline; heightCm: number; size: string };
+
+/**
+ * Official 2026 Specialized chart (`Crux` / `Aethos 2`). The brand chart runs
+ * about half a step larger than our fixed curves (its road `58` is our `56`
+ * ride), so a listed size has to rank inside the three closest sizes of the
+ * model — the same ladder slack the Canyon `58` / `56` check above allows.
+ */
+const SPECIALIZED_CASES: SpecializedCase[] = [
+  { model: 'Crux', discipline: 'gravel', heightCm: 173, size: '54' },
+  { model: 'Crux', discipline: 'gravel', heightCm: 178, size: '56' },
+  { model: 'Crux', discipline: 'gravel', heightCm: 185, size: '56' },
+  { model: 'Crux', discipline: 'gravel', heightCm: 189, size: '58' },
+  { model: 'Aethos 2', discipline: 'road', heightCm: 173, size: '54' },
+  { model: 'Aethos 2', discipline: 'road', heightCm: 178, size: '56' },
+  { model: 'Aethos 2', discipline: 'road', heightCm: 185, size: '58' },
+];
+const SPECIALIZED_TOP = 3;
+
+/** Sizes of one Specialized model, closest stack + STA-adjusted reach first. */
+function rankSpecialized(model: string, discipline: Discipline, heightCm: number): CatalogRow[] {
+  const fit = heightFit(discipline, heightCm);
+  const distance = (row: CatalogRow) =>
+    Math.abs(row.stack_mm - fit.targetStackMm) +
+    Math.abs(row.reach_mm - effectiveTargetReachMm(fit.targetReachMm, row.sta_deg));
+  return CATALOG.filter((row) => row.brand === 'Specialized' && row.model === model)
+    .sort((a, b) => distance(a) - distance(b));
+}
+
+describe('Specialized 2026 chart sizes inside the calculator ranking', () => {
+  it('loads the 22 Specialized 2026 frames', () => {
+    expect(CATALOG.filter((row) => row.brand === 'Specialized')).toHaveLength(22);
+  });
+
+  for (const item of SPECIALIZED_CASES) {
+    it(`${item.model} ${item.size} ranks top-${SPECIALIZED_TOP} at ${item.heightCm} cm`, () => {
+      const ranked = rankSpecialized(item.model, item.discipline, item.heightCm);
+      const position = ranked.findIndex((row) => row.size_label === item.size);
+      expect(ranked.length).toBeGreaterThan(0);
+      expect(position).toBeGreaterThanOrEqual(0);
+      expect(position).toBeLessThan(SPECIALIZED_TOP);
+    });
+  }
+});

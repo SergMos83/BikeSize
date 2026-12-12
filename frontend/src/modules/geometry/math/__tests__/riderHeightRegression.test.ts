@@ -22,6 +22,7 @@ import merida from '../../../../../../backend/seeds/merida.json';
 import norco from '../../../../../../backend/seeds/norco.json';
 import outleap from '../../../../../../backend/seeds/outleap.json';
 import shulz from '../../../../../../backend/seeds/shulz.json';
+import specialized from '../../../../../../backend/seeds/specialized.json';
 import stinger from '../../../../../../backend/seeds/stinger.json';
 import tsunami from '../../../../../../backend/seeds/tsunami.json';
 import twitter from '../../../../../../backend/seeds/twitter.json';
@@ -45,7 +46,8 @@ interface SeedRow {
 
 const RAW = [
   aspect, bianchi, cannondale, cannondaleLegacy, corratec, format, giant, gt,
-  hagen, intense, jamis, merida, norco, outleap, shulz, stinger, tsunami, twitter, welt,
+  hagen, intense, jamis, merida, norco, outleap, shulz, specialized, stinger,
+  tsunami, twitter, welt,
 ];
 const SEEDS = (RAW as unknown as SeedRow[][]).flat();
 const DISCIPLINES: Discipline[] = ['road', 'gravel', 'mtb', 'city'];
@@ -103,9 +105,9 @@ function toCatalogFrame(row: SeedRow): CatalogFrame {
   };
 }
 
-describe('rider-height calibration vs 1,630 seed frames', () => {
+describe('rider-height calibration vs 1,652 seed frames', () => {
   it('loads the whole seed catalogue', () => {
-    expect(SEEDS).toHaveLength(1630);
+    expect(SEEDS).toHaveLength(1652);
   });
 
   for (const discipline of DISCIPLINES) {
