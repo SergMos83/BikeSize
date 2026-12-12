@@ -36,6 +36,7 @@ from app.bot.parsing import (
     read_text,
 )
 from app.bot.payments import handle_successful_payment
+from app.bot.stats import STATS_COMMAND, handle_stats_command
 from app.bot.telegram_api import (
     TelegramApiCaller,
     call_telegram_api,
@@ -102,11 +103,16 @@ async def dispatch_update(
     chat_id = read_chat_id(message)
     if chat_id is None:
         return "ignored"
+    command = parse_command(read_text(message))
+    if command is not None and command[0] == STATS_COMMAND:
+        # Admin-only funnel report; every other sender is silently ignored.
+        return await handle_stats_command(
+            message, settings.ADMIN_TELEGRAM_ID, call_api, db
+        )
     if admin_chat_id > 0:
         sender = as_mapping(message.get("from"))
         sender_id = sender.get("id") if sender is not None else None
         if sender_id == admin_chat_id:
-            command = parse_command(read_text(message))
             if command is not None and command[0] == texts.COMMAND_PENDING:
                 # `/pending` lists quarantined frames with both approval buttons.
                 return await send_pending_report(admin_chat_id, call_api, db)
