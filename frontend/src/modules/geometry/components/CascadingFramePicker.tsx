@@ -3,7 +3,7 @@ import SearchableSelect from '../../../shared/ui/SearchableSelect';
 import type { FrameFamily } from '../types/geometry.types';
 import { ARCHIVE_SHORT_LABEL } from '../math/frameMarket';
 import { DISCIPLINE_SENTENCE } from '../math/fitTerms';
-import { brandOptions, familyLabel, modelOptions } from '../services/frameIndex';
+import { brandOptions, modelOptions } from '../services/frameIndex';
 
 export interface CascadingFramePickerProps {
   /** Families of the currently visible (filtered) catalog. */
@@ -75,10 +75,6 @@ export function CascadingFramePicker({
         placeholder="Выберите модель"
         searchPlaceholder="Модель или год"
       />
-
-      {selected ? (
-        <p className="truncate px-1 text-[10px] text-muted">{familyLabel(selected)}</p>
-      ) : null}
     </section>
   );
 }

@@ -52,6 +52,15 @@ export interface RawCatalogFrame {
   claimed_max_height_cm?: number | null;
   sta_deg?: number | null;
   hta_deg?: number | null;
+  standover_mm?: number | null;
+  wheelbase_mm?: number | null;
+  head_tube_length_mm?: number | null;
+  seat_tube_length_mm?: number | null;
+  chainstay_mm?: number | null;
+  bb_drop_mm?: number | null;
+  fork_offset_mm?: number | null;
+  trail_mm?: number | null;
+  wheel_size?: number | null;
   is_current_market?: boolean;
   model_year?: number | null;
 }
@@ -104,6 +113,15 @@ export function toCatalogFrame(frame: RawCatalogFrame): CatalogFrame {
     claimedMaxHeightCm: frame.claimed_max_height_cm ?? null,
     staDeg: frame.sta_deg ?? null,
     htaDeg: frame.hta_deg ?? null,
+    standoverMm: frame.standover_mm ?? null,
+    wheelbaseMm: frame.wheelbase_mm ?? null,
+    headTubeLengthMm: frame.head_tube_length_mm ?? null,
+    seatTubeLengthMm: frame.seat_tube_length_mm ?? null,
+    chainstayMm: frame.chainstay_mm ?? null,
+    bbDropMm: frame.bb_drop_mm ?? null,
+    forkOffsetMm: frame.fork_offset_mm ?? null,
+    trailMm: frame.trail_mm ?? null,
+    wheelSize: frame.wheel_size ?? null,
     isCurrentMarket: frame.is_current_market !== false,
     modelYear: frame.model_year ?? null,
   };

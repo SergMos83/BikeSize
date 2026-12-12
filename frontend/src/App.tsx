@@ -9,6 +9,11 @@ import { RESULTS_ID } from './modules/geometry/components/FitResultsCard';
 import { useBikeMatches } from './modules/geometry/hooks/useBikeMatches';
 import { calculateRiderFit } from './modules/geometry/math/calculator';
 import type { FrameFilter } from './modules/geometry/services/frameIndex';
+import {
+  loadCompareSlots,
+  saveCompareSlots,
+  type CompareSlots,
+} from './modules/geometry/services/compareSlots';
 import type { MatchedBike, RiderProfile } from './modules/geometry/types/geometry.types';
 import { trackEvent } from './shared/analytics/trackEvent';
 import { sanitizeUrl, trackHit } from './shared/analytics/metrika';
@@ -30,19 +35,14 @@ const TABS: readonly { id: TabId; label: string }[] = [
   { id: 'compare', label: 'База и сравнение' },
 ];
 
-/** State handed to the catalog tab when the rider jumps from the results card. */
-interface ComparePreset {
-  /** Frame preselected in the blue slot (`null` keeps the default). */
-  frameId: string | null;
-  /** Filter chip, «Под мой рост» for the «посмотреть все» link. */
-  filter: FrameFilter;
-}
-
 export default function App() {
   const { theme, toggle } = useTheme();
   const [profile, setProfile] = useState<RiderProfile>(INITIAL_PROFILE);
   const [activeTab, setActiveTab] = useState<TabId>('fit');
-  const [preset, setPreset] = useState<ComparePreset>({ frameId: null, filter: 'all' });
+  /** Lifted compare slots: both bikes, contour flags and the active slot. */
+  const [slots, setSlots] = useState<CompareSlots>(() => loadCompareSlots());
+  /** Filter chip requested by the Body Fit tab (`mine` from «посмотреть все»). */
+  const [compareFilter, setCompareFilter] = useState<FrameFilter>('all');
 
   const result = useMemo(() => calculateRiderFit(profile), [profile]);
   const { matches, isLoadingMatches } = useBikeMatches(profile, result);
@@ -58,6 +58,11 @@ export default function App() {
     trackEvent('app_open');
   }, []);
 
+  // Session-scoped mirror of the compare slots (tab switches keep both bikes).
+  useEffect(() => {
+    saveCompareSlots(slots);
+  }, [slots]);
+
   /**
    * SPA navigation: a sanitized virtual pageview (origin + path only — the
    * Telegram `#tgWebAppData` hash is dropped by `sanitizeUrl`) plus the
@@ -70,24 +75,20 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  /** Jumps to the catalog tab with a prepared preset (bike / filter chip). */
-  const openCompare = useCallback(
-    (next: ComparePreset) => {
-      setPreset(next);
+  /** Jumps to the catalog tab with the tapped top-3 bike in the blue slot. */
+  const openBike = useCallback(
+    (bike: MatchedBike) => {
+      setSlots((prev) => ({ ...prev, blueId: bike.id, activeSlot: 'blue' }));
+      setCompareFilter('all');
       selectTab('compare');
     },
     [selectTab],
   );
 
-  const openBike = useCallback(
-    (bike: MatchedBike) => openCompare({ frameId: bike.id, filter: 'all' }),
-    [openCompare],
-  );
-
-  const openCatalog = useCallback(
-    () => openCompare({ frameId: null, filter: 'mine' }),
-    [openCompare],
-  );
+  const openCatalog = useCallback(() => {
+    setCompareFilter('mine');
+    selectTab('compare');
+  }, [selectTab]);
 
   return (
     <div className="safe-top mx-auto w-full max-w-md space-y-3 px-4 pb-24">
@@ -109,8 +110,9 @@ export default function App() {
         <CompareTab
           riderProfile={profile}
           riderResult={result}
-          initialFrameId={preset.frameId}
-          initialFilter={preset.filter}
+          slots={slots}
+          onSlotsChange={setSlots}
+          initialFilter={compareFilter}
         />
       )}
 

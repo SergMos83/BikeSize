@@ -9,6 +9,7 @@
 import type { CatalogFrame, Discipline, FrameFamily } from '../types/geometry.types';
 import { ARCHIVE_SHORT_LABEL, formatFrameTitle } from '../math/frameMarket';
 import { DISCIPLINE_SENTENCE } from '../math/fitTerms';
+import { estimateRiderHeight, heightFitsRange } from '../math/riderHeight';
 
 /** Filter chips of the catalog card, in display order. */
 export type FrameFilter = 'mine' | 'all' | 'road' | 'gravel' | 'mtb';
@@ -28,6 +29,8 @@ export const FIT_WINDOW_MM = 18;
 export interface FitTargets {
   stackMm: number;
   reachMm: number;
+  /** Rider height — feeds the shared geometry → rider-height estimator. */
+  heightCm?: number;
 }
 
 /** Minimal option shape consumed by `shared/ui/SearchableSelect`. */
@@ -90,13 +93,21 @@ export function filterFamilies(
   if (filter === 'all') return families;
   if (filter === 'mine') {
     if (!targets) return families;
-    return families.filter((family) =>
-      family.sizes.some(
+    const heightCm = targets.heightCm;
+    return families.filter((family) => {
+      const geometryFits = family.sizes.some(
         (size) =>
           Math.abs(size.stackMm - targets.stackMm) <= FIT_WINDOW_MM &&
           Math.abs(size.reachMm - targets.reachMm) <= FIT_WINDOW_MM,
-      ),
-    );
+      );
+      if (!geometryFits) return false;
+      // Same corrected estimator as «Примерить на себя» — a tall-stack frame
+      // must not stay in the «Под мой рост» list for a rider it cannot fit.
+      if (heightCm === undefined) return true;
+      return family.sizes.some((size) =>
+        heightFitsRange(estimateRiderHeight(size), heightCm),
+      );
+    });
   }
   return families.filter((family) => family.discipline === (filter as Discipline));
 }

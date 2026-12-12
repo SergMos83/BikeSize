@@ -1,0 +1,77 @@
+import {
+  DIMENSION_HINTS,
+  FIT_DIMENSION_CARDS,
+  type ActiveFitDimension,
+  type FitDimensionCardId,
+} from './fitDimensionsMeta';
+
+export interface FitDimensionButtonsProps {
+  activeDimension: ActiveFitDimension;
+  saddleHeightMm: number;
+  crankLengthMm: number;
+  stemRangeMm: [number, number];
+  onSelect: (id: FitDimensionCardId) => void;
+}
+
+const CARD_BASE =
+  'flex flex-col items-center rounded-xl px-2 py-2 text-center transition-colors active:opacity-80';
+const CARD_IDLE = 'bg-soft text-ink ring-1 ring-line';
+const CARD_ACTIVE = 'bg-accent/10 text-accent ring-2 ring-accent';
+
+/**
+ * The three personal fit targets as accessible toggle buttons plus the
+ * beginner-friendly explanation of the currently selected dimension.
+ *
+ * Pressing the active card again returns to the default `СТЭК` / `РИЧ` view
+ * (`toggleDimension` in the metadata module).
+ */
+export function FitDimensionButtons({
+  activeDimension,
+  saddleHeightMm,
+  crankLengthMm,
+  stemRangeMm,
+  onSelect,
+}: FitDimensionButtonsProps) {
+  const values: Record<FitDimensionCardId, string> = {
+    saddle: `${saddleHeightMm}`,
+    crank: `${crankLengthMm}`,
+    stem: `${stemRangeMm[0]}–${stemRangeMm[1]}`,
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <div className="grid grid-cols-3 gap-2">
+        {FIT_DIMENSION_CARDS.map(({ id, label }) => {
+          const isActive = activeDimension === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={isActive}
+              data-dimension-button={id}
+              onClick={() => onSelect(id)}
+              className={`${CARD_BASE} ${isActive ? CARD_ACTIVE : CARD_IDLE}`}
+            >
+              <span className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-wide">
+                {label}
+              </span>
+              <span className="whitespace-nowrap text-sm font-bold leading-tight tabular-nums">
+                {values[id]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p
+        data-testid="dimension-hint"
+        aria-live="polite"
+        className="rounded-lg border-l-2 border-accent bg-soft px-2.5 py-1.5 text-[10px] leading-snug text-ink"
+      >
+        {DIMENSION_HINTS[activeDimension]}
+      </p>
+    </div>
+  );
+}
+
+export default FitDimensionButtons;

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { MatchedBike, RiderProfile } from '../types/geometry.types';
 import type { FitResult } from '../math/calculator';
 import { REACH_TERM, STACK_TERM } from '../math/fitTerms';
@@ -6,6 +7,11 @@ import { useCommercialSlot } from '../../commercial/hooks/useCommercialSlot';
 import FitHighlights from './FitHighlights';
 import MatchList from './MatchList';
 import ShareResultButton from './ShareResultButton';
+import {
+  toggleDimension,
+  type ActiveFitDimension,
+  type FitDimensionCardId,
+} from './fitDimensionsMeta';
 
 export interface FitResultsCardProps {
   profile: RiderProfile;
@@ -36,8 +42,15 @@ export function FitResultsCard({
   onSelectMatch,
   onOpenCatalog,
 }: FitResultsCardProps) {
-  const { openTirePressureCalculator } = useTelegram();
+  const { openTirePressureCalculator, hapticImpact } = useTelegram();
   const slot = useCommercialSlot();
+  // `stack_reach` keeps the clean default blueprint; a second tap resets it.
+  const [activeDimension, setActiveDimension] = useState<ActiveFitDimension>('stack_reach');
+
+  const selectDimension = (id: FitDimensionCardId) => {
+    hapticImpact('light');
+    setActiveDimension((current) => toggleDimension(current, id));
+  };
 
   const openMarket = (bike: MatchedBike) =>
     slot.openGo({
@@ -57,7 +70,12 @@ export function FitResultsCard({
       id={RESULTS_ID}
       className="scroll-mt-4 space-y-3 rounded-2xl border border-accent bg-card p-3"
     >
-      <FitHighlights profile={profile} result={result} />
+      <FitHighlights
+        profile={profile}
+        result={result}
+        activeDimension={activeDimension}
+        onSelectDimension={selectDimension}
+      />
 
       <div className="space-y-1.5 border-t border-line pt-2">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">

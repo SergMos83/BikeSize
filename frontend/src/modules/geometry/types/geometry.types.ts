@@ -72,6 +72,14 @@ export interface FrameGeometry {
   htaDeg?: number;
   standoverMm?: number;
   wheelbaseMm?: number;
+  headTubeLengthMm?: number | null;
+  seatTubeLengthMm?: number | null;
+  chainstayMm?: number | null;
+  bbDropMm?: number | null;
+  forkOffsetMm?: number | null;
+  trailMm?: number | null;
+  /** Wheel size in inches (`29`, `27.5`) when the catalog knows it. */
+  wheelSize?: number | null;
   isDreamBenchmark?: boolean;
   /** Backend flag kept in snake_case: `false` marks archive / secondary-market frames. */
   is_current_market: boolean;
@@ -132,6 +140,17 @@ export interface CatalogFrame {
   claimedMaxHeightCm: number | null;
   staDeg: number | null;
   htaDeg: number | null;
+  /** Full DB geometry: `null`/absent rows are hidden in the comparison table. */
+  standoverMm?: number | null;
+  wheelbaseMm?: number | null;
+  /** Not stored in the current DB yet — the tubular solver falls back cleanly. */
+  headTubeLengthMm?: number | null;
+  seatTubeLengthMm?: number | null;
+  chainstayMm?: number | null;
+  bbDropMm?: number | null;
+  forkOffsetMm?: number | null;
+  trailMm?: number | null;
+  wheelSize?: number | null;
   /** `false` renders the neutral «Архив / Вторичка» badge in the catalog. */
   isCurrentMarket: boolean;
   modelYear: number | null;

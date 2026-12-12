@@ -4,13 +4,14 @@ import {
   buildBikeShape,
   buildViewport,
   crankEndPoint,
-  toPolyline,
-  type BikeShape,
   type Vec,
 } from '../services/bikeGeometry';
-import { buildDimensionLines } from '../services/bikeDimensions';
+import { buildDimensionLines, type DimensionLine } from '../services/bikeDimensions';
 import BikeDimensions from './BikeDimensions';
 import BikeMetricPill from './BikeMetricPill';
+import BikeSilhouette from './BikeSilhouette';
+import FitDimensionOverlay from './FitDimensionOverlay';
+import type { ActiveFitDimension, FitDimensionCardId } from './fitDimensionsMeta';
 
 /** Props for the parametric bike side-view drawing. */
 export interface BikeSvgVisualizerProps {
@@ -19,8 +20,23 @@ export interface BikeSvgVisualizerProps {
   saddleHeightMm: number;
   crankLengthMm: number;
   discipline: Discipline;
+  /** Selected interactive dimension; `stack_reach` keeps the classic view. */
+  activeDimension?: ActiveFitDimension;
+  /** Recommended stem range, shown on the `stem` overlay. */
+  stemRangeMm?: [number, number];
   /** Optional second contour (`База и сравнение`). */
   secondaryFrame?: { stackMm: number; reachMm: number; label?: string };
+}
+
+/** One dimension callout prepared for the overlay component. */
+interface OverlaySpec {
+  dimension: FitDimensionCardId;
+  from: Vec;
+  to: Vec;
+  highlight: DimensionLine[];
+  label: string;
+  labelDx?: number;
+  labelDy?: number;
 }
 
 const PRIMARY_COLOR = '#2E8BE6';
@@ -51,6 +67,8 @@ export function BikeSvgVisualizer({
   saddleHeightMm,
   crankLengthMm,
   discipline,
+  activeDimension = 'stack_reach',
+  stemRangeMm,
   secondaryFrame,
 }: BikeSvgVisualizerProps) {
   const shape = buildBikeShape({ stackMm, reachMm, discipline, saddleHeightMm });
@@ -58,66 +76,56 @@ export function BikeSvgVisualizer({
     ? buildBikeShape({ stackMm: secondaryFrame.stackMm, reachMm: secondaryFrame.reachMm, discipline })
     : null;
   const viewport = buildViewport(comparison ? [comparison, shape] : [shape], {
-    topPadding: comparison ? undefined : TOP_PILL_CLEARANCE,
+    topPadding: comparison || activeDimension !== 'stack_reach' ? undefined : TOP_PILL_CLEARANCE,
   });
   const p = viewport.project;
 
   const scale = (p({ x: 1000, y: 0 }).x - p({ x: 0, y: 0 }).x) / 1000;
   const bb = p(shape.bb);
   const ground = p({ x: 0, y: shape.groundY });
+  const showStackReach = !comparison && activeDimension === 'stack_reach';
   // The lift is authored in pixels and converted to millimetres, so the gap
   // above the saddle looks identical at every scale.
-  const dims = comparison
-    ? null
-    : buildDimensionLines(shape, { reachLiftMm: REACH_DIM_LIFT / scale });
-
-  const contour = (item: BikeShape, color: string, dashed = false, opacity = 1) => {
-    const rear = p(item.rearAxle);
-    const front = p(item.frontAxle);
-    const stTop = p(item.stTop);
-    const htTop = p(item.htTop);
-    const htBot = p(item.htBot);
-    const saddle = p(item.saddle);
-    const stemTip = p(item.stemTip);
-    const radius = item.wheelRadiusMm * scale;
-    const wheel = (center: Vec, key: string) => (
-      <g key={`${key}-${color}`}>
-        <circle cx={center.x} cy={center.y} r={radius} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.4" />
-        <circle cx={center.x} cy={center.y} r={radius * 0.82} fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 4" />
-        <circle cx={center.x} cy={center.y} r="2" fill="currentColor" fillOpacity="0.5" />
-      </g>
-    );
-
-    return (
-      <g
-        key={`${color}-${dashed ? 'dash' : 'solid'}`}
-        stroke={color}
-        strokeOpacity={opacity}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeDasharray={dashed ? '5 3' : undefined}
-        fill="none"
-      >
-        {wheel(rear, 'rear')}
-        {wheel(front, 'front')}
-        {/* Main triangle. */}
-        <polyline points={toPolyline([bb, stTop, htTop, htBot, bb])} />
-        {/* Chainstay + seatstay meet exactly at the rear axle. */}
-        <line x1={bb.x} y1={bb.y} x2={rear.x} y2={rear.y} />
-        <line x1={stTop.x} y1={stTop.y} x2={rear.x} y2={rear.y} />
-        {/* Fork from the head tube bottom to the front axle. */}
-        <line x1={htBot.x} y1={htBot.y} x2={front.x} y2={front.y} strokeWidth="2.2" />
-        {/* Seat post + saddle, stem + handlebar. */}
-        <line x1={stTop.x} y1={stTop.y} x2={saddle.x} y2={saddle.y} strokeWidth="2" />
-        <line x1={saddle.x - 11} y1={saddle.y} x2={saddle.x + 9} y2={saddle.y} strokeWidth="4" />
-        <line x1={htTop.x} y1={htTop.y} x2={stemTip.x} y2={stemTip.y} strokeWidth="2" />
-        <polyline points={toPolyline(item.handlebar.map(p))} strokeWidth={item.flatBar ? 3 : 2.4} />
-      </g>
-    );
-  };
+  const dims = showStackReach
+    ? buildDimensionLines(shape, { reachLiftMm: REACH_DIM_LIFT / scale })
+    : null;
 
   const crankEnd = p(crankEndPoint(crankLengthMm));
+  const saddlePt = p(shape.saddle);
+  const stTopPt = p(shape.stTop);
+  const htTopPt = p(shape.htTop);
+  const stemPt = p(shape.stemTip);
+
+  const overlay: OverlaySpec | null =
+    comparison || activeDimension === 'stack_reach'
+      ? null
+      : activeDimension === 'saddle'
+        ? {
+            dimension: 'saddle',
+            from: bb,
+            to: saddlePt,
+            highlight: [{ from: stTopPt, to: saddlePt }],
+            label: `${saddleHeightMm} мм`,
+            labelDx: 26,
+            labelDy: 3,
+          }
+        : activeDimension === 'crank'
+          ? {
+              dimension: 'crank',
+              from: bb,
+              to: crankEnd,
+              highlight: [{ from: bb, to: crankEnd }],
+              label: `${crankLengthMm} мм`,
+              labelDy: -4,
+            }
+          : {
+              dimension: 'stem',
+              from: htTopPt,
+              to: stemPt,
+              highlight: [{ from: htTopPt, to: stemPt }],
+              label: stemRangeMm ? `${stemRangeMm[0]}–${stemRangeMm[1]} мм` : '—',
+              labelDy: -5,
+            };
 
   return (
     <svg
@@ -136,10 +144,22 @@ export function BikeSvgVisualizer({
         strokeWidth="1.2"
       />
 
-      {comparison ? contour(comparison, SECONDARY_COLOR, true, 0.7) : null}
-      {contour(shape, PRIMARY_COLOR)}
+      {comparison ? (
+        <BikeSilhouette shape={comparison} project={p} color={SECONDARY_COLOR} scale={scale} dashed opacity={0.7} />
+      ) : null}
+      <BikeSilhouette shape={shape} project={p} color={PRIMARY_COLOR} scale={scale} />
 
-      {/* Crank arm. */}
+      {/* Chainring at the BB centre + pedal axle at the crank tip. */}
+      <circle
+        cx={bb.x}
+        cy={bb.y}
+        r="9"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.45"
+        strokeWidth="1.6"
+      />
+      <circle cx={bb.x} cy={bb.y} r="2.2" fill="currentColor" fillOpacity="0.6" />
       <line
         x1={bb.x}
         y1={bb.y}
@@ -150,6 +170,7 @@ export function BikeSvgVisualizer({
         strokeWidth="2.6"
         strokeLinecap="round"
       />
+      <circle cx={crankEnd.x} cy={crankEnd.y} r="3.4" fill="currentColor" fillOpacity="0.55" />
 
       {dims ? (
         <BikeDimensions
@@ -163,6 +184,8 @@ export function BikeSvgVisualizer({
           reachLabel={`${REACH_TERM} ${reachMm} мм`}
         />
       ) : null}
+
+      {overlay ? <FitDimensionOverlay {...overlay} /> : null}
 
       {comparison && secondaryFrame?.label ? (
         <BikeMetricPill

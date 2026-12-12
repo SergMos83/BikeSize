@@ -12,31 +12,17 @@ import {
   REACH_TERM_SENTENCE,
 } from '../math/fitTerms';
 import BikeSvgVisualizer from './BikeSvgVisualizer';
+import FitDimensionButtons from './FitDimensionButtons';
 import FitWarnings from './FitWarnings';
 import InfoTooltip from './InfoTooltip';
+import type { ActiveFitDimension, FitDimensionCardId } from './fitDimensionsMeta';
 
 export interface FitHighlightsProps {
   profile: RiderProfile;
   result: FitResult;
-}
-
-interface MetricProps {
-  label: string;
-  value: string;
-}
-
-/** One cell of the saddle / cranks / stem grid. */
-function Metric({ label, value }: MetricProps) {
-  return (
-    <div className="flex flex-col items-center rounded-xl bg-soft px-2 py-2 text-center ring-1 ring-line">
-      <p className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-wide text-muted">
-        {label}
-      </p>
-      <p className="whitespace-nowrap text-sm font-bold leading-tight tabular-nums text-ink">
-        {value}
-      </p>
-    </div>
-  );
+  /** Currently highlighted personal dimension (owned by the results card). */
+  activeDimension: ActiveFitDimension;
+  onSelectDimension: (id: FitDimensionCardId) => void;
 }
 
 /**
@@ -44,7 +30,12 @@ function Metric({ label, value }: MetricProps) {
  * frame size, the blueprint bike drawing with callouts, the saddle / cranks /
  * stem grid, the toe-overlap status and the advisory chips.
  */
-export function FitHighlights({ profile, result }: FitHighlightsProps) {
+export function FitHighlights({
+  profile,
+  result,
+  activeDimension,
+  onSelectDimension,
+}: FitHighlightsProps) {
   const disciplineLabel =
     DISCIPLINE_OPTIONS.find((option) => option.id === profile.discipline)?.label ?? '';
   return (
@@ -113,14 +104,18 @@ export function FitHighlights({ profile, result }: FitHighlightsProps) {
           saddleHeightMm={result.saddleHeightMm}
           crankLengthMm={result.crankLengthMm}
           discipline={profile.discipline}
+          activeDimension={activeDimension}
+          stemRangeMm={result.stemRangeMm}
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <Metric label="Седло, мм" value={`${result.saddleHeightMm}`} />
-        <Metric label="Шатуны, мм" value={`${result.crankLengthMm}`} />
-        <Metric label="Вынос, мм" value={`${result.stemRangeMm[0]}–${result.stemRangeMm[1]}`} />
-      </div>
+      <FitDimensionButtons
+        activeDimension={activeDimension}
+        saddleHeightMm={result.saddleHeightMm}
+        crankLengthMm={result.crankLengthMm}
+        stemRangeMm={result.stemRangeMm}
+        onSelect={onSelectDimension}
+      />
 
       <FitWarnings result={result} discipline={profile.discipline} />
     </section>

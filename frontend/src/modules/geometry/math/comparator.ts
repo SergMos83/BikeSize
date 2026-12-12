@@ -4,25 +4,10 @@ import type {
   FrameExplanation,
 } from '../types/geometry.types';
 import type { FitResult } from './calculator';
+import { estimateRiderHeight } from './riderHeight';
 
-/** Stack divisor used by the road height estimator. */
-const ROAD_STACK_DIVISOR = 3.12;
-/** Stack divisor used by the gravel height estimator. */
-const GRAVEL_STACK_DIVISOR = 3.24;
 /** Threshold under which a metric delta is treated as "identical". */
 const DELTA_EPSILON_MM = 3;
-
-/** Estimates a realistic rider height window (cm) from frame stack / reach. */
-function estimateRealHeightRangeCm(frame: CatalogFrame): [number, number] {
-  if (frame.discipline === 'mtb') {
-    const center = Math.round((frame.reachMm - 105) / 1.97 + 2);
-    return [center - 5, center + 5];
-  }
-  const divisor =
-    frame.discipline === 'gravel' ? GRAVEL_STACK_DIVISOR : ROAD_STACK_DIVISOR;
-  const center = Math.round(frame.stackMm / divisor);
-  return [center - 4, center + 4];
-}
 
 /** Maps the stack/reach ratio onto a plain-language posture verdict. */
 function describePosture(frame: CatalogFrame, strRatio: number): string {
@@ -56,7 +41,8 @@ function describeMarketing(
 /** Explains a single frame: real sizing window, STR ratio and verdicts. */
 export function explainFrame(frame: CatalogFrame): FrameExplanation {
   const strRatio = Number((frame.stackMm / frame.reachMm).toFixed(2));
-  const realHeightRangeCm = estimateRealHeightRangeCm(frame);
+  const { minCm, maxCm } = estimateRiderHeight(frame);
+  const realHeightRangeCm: [number, number] = [minCm, maxCm];
   return {
     realHeightRangeCm,
     strRatio,

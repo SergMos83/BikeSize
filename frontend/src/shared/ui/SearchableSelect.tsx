@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 /** One row of a searchable dropdown. */
 export interface SearchableOption {
@@ -42,7 +42,13 @@ export function SearchableSelect({
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const selected = options.find((option) => option.id === value) ?? null;
+
+  const clearQuery = () => {
+    setQuery('');
+    inputRef.current?.focus();
+  };
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -73,15 +79,29 @@ export function SearchableSelect({
 
       {open ? (
         <div className="space-y-2 rounded-xl bg-card p-2 ring-1 ring-line">
-          <input
-            autoFocus
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={searchPlaceholder}
-            aria-label={`${label}: ${searchPlaceholder}`}
-            className="ym-hide-content w-full rounded-lg bg-soft px-2.5 py-1.5 text-[11px] text-ink outline-none ring-1 ring-line placeholder:text-muted"
-          />
-          <ul className="max-h-56 space-y-1 overflow-y-auto">
+          <div className="relative">
+            <input
+              ref={inputRef}
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onFocus={(event) => event.currentTarget.select()}
+              placeholder={searchPlaceholder}
+              aria-label={`${label}: ${searchPlaceholder}`}
+              className="ym-hide-content w-full rounded-lg bg-soft px-2.5 py-1.5 pr-8 text-[11px] text-ink outline-none ring-1 ring-line placeholder:text-muted"
+            />
+            {query.length > 0 ? (
+              <button
+                type="button"
+                onClick={clearQuery}
+                aria-label="Очистить поиск"
+                className="absolute right-1 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[13px] leading-none text-muted active:bg-card"
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
+          <ul className="max-h-[45dvh] space-y-1 overflow-y-auto">
             {filtered.length === 0 ? (
               <li className="px-2 py-1 text-[10px] text-muted">Ничего не найдено</li>
             ) : (

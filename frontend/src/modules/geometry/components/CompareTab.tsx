@@ -13,24 +13,25 @@ import {
   type FrameFilter,
 } from '../services/frameIndex';
 import { buildDiagnostics, personalTips } from '../services/diagnostics';
+import type { CompareSlotId, CompareSlots } from '../services/compareSlots';
 import BikeOverlaySvg from './BikeOverlaySvg';
 import BikeSlotCard from './BikeSlotCard';
 import CascadingFramePicker from './CascadingFramePicker';
 import CompareVerdict from './CompareVerdict';
 import FilterChips from './FilterChips';
 import FitDiagnostics from './FitDiagnostics';
+import GeometryComparisonTable from './GeometryComparisonTable';
 import GeometrySheet from './GeometrySheet';
 
 export interface CompareTabProps {
   riderProfile: RiderProfile;
   riderResult: FitResult;
-  /** Frame preselected when the rider taps a top-3 row on the Body Fit tab. */
-  initialFrameId?: string | null;
+  /** Lifted slot state (`App` owns it, so tab switches keep both bikes). */
+  slots: CompareSlots;
+  onSlotsChange: (next: CompareSlots) => void;
   /** Filter chip preselected by the «Посмотреть все подходящие модели» link. */
   initialFilter?: FrameFilter;
 }
-
-type SlotId = 'blue' | 'orange';
 
 interface SheetState {
   frame: CatalogFrame;
@@ -48,20 +49,31 @@ interface SheetState {
 export function CompareTab({
   riderProfile,
   riderResult,
-  initialFrameId = null,
+  slots,
+  onSlotsChange,
   initialFilter = 'all',
 }: CompareTabProps) {
   const { frames, isLoading, error } = useFrameCatalog();
   const [filter, setFilter] = useState<FrameFilter>(initialFilter);
-  const [activeSlot, setActiveSlot] = useState<SlotId>('blue');
-  const [blueId, setBlueId] = useState<string | null>(initialFrameId);
-  const [orangeId, setOrangeId] = useState<string | null>(null);
-  const [checked, setChecked] = useState<Record<SlotId, boolean>>({ blue: true, orange: true });
   const [sheet, setSheet] = useState<SheetState | null>(null);
+  const { blueId, orangeId, activeSlot, checked } = slots;
+
+  const patch = (next: Partial<CompareSlots>) => onSlotsChange({ ...slots, ...next });
+  const setId = (slot: CompareSlotId, id: string) =>
+    patch(slot === 'blue' ? { blueId: id } : { orangeId: id });
+  const setActiveSlot = (slot: CompareSlotId) => {
+    if (slot !== activeSlot) patch({ activeSlot: slot });
+  };
+  const toggleChecked = (slot: CompareSlotId) =>
+    patch({ checked: { ...checked, [slot]: !checked[slot] } });
 
   const targets: FitTargets = useMemo(
-    () => ({ stackMm: riderResult.targetStackMm, reachMm: riderResult.targetReachMm }),
-    [riderResult],
+    () => ({
+      stackMm: riderResult.targetStackMm,
+      reachMm: riderResult.targetReachMm,
+      heightCm: riderProfile.heightCm,
+    }),
+    [riderResult, riderProfile.heightCm],
   );
   const families = useMemo(() => buildFamilies(frames), [frames]);
   const visible = useMemo(
@@ -79,14 +91,12 @@ export function CompareTab({
     : null;
   const activeFamily = activeSlot === 'blue' ? familyA : familyB;
 
-  const setId = (slot: SlotId, id: string) => (slot === 'blue' ? setBlueId(id) : setOrangeId(id));
-
   const selectFamily = (key: string) => {
     const family = families.find((item) => item.key === key);
     if (family) setId(activeSlot, pickSize(family, targets).id);
   };
 
-  const stepFrame = (slot: SlotId, delta: number) => {
+  const stepFrame = (slot: CompareSlotId, delta: number) => {
     const family = slot === 'blue' ? familyA : familyB;
     const frame = slot === 'blue' ? frameA : frameB;
     const next = stepSize(family, frame?.id, delta);
@@ -135,7 +145,7 @@ export function CompareTab({
         isActive={activeSlot === 'blue'}
         isChecked={checked.blue}
         onActivate={() => setActiveSlot('blue')}
-        onToggleCheck={() => setChecked((prev) => ({ ...prev, blue: !prev.blue }))}
+        onToggleCheck={() => toggleChecked('blue')}
         onStepSize={(delta) => stepFrame('blue', delta)}
         onOpenDetails={() => {
           if (frameA) setSheet({ frame: frameA, tips: [] });
@@ -149,7 +159,7 @@ export function CompareTab({
         isActive={activeSlot === 'orange'}
         isChecked={checked.orange}
         onActivate={() => setActiveSlot('orange')}
-        onToggleCheck={() => setChecked((prev) => ({ ...prev, orange: !prev.orange }))}
+        onToggleCheck={() => toggleChecked('orange')}
         onStepSize={(delta) => stepFrame('orange', delta)}
         onOpenDetails={() => {
           if (frameB) setSheet({ frame: frameB, tips: [] });
@@ -159,6 +169,15 @@ export function CompareTab({
       <div className="rounded-2xl bg-card p-2 ring-1 ring-line">
         <BikeOverlaySvg frames={overlayFrames} />
       </div>
+
+      {frameA && frameB ? (
+        <GeometryComparisonTable
+          frames={[
+            { frame: frameA, accent: 'blue' },
+            { frame: frameB, accent: 'orange' },
+          ]}
+        />
+      ) : null}
 
       <FitDiagnostics items={diagnostics} onOpen={openTips} />
 

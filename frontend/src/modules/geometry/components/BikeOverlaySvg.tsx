@@ -1,12 +1,9 @@
 import type { CatalogFrame } from '../types/geometry.types';
 import { REACH_TERM, STACK_TERM } from '../math/fitTerms';
-import {
-  buildBikeShape,
-  buildViewport,
-  toPolyline,
-  type BikeShape,
-} from '../services/bikeGeometry';
+import { computeFrameNodes, type FrameNodes } from '../svg/frameNodes';
+import { buildFrameViewport } from '../svg/frameViewport';
 import BikeMetricPill from './BikeMetricPill';
+import TubularFramePath from './TubularFramePath';
 
 /** One contour of the overlay. */
 export interface OverlayFrame {
@@ -22,14 +19,13 @@ const BLUE = '#2E8BE6';
 const ORANGE = '#F97316';
 
 /**
- * Auto-scaled, BB-aligned overlay of the checked bikes.
+ * Auto-scaled, BB-aligned tubular overlay of the checked bikes.
  *
- * Both contours are built by the same `buildBikeShape` used by the single-result
- * blueprint, so the wheels touch the shared ground line, the chainstay / seatstay
- * meet at the rear axle and the fork reaches the front axle for every frame. The
- * scale and the viewport are recomputed from the drawn geometries, so a small road
- * frame and an XL MTB frame both fit without clipping — and because both share the
- * bottom bracket origin, the stack / reach difference stays readable.
+ * Both contours come from `computeFrameNodes`: real stack / reach / angles and,
+ * when the API exposes them, real head tube, seat tube, chainstay, BB drop and
+ * wheelbase values. Missing fields fall back per discipline. The viewport is
+ * recomputed from both wheels, so a small road frame and an XL MTB frame fit
+ * together while the shared bottom bracket keeps the deltas readable.
  */
 export function BikeOverlaySvg({ frames }: BikeOverlaySvgProps) {
   if (frames.length === 0) {
@@ -40,45 +36,32 @@ export function BikeOverlaySvg({ frames }: BikeOverlaySvgProps) {
     );
   }
 
-  const shapes = frames.map((item) =>
-    buildBikeShape({
-      stackMm: item.frame.stackMm,
-      reachMm: item.frame.reachMm,
-      discipline: item.frame.discipline,
-    }),
-  );
-  const viewport = buildViewport(shapes);
+  const nodes = frames.map((item) => computeFrameNodes(item.frame));
+  const viewport = buildFrameViewport(nodes);
   const p = viewport.project;
-  const scale = (p({ x: 1000, y: 0 }).x - p({ x: 0, y: 0 }).x) / 1000;
-  const ground = p({ x: 0, y: shapes[0].groundY });
+  const scale = Math.abs(p({ x: 1000, y: 0 }).x - p({ x: 0, y: 0 }).x) / 1000;
+  const ground = p({ x: 0, y: nodes[0].groundY });
 
-  const contour = (item: BikeShape, color: string) => {
+  const contour = (item: FrameNodes, color: string) => {
     const rear = p(item.rearAxle);
     const front = p(item.frontAxle);
-    const stTop = p(item.stTop);
-    const htTop = p(item.htTop);
-    const htBot = p(item.htBot);
     const bb = p(item.bb);
-    const saddle = p(item.saddle);
-    const stemTip = p(item.stemTip);
     const radius = item.wheelRadiusMm * scale;
 
     return (
       <g key={color} stroke={color} fill="none" strokeLinecap="round" strokeLinejoin="round">
         <circle cx={rear.x} cy={rear.y} r={radius} strokeWidth="1.2" strokeOpacity="0.35" strokeDasharray="4 4" />
         <circle cx={front.x} cy={front.y} r={radius} strokeWidth="1.2" strokeOpacity="0.35" strokeDasharray="4 4" />
-        <polyline points={toPolyline([bb, stTop, htTop, htBot, bb])} strokeWidth="2.2" />
-        <line x1={bb.x} y1={bb.y} x2={rear.x} y2={rear.y} strokeWidth="2" />
-        <line x1={stTop.x} y1={stTop.y} x2={rear.x} y2={rear.y} strokeWidth="2" />
-        <line x1={htBot.x} y1={htBot.y} x2={front.x} y2={front.y} strokeWidth="1.8" />
-        <line x1={stTop.x} y1={stTop.y} x2={saddle.x} y2={saddle.y} strokeWidth="1.8" />
-        <line x1={saddle.x - 8} y1={saddle.y} x2={saddle.x + 7} y2={saddle.y} strokeWidth="3" />
-        <line x1={htTop.x} y1={htTop.y} x2={stemTip.x} y2={stemTip.y} strokeWidth="1.8" />
-        <polyline points={toPolyline(item.handlebar.map(p))} strokeWidth={item.flatBar ? 2.6 : 2} />
-        <circle cx={bb.x} cy={bb.y} r="3" fill={color} stroke="none" />
+        <TubularFramePath nodes={item} project={p} color={color} />
+        <circle cx={rear.x} cy={rear.y} r="2" fill={color} fillOpacity="0.45" stroke="none" />
+        <circle cx={front.x} cy={front.y} r="2" fill={color} fillOpacity="0.45" stroke="none" />
+        <circle cx={bb.x} cy={bb.y} r="3.2" fill={color} stroke="none" />
       </g>
     );
   };
+
+  const leftEdge = Math.min(...nodes.map((item) => item.frontAxle.x - item.wheelRadiusMm));
+  const rightEdge = Math.max(...nodes.map((item) => item.rearAxle.x + item.wheelRadiusMm));
 
   return (
     <svg
@@ -90,19 +73,16 @@ export function BikeOverlaySvg({ frames }: BikeOverlaySvgProps) {
         .join(', ')}`}
     >
       <line
-        x1={p({ x: shapes[0].rearAxle.x - shapes[0].wheelRadiusMm, y: shapes[0].groundY }).x}
+        x1={p({ x: leftEdge, y: nodes[0].groundY }).x}
         y1={ground.y}
-        x2={p({
-          x: Math.max(...shapes.map((item) => item.frontAxle.x + item.wheelRadiusMm)),
-          y: shapes[0].groundY,
-        }).x}
+        x2={p({ x: rightEdge, y: nodes[0].groundY }).x}
         y2={ground.y}
         stroke="currentColor"
         strokeOpacity="0.25"
         strokeWidth="1.2"
       />
 
-      {frames.map((item, index) => contour(shapes[index], item.accent === 'orange' ? ORANGE : BLUE))}
+      {frames.map((item, index) => contour(nodes[index], item.accent === 'orange' ? ORANGE : BLUE))}
 
       {frames.map((item, index) => (
         <BikeMetricPill
