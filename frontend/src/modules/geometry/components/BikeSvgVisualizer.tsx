@@ -145,9 +145,17 @@ export function BikeSvgVisualizer({
       />
 
       {comparison ? (
-        <BikeSilhouette shape={comparison} project={p} color={SECONDARY_COLOR} scale={scale} dashed opacity={0.7} />
+        <BikeSilhouette
+          shape={comparison}
+          project={p}
+          color={SECONDARY_COLOR}
+          scale={scale}
+          discipline={discipline}
+          dashed
+          opacity={0.7}
+        />
       ) : null}
-      <BikeSilhouette shape={shape} project={p} color={PRIMARY_COLOR} scale={scale} />
+      <BikeSilhouette shape={shape} project={p} color={PRIMARY_COLOR} scale={scale} discipline={discipline} />
 
       {/* Chainring at the BB centre + pedal axle at the crank tip. */}
       <circle

@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -20,5 +22,11 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    /**
+     * `light:` applies only while `<html class="theme-light">` is active.
+     * Dark is the default palette, so a light-only tweak needs this variant.
+     */
+    plugin(({ addVariant }) => addVariant('light', 'html.theme-light &')),
+  ],
 };

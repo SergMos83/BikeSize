@@ -116,6 +116,6 @@ describe('interactive fit dimensions — blueprint callouts', () => {
     expect(markup).toContain('r="3.4"');
     // Both measurement anchors are round and dash-ended.
     expect(markup).toContain('stroke-dasharray="6 4"');
-    expect(markup).toContain('fill="#2E8BE6" stroke="none"');
+    expect(markup).toContain('fill="#F97316" stroke="none"');
   });
 });

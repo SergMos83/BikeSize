@@ -58,6 +58,16 @@ export const POSTURE_OPTIONS: readonly { id: Posture; label: string }[] = [
 ];
 
 /**
+ * One-line caption under the posture control: how the preset shifts the target
+ * `СТЭК` / `РИЧ` numbers.
+ */
+export const POSTURE_HINTS: Record<Posture, string> = {
+  sport: 'Спорт: руль ниже (меньше Стэк), посадка длиннее (больше Рич)',
+  balance: 'Баланс: эталонное соотношение высоты и длины для вашей дисциплины',
+  comfort: 'Комфорт: руль выше (больше Стэк), посадка короче (меньше Рич)',
+};
+
+/**
  * Traffic-light colours of the posture control: `Спорт` rose, `Баланс` amber,
  * `Комфорт` emerald.
  */

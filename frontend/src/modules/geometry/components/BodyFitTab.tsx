@@ -23,9 +23,11 @@ export interface BodyFitTabProps {
 }
 
 /**
- * «Подбор размера» tab: discipline pills, garage profiles, the symmetric
- * measurement card (its header holds the `Pro-режим` checkbox), the always-visible
- * «Посадка» control and the results card.
+ * «Подбор размера» tab: garage profiles, the symmetric measurement card (its
+ * header holds the `Pro-режим` pill), the bottom input block («Тип велосипеда» +
+ * «Характер посадки» with its one-line posture caption) placed right above the
+ * results card, so toggling either control updates the numbers and the diagram
+ * that are already in view.
  */
 export function BodyFitTab({
   profile,
@@ -47,19 +49,23 @@ export function BodyFitTab({
 
   return (
     <div className="space-y-3">
-      <SegmentedControl
-        options={DISCIPLINE_OPTIONS}
-        value={profile.discipline}
-        ariaLabel="Дисциплина"
-        onChange={(next) => {
-          hapticSelection();
-          onChange({ ...profile, discipline: next });
-        }}
-      />
-
       <GarageProfileBar profile={profile} onApply={onChange} />
 
       <MeasurementsCard profile={profile} mode={mode} onChange={onChange} onTogglePro={togglePro} />
+
+      <section className="space-y-1.5 rounded-2xl bg-card p-3 ring-1 ring-line">
+        <p className="text-[11px] font-semibold text-muted">Тип велосипеда</p>
+        <SegmentedControl
+          options={DISCIPLINE_OPTIONS}
+          value={profile.discipline}
+          ariaLabel="Тип велосипеда"
+          onChange={(next) => {
+            hapticSelection();
+            onChange({ ...profile, discipline: next });
+          }}
+        />
+      </section>
+
       <FitControls profile={profile} onChange={onChange} />
 
       <FitResultsCard

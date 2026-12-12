@@ -71,8 +71,10 @@ export function buildBikeShape({
     y: roundMm(stackMm - spec.headTubeMm * Math.sin(htaRad)),
   };
 
-  // Seat tube top: ~30 mm above the stack, measured along the seat angle.
-  const seatTubeMm = (stackMm + 30) / Math.sin(staRad);
+  // Seat-tube top: the discipline's top-tube junction (modern MTBs sit far below
+  // the stack for a low standover), measured along the seat angle.
+  const seatClusterY = Math.max(stackMm + spec.seatClusterDropMm, stackMm * 0.55);
+  const seatTubeMm = seatClusterY / Math.sin(staRad);
   const stTop: Vec = {
     x: roundMm(-Math.cos(staRad) * seatTubeMm),
     y: roundMm(Math.sin(staRad) * seatTubeMm),

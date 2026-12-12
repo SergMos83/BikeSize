@@ -19,7 +19,8 @@ export interface FitDimensionOverlayProps {
   labelDy?: number;
 }
 
-const ACCENT = '#2E8BE6';
+/** Active personal measurement is always highlighted in brand orange. */
+const ACCENT = '#F97316';
 const HEAD = 4.5;
 
 /**
@@ -27,7 +28,8 @@ const HEAD = 4.5;
  *
  * The matching frame segment (seat tube, crank arm, stem) gets a soft highlight
  * while a dashed two-arrow dimension line runs from one measurement anchor to the
- * other. The value sits in the shared high-contrast pill.
+ * other. The whole callout — highlight, line, end markers and value pill — is
+ * bright orange (`#F97316`), so it stands apart from the blue `СТЭК` / `РИЧ`.
  */
 export function FitDimensionOverlay({
   dimension,
@@ -67,7 +69,7 @@ export function FitDimensionOverlay({
         <circle cx={to.x} cy={to.y} r="2.4" fill={ACCENT} stroke="none" />
       </g>
 
-      <BikeMetricPill x={midX + labelDx} y={midY + labelDy} text={label} />
+      <BikeMetricPill x={midX + labelDx} y={midY + labelDy} text={label} color={ACCENT} />
     </g>
   );
 }

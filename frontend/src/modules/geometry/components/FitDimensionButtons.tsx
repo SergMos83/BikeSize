@@ -16,7 +16,8 @@ export interface FitDimensionButtonsProps {
 const CARD_BASE =
   'flex flex-col items-center rounded-xl px-2 py-2 text-center transition-colors active:opacity-80';
 const CARD_IDLE = 'bg-soft text-ink ring-1 ring-line';
-const CARD_ACTIVE = 'bg-accent/10 text-accent ring-2 ring-accent';
+/** Active card mirrors the orange overlay drawn on the bike. */
+const CARD_ACTIVE = 'bg-[#F97316]/10 text-[#F97316] ring-2 ring-[#F97316]';
 
 /**
  * The three personal fit targets as accessible toggle buttons plus the
@@ -66,7 +67,9 @@ export function FitDimensionButtons({
       <p
         data-testid="dimension-hint"
         aria-live="polite"
-        className="rounded-lg border-l-2 border-accent bg-soft px-2.5 py-1.5 text-[10px] leading-snug text-ink"
+        className={`rounded-lg border-l-2 bg-soft px-2.5 py-1.5 text-[10px] leading-snug text-ink ${
+          activeDimension === 'stack_reach' ? 'border-accent' : 'border-[#F97316]'
+        }`}
       >
         {DIMENSION_HINTS[activeDimension]}
       </p>

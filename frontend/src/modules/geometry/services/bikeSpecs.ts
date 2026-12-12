@@ -18,6 +18,12 @@ export interface DisciplineSpec {
   stemRiseMm: number;
   stemLengthMm: number;
   flatBar: boolean;
+  /**
+   * Height of the top-tube / seat-tube junction relative to the stack, in mm.
+   * Negative values drop the junction (modern MTB standover), `+30` keeps the
+   * classic road seat cluster just above the head tube top.
+   */
+  seatClusterDropMm: number;
 }
 
 /** 700c wheels are 350 mm radius, 29" MTB wheels 368 mm; BB drop per class. */
@@ -33,6 +39,7 @@ export const DISCIPLINE_SPECS: Record<Discipline, DisciplineSpec> = {
     stemRiseMm: 30,
     stemLengthMm: 100,
     flatBar: false,
+    seatClusterDropMm: 30,
   },
   gravel: {
     wheelRadiusMm: 352,
@@ -45,6 +52,7 @@ export const DISCIPLINE_SPECS: Record<Discipline, DisciplineSpec> = {
     stemRiseMm: 34,
     stemLengthMm: 90,
     flatBar: false,
+    seatClusterDropMm: 5,
   },
   mtb: {
     wheelRadiusMm: 368,
@@ -57,6 +65,7 @@ export const DISCIPLINE_SPECS: Record<Discipline, DisciplineSpec> = {
     stemRiseMm: 26,
     stemLengthMm: 60,
     flatBar: true,
+    seatClusterDropMm: -200,
   },
   city: {
     wheelRadiusMm: 350,
@@ -69,5 +78,6 @@ export const DISCIPLINE_SPECS: Record<Discipline, DisciplineSpec> = {
     stemRiseMm: 52,
     stemLengthMm: 80,
     flatBar: true,
+    seatClusterDropMm: 20,
   },
 };
