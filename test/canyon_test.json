@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "label": "Нижняя граница (XS)",
+    "heightCm": 158,
+    "inseamCm": 73.0,
+    "proportion": "standard",
+    "expectedSizes": ["2XS", "XS", "48", "49"],
+    "canyonSaddleRangeMm": [640, 650],
+    "expectedCrankMm": [165, 165]
+  },
+  {
+    "id": 2,
+    "label": "Пограничный XS/S",
+    "heightCm": 164,
+    "inseamCm": 76.0,
+    "proportion": "standard",
+    "expectedSizes": ["XS", "S", "49", "50", "51"],
+    "canyonSaddleRangeMm": [666, 676],
+    "expectedCrankMm": [165, 170]
+  },
+  {
+    "id": 3,
+    "label": "Центр S",
+    "heightCm": 168,
+    "inseamCm": 78.5,
+    "proportion": "standard",
+    "expectedSizes": ["S", "51", "52"],
+    "canyonSaddleRangeMm": [688, 698],
+    "expectedCrankMm": [167.5, 170]
+  },
+  {
+    "id": 4,
+    "label": "Пограничный S/M",
+    "heightCm": 173,
+    "inseamCm": 81.0,
+    "proportion": "standard",
+    "expectedSizes": ["S", "M", "52", "53", "54"],
+    "canyonSaddleRangeMm": [710, 720],
+    "expectedCrankMm": [167.5, 170]
+  },
+  {
+    "id": 5,
+    "label": "Центр M (эталон)",
+    "heightCm": 178,
+    "inseamCm": 83.5,
+    "proportion": "standard",
+    "expectedSizes": ["M", "54", "55"],
+    "canyonSaddleRangeMm": [732, 742],
+    "expectedCrankMm": [170, 172.5]
+  },
+  {
+    "id": 6,
+    "label": "Длинные ноги (M/L)",
+    "heightCm": 178,
+    "inseamCm": 86.5,
+    "proportion": "long_legs",
+    "expectedSizes": ["M", "M/L", "54", "55", "56"],
+    "canyonSaddleRangeMm": [756, 766],
+    "expectedCrankMm": [170, 172.5]
+  },
+  {
+    "id": 7,
+    "label": "Короткие ноги (M/L)",
+    "heightCm": 178,
+    "inseamCm": 80.0,
+    "proportion": "short_legs",
+    "expectedSizes": ["M", "M/L", "54", "55", "56"],
+    "canyonSaddleRangeMm": [698, 708],
+    "expectedCrankMm": [167.5, 170]
+  },
+  {
+    "id": 8,
+    "label": "Центр L",
+    "heightCm": 185,
+    "inseamCm": 87.5,
+    "proportion": "standard",
+    "expectedSizes": ["L", "56", "57"],
+    "canyonSaddleRangeMm": [768, 778],
+    "expectedCrankMm": [170, 172.5]
+  },
+  {
+    "id": 9,
+    "label": "Пограничный L/XL",
+    "heightCm": 189,
+    "inseamCm": 89.5,
+    "proportion": "standard",
+    "expectedSizes": ["L", "XL", "58"],
+    "canyonSaddleRangeMm": [785, 795],
+    "expectedCrankMm": [172.5, 175]
+  },
+  {
+    "id": 10,
+    "label": "Верхняя граница (XL/XXL)",
+    "heightCm": 195,
+    "inseamCm": 92.5,
+    "proportion": "standard",
+    "expectedSizes": ["XL", "XXL", "60", "61"],
+    "canyonSaddleRangeMm": [812, 822],
+    "expectedCrankMm": [172.5, 175]
+  }
+]
