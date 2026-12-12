@@ -9,6 +9,9 @@ import { estimateRiderHeight } from './riderHeight';
 /** Threshold under which a metric delta is treated as "identical". */
 const DELTA_EPSILON_MM = 3;
 
+/** Height (cm) tolerance before the brand grid is called wrong. */
+const HEIGHT_EPSILON_CM = 2;
+
 /** Maps the stack/reach ratio onto a plain-language posture verdict. */
 function describePosture(frame: CatalogFrame, strRatio: number): string {
   if (frame.discipline === 'city') {
@@ -24,7 +27,13 @@ function describePosture(frame: CatalogFrame, strRatio: number): string {
   return 'Комфортная вертикальная посадка (эндуранс / туринг)';
 }
 
-/** Compares the brand's claimed height grid with the estimated real one. */
+/**
+ * Compares the *centres* of the claimed and the estimated height windows.
+ *
+ * A frame whose real window sits above the claimed grid is larger than the
+ * brand says (`большемерит`); below the grid — smaller (`маломерит`). The
+ * comparison is frame-centric, so it mirrors the backend matching badges.
+ */
 function describeMarketing(
   frame: CatalogFrame,
   realRange: [number, number],
@@ -32,13 +41,15 @@ function describeMarketing(
   if (frame.claimedMinHeightCm === null || frame.claimedMaxHeightCm === null) {
     return 'Заявленный рост производителем не указан';
   }
-  if (realRange[0] > frame.claimedMinHeightCm + DELTA_EPSILON_MM) {
-    return 'Внимание: бренд маломерит по сравнению с реальной геометрией';
+  const realCenter = (realRange[0] + realRange[1]) / 2;
+  const claimCenter = (frame.claimedMinHeightCm + frame.claimedMaxHeightCm) / 2;
+  const diff = realCenter - claimCenter;
+  if (Math.abs(diff) <= HEIGHT_EPSILON_CM) {
+    return 'Соответствует сетке бренда';
   }
-  if (realRange[1] < frame.claimedMaxHeightCm - DELTA_EPSILON_MM) {
-    return 'Внимание: рама крупнее заявленной сетки бренда';
-  }
-  return 'Заявленный рост производителя совпадает с реальной геометрией';
+  return diff > HEIGHT_EPSILON_CM
+    ? 'Внимание: рама большемерит (под более высокий рост, чем заявляет бренд)'
+    : 'Внимание: рама маломерит (под более низкий рост, чем заявляет бренд)';
 }
 
 /** Explains a single frame: real sizing window, STR ratio and verdicts. */

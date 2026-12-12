@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateRiderHeight, heightFitsRange } from '../riderHeight';
+import { estimateRiderHeight, ettGuardrailMaxCm, heightFitsRange } from '../riderHeight';
 import { explainFrame } from '../comparator';
 import type { CatalogFrame } from '../../types/geometry.types';
 
@@ -12,6 +12,7 @@ const frame = (over: Partial<CatalogFrame> = {}): CatalogFrame => ({
   stackMm: 570,
   reachMm: 381,
   ettMm: 550,
+  seatTubeLengthMm: 450,
   claimedMinHeightCm: null,
   claimedMaxHeightCm: null,
   staDeg: null,
@@ -27,6 +28,7 @@ describe('estimateRiderHeight — Giant Revolt gravel ladder', () => {
     stackMm: 570,
     reachMm: 381,
     ettMm: 550,
+    seatTubeLengthMm: 450,
   });
 
   it('recommends ~165–172 cm for the tall-stack S frame', () => {
@@ -43,12 +45,14 @@ describe('estimateRiderHeight — Giant Revolt gravel ladder', () => {
       stackMm: 585,
       reachMm: 387,
       ettMm: 565,
+      seatTubeLengthMm: 480,
     });
     const mediumLarge = estimateRiderHeight({
       discipline: 'gravel',
       stackMm: 600,
       reachMm: 393,
       ettMm: 575,
+      seatTubeLengthMm: 500,
     });
     expect(heightFitsRange(medium, 178)).toBe(true);
     expect(heightFitsRange(mediumLarge, 178)).toBe(true);
@@ -61,48 +65,48 @@ describe('estimateRiderHeight — Giant Revolt gravel ladder', () => {
   });
 });
 
-describe('estimateRiderHeight — road stack normalization & ETT guardrail', () => {
-  it('lowers (never raises) the estimate for a tall endurance head tube', () => {
-    const tall = estimateRiderHeight({
+describe('estimateRiderHeight — road endurance frames (no stack penalty)', () => {
+  it('keeps the tall-stack Giant Defy S inside its claimed 165–175 grid', () => {
+    const defy = estimateRiderHeight({
       discipline: 'road',
-      stackMm: 640,
-      reachMm: 385,
-      ettMm: 565,
+      stackMm: 541,
+      reachMm: 375,
+      ettMm: 530,
+      seatTubeLengthMm: 445,
     });
-    const normal = estimateRiderHeight({
-      discipline: 'road',
-      stackMm: 550,
-      reachMm: 385,
-      ettMm: 565,
-    });
-    expect(tall.maxCm).toBeLessThan(normal.maxCm);
-    expect(tall.maxCm).toBeLessThanOrEqual(175);
+    expect(defy.minCm).toBeGreaterThanOrEqual(164);
+    expect(defy.maxCm).toBeGreaterThanOrEqual(171);
+    expect(defy.maxCm).toBeLessThanOrEqual(176);
   });
 
-  it('caps a short-ETT road frame at the 174 cm guardrail', () => {
-    const short = estimateRiderHeight({
+  it('never punishes an endurance head tube for being taller than a race one', () => {
+    const race = estimateRiderHeight({
       discipline: 'road',
-      stackMm: 560,
-      reachMm: 400,
-      ettMm: 550,
+      stackMm: 528,
+      reachMm: 383,
+      ettMm: 535,
+      seatTubeLengthMm: 445,
     });
-    expect(short.maxCm).toBeLessThanOrEqual(174);
+    const endurance = estimateRiderHeight({
+      discipline: 'road',
+      stackMm: 596,
+      reachMm: 393,
+      ettMm: 575,
+      seatTubeLengthMm: 480,
+    });
+    expect(endurance.maxCm).toBeGreaterThan(race.maxCm);
+  });
+});
+
+describe('estimateRiderHeight — ETT guardrail', () => {
+  it('caps only very short top tubes and never touches normal ladders', () => {
+    expect(ettGuardrailMaxCm(530)).toBe(178);
+    expect(ettGuardrailMaxCm(500)).toBeCloseTo(167.5);
+    expect(ettGuardrailMaxCm(560)).toBeNull();
   });
 
   it('scales the cap down proportionally with a shorter ETT', () => {
-    const short = estimateRiderHeight({
-      discipline: 'road',
-      stackMm: 560,
-      reachMm: 400,
-      ettMm: 550,
-    });
-    const shorter = estimateRiderHeight({
-      discipline: 'road',
-      stackMm: 540,
-      reachMm: 390,
-      ettMm: 520,
-    });
-    expect(shorter.maxCm).toBeLessThan(short.maxCm);
+    expect(ettGuardrailMaxCm(500)!).toBeLessThan(ettGuardrailMaxCm(520)!);
   });
 });
 

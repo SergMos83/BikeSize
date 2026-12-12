@@ -11,6 +11,7 @@ const frame = (over: Partial<CatalogFrame>): CatalogFrame => ({
   stackMm: 570,
   reachMm: 381,
   ettMm: 550,
+  seatTubeLengthMm: 450,
   claimedMinHeightCm: null,
   claimedMaxHeightCm: null,
   staDeg: null,
@@ -29,6 +30,7 @@ const families = buildFamilies([
     stackMm: 585,
     reachMm: 387,
     ettMm: 565,
+    seatTubeLengthMm: 480,
   }),
 ]);
 

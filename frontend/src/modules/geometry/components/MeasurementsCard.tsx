@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FitMode, RiderProfile } from '../types/geometry.types';
 import { INSEAM_RATIO } from '../math/constants';
 import { VerticalSlider } from '../../../shared/ui/VerticalSlider';
-import { useTelegram } from '../../../shared/telegram/useTelegram';
+import ProModeToggle from './ProModeToggle';
 import ProMeasurements from './ProMeasurements';
 import RiderSilhouette from './RiderSilhouette';
 import HowToMeasureModal from './HowToMeasureModal';
@@ -11,7 +11,7 @@ export interface MeasurementsCardProps {
   profile: RiderProfile;
   mode: FitMode;
   onChange: (next: RiderProfile) => void;
-  /** `Pro-режим` checkbox of the card header (fires `pro_mode_opened` upstream). */
+  /** `Pro-режим` pill of the card header (fires `pro_mode_opened` upstream). */
   onTogglePro: (next: boolean) => void;
 }
 
@@ -20,7 +20,7 @@ export interface MeasurementsCardProps {
  * thin vertical inseam slider · interactive silhouette · thin vertical height
  * slider, plus the «не знаю инсим» checkbox and the book-measurement modal.
  *
- * The `Pro-режим` checkbox lives in the card header; checking it expands the Pro
+ * The `Pro-режим` pill lives in the card header; activating it expands the Pro
  * inputs («Размах рук», «Гибкость спины», «Размер стопы EU») at the card bottom.
  */
 export function MeasurementsCard({ profile, mode, onChange, onTogglePro }: MeasurementsCardProps) {
@@ -28,7 +28,6 @@ export function MeasurementsCard({ profile, mode, onChange, onTogglePro }: Measu
   /** T-pose is shown only while «Размах рук» is being dragged (+2 s tail). */
   const [armSpanActive, setArmSpanActive] = useState(false);
   const poseTimer = useRef<number | null>(null);
-  const { hapticSelection } = useTelegram();
   const isPro = mode === 'pro';
 
   const markArmSpanInteraction = useCallback(() => {
@@ -57,21 +56,7 @@ export function MeasurementsCard({ profile, mode, onChange, onTogglePro }: Measu
         <p className="text-[11px] font-semibold text-muted">
           Замеры тела <span className="font-normal">в см</span>
         </p>
-        <label className="flex cursor-pointer items-center gap-1.5">
-          <input
-            type="checkbox"
-            checked={isPro}
-            onChange={(event) => {
-              hapticSelection();
-              onTogglePro(event.target.checked);
-            }}
-            aria-label="Pro-режим"
-            className="h-4 w-4 shrink-0 rounded border-line accent-[#2E8BE6]"
-          />
-          <span className={`text-[10px] font-semibold ${isPro ? 'text-accent' : 'text-muted'}`}>
-            Pro-режим
-          </span>
-        </label>
+        <ProModeToggle active={isPro} onToggle={onTogglePro} />
       </div>
 
       <div className="flex items-start justify-between gap-1">

@@ -14,6 +14,8 @@ import {
 } from '../services/frameIndex';
 import { buildDiagnostics, personalTips } from '../services/diagnostics';
 import type { CompareSlotId, CompareSlots } from '../services/compareSlots';
+import type { FrameAlignment } from '../svg/frameAlignment';
+import AlignmentToggle from './AlignmentToggle';
 import BikeOverlaySvg from './BikeOverlaySvg';
 import BikeSlotCard from './BikeSlotCard';
 import CascadingFramePicker from './CascadingFramePicker';
@@ -22,6 +24,7 @@ import FilterChips from './FilterChips';
 import FitDiagnostics from './FitDiagnostics';
 import GeometryComparisonTable from './GeometryComparisonTable';
 import GeometrySheet from './GeometrySheet';
+import ShareComparisonButton from './ShareComparisonButton';
 
 export interface CompareTabProps {
   riderProfile: RiderProfile;
@@ -56,6 +59,8 @@ export function CompareTab({
   const { frames, isLoading, error } = useFrameCatalog();
   const [filter, setFilter] = useState<FrameFilter>(initialFilter);
   const [sheet, setSheet] = useState<SheetState | null>(null);
+  /** `По земле` (default): tire bottoms on the ground; `По каретке`: BB at (0, 0). */
+  const [alignment, setAlignment] = useState<FrameAlignment>('ground');
   const { blueId, orangeId, activeSlot, checked } = slots;
 
   const patch = (next: Partial<CompareSlots>) => onSlotsChange({ ...slots, ...next });
@@ -166,8 +171,14 @@ export function CompareTab({
         }}
       />
 
-      <div className="rounded-2xl bg-card p-2 ring-1 ring-line">
-        <BikeOverlaySvg frames={overlayFrames} />
+      <div className="space-y-1 rounded-2xl bg-card p-2 ring-1 ring-line">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">
+            Наложение
+          </span>
+          <AlignmentToggle value={alignment} onChange={setAlignment} />
+        </div>
+        <BikeOverlaySvg frames={overlayFrames} alignment={alignment} />
       </div>
 
       {frameA && frameB ? (
@@ -190,6 +201,8 @@ export function CompareTab({
           onOpenBetter={openBetter}
         />
       ) : null}
+
+      <ShareComparisonButton frameA={frameA} frameB={frameB} alignment={alignment} />
 
       <GeometrySheet
         frame={sheet?.frame ?? null}

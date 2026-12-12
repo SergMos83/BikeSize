@@ -80,3 +80,13 @@
 - [x] `backend/seeds/v2/` validated separately: 787 rows / 68 `city`, 0 rejected families; explicit load → 787 imported, re-run → 0 imported + 1 backfill.
 - [x] `.ai-docs/CODEBASE_MAP.md` + `.ai-docs/CHANGELOG_AI.md` updated.
 
+
+### [T43] Geometry Audit Package A — sizing verdicts + rider-height recalibration
+- [x] `math/comparator.ts` — centre-based marketing verdict (`HEIGHT_EPSILON_CM = 2`, большемерит / маломерит / соответствует).
+- [x] `backend/.../services/matching.py` — frame-centric `Рама большемерит` / `Рама маломерит` badges aligned with the frontend.
+- [x] `math/riderHeight.ts` + new `math/riderHeightCurves.ts` — four calibrated curves (road ETT 0.37, gravel stack+seat, MTB reach+seat with progressive damping, city ETT+seat); downward stack penalty removed; ETT guardrail re-anchored to 530 mm / 178 cm.
+- [x] `math/constants.ts` — dead multipliers / modifiers / crank list removed; `INSEAM_RATIO` is the only shared constant.
+- [x] `math/__tests__/riderHeightRegression.test.ts` — all 1,630 seed frames imported; MAE road 2.97 / gravel 3.04 / MTB 3.37 / city 2.86 cm (≤ 3.5); Revolt S, Defy S, Big.Nine CF3 XXL and Roam S/XL assertions.
+- [x] Verified: `npx vitest run` 162 passed, `npx tsc --noEmit` clean, `npm run build` green, backend `pytest` 10 passed; all touched files < 250 LOC.
+- [x] `.ai-docs/CODEBASE_MAP.md` + `.ai-docs/CHANGELOG_AI.md` updated.
+

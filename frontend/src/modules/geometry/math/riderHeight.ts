@@ -1,16 +1,34 @@
 /**
- * Multi-factor geometry → recommended rider height (cm).
+ * Geometry → recommended rider height (cm).
  *
  * Shared by the «Примерить на себя» diagnostics (`comparator.explainFrame`) and
  * the «Под мой рост» catalog chip (`frameIndex.filterFamilies`), so both always
  * agree on which rider a frame was designed for.
  *
- * Reach is the primary cockpit-length driver (70 %); the effective top tube
- * refines the estimate (30 %). The stack is normalised against the discipline
- * stack-to-reach baseline, so a tall head tube can only lower the estimate and
- * never inflates the recommended rider height.
+ * Every discipline uses a dedicated calibration curve from `riderHeightCurves.ts`:
+ * - road — effective top tube (`0.37 × ETT − 28`), no downward stack penalty,
+ *   so TCR / Defy XS–XL ladders keep their real spread.
+ * - gravel / endurance — positive stack + seat-tube anchor, so tall-stack
+ *   frames are no longer underestimated by 8–12 cm.
+ * - MTB — reach + seat tube, damped for progressive long-reach frames.
+ * - city — ETT + seat tube, keeping the steep Roam / Escape ladders intact.
+ *
+ * When a frame does not publish the anchor dimension, the estimator falls back
+ * to the legacy reach-only curves (never throws, never returns `NaN`).
  */
 import type { Discipline } from '../types/geometry.types';
+import {
+  CITY_CURVE,
+  CITY_FALLBACK,
+  ETT_GUARDRAIL,
+  FALLBACK_REACH,
+  GRAVEL_CURVE,
+  MTB_CURVE,
+  MTB_FALLBACK,
+  PROGRESSIVE_REACH_STACK,
+  PROGRESSIVE_SCALE,
+  ROAD_CURVE,
+} from './riderHeightCurves';
 
 export interface GeometryHeightInput {
   discipline: Discipline;
@@ -18,6 +36,8 @@ export interface GeometryHeightInput {
   reachMm: number;
   /** Effective top tube (mm); optional — improves the cockpit estimate. */
   ettMm?: number | null;
+  /** Schema v2.0 seat tube (mm); the classic height-sizing anchor. */
+  seatTubeLengthMm?: number | null;
 }
 
 export interface RiderHeightRange {
@@ -25,89 +45,92 @@ export interface RiderHeightRange {
   maxCm: number;
 }
 
-/** Reach is the primary cockpit-length driver; ETT only refines it. */
-const REACH_WEIGHT = 0.7;
-const ETT_WEIGHT = 0.3;
-/** Height (cm) predicted from reach alone on road / gravel frames. */
-const REACH_SLOPE = 0.8;
-const REACH_OFFSET = -141;
-/** Height (cm) predicted from the effective top tube alone. */
-const ETT_SLOPE = 0.84;
-const ETT_OFFSET = -282.5;
-/** MTB cockpits are far longer per rider cm — a separate reach curve. */
-const MTB_REACH_SLOPE = 0.3;
-const MTB_REACH_OFFSET = 41;
-/** Flat-bar city / hybrid cockpits: long top tube, but no drop-bar stretch. */
-const CITY_REACH_SLOPE = 0.55;
-const CITY_REACH_OFFSET = -50;
-const CITY_ETT_SLOPE = 0.5;
-const CITY_ETT_OFFSET = -125;
-const MTB_HALF_WIDTH = 5;
-const CITY_HALF_WIDTH = 4;
-const HALF_WIDTH = 3.5;
-
-/** Endurance / gravel / MTB / flat-bar city stack-to-reach baselines. */
-export const STACK_BASELINE_STR: Record<Discipline, number> = {
-  road: 1.44,
-  gravel: 1.5,
-  mtb: 1.3,
-  city: 1.5,
+const HALF_WIDTH_CM: Record<Discipline, number> = {
+  road: ROAD_CURVE.halfWidthCm,
+  gravel: GRAVEL_CURVE.halfWidthCm,
+  mtb: MTB_CURVE.halfWidthCm,
+  city: CITY_CURVE.halfWidthCm,
 };
-const STACK_PENALTY_CM_PER_RATIO = 40;
-const MAX_STACK_PENALTY_CM = 3;
 
-/** ETT guardrail: a short top tube can never recommend a tall rider. */
-export const ETT_GUARDRAIL_MM = 555;
-export const ETT_GUARDRAIL_MAX_CM = 174;
-const ETT_GUARDRAIL_CM_PER_MM = 0.35;
-
-function hasEtt(ett?: number | null): ett is number {
-  return ett != null && Number.isFinite(ett) && ett > 0;
+function hasValue(value?: number | null): value is number {
+  return value != null && Number.isFinite(value) && value > 0;
 }
 
-/**
- * Normalises the stack against the discipline baseline: only a taller-than-usual
- * head tube lowers the estimate, never raises it.
- */
-function stackNormalization(input: GeometryHeightInput): number {
-  const ratio = input.stackMm / input.reachMm;
-  const excess = ratio - STACK_BASELINE_STR[input.discipline];
-  if (!Number.isFinite(excess) || excess <= 0) return 0;
-  return -Math.min(MAX_STACK_PENALTY_CM, excess * STACK_PENALTY_CM_PER_RATIO);
+function fallbackReach(reachMm: number): number {
+  return FALLBACK_REACH.slope * reachMm + FALLBACK_REACH.offset;
 }
 
+/** Modern long-reach MTB cockpit: damp the height implied by raw reach. */
+function mtbProgressivePenalty(reachMm: number, stackMm: number): number {
+  const ratio = reachMm / stackMm;
+  if (!Number.isFinite(ratio) || ratio <= PROGRESSIVE_REACH_STACK) return 0;
+  return (
+    MTB_CURVE.progressiveSlope * (ratio - PROGRESSIVE_REACH_STACK) * PROGRESSIVE_SCALE
+  );
+}
+
+function mtbCenter(reachMm: number, stackMm: number, seatMm: number): number {
+  return (
+    MTB_CURVE.reachSlope * reachMm +
+    MTB_CURVE.seatSlope * seatMm +
+    MTB_CURVE.base +
+    mtbProgressivePenalty(reachMm, stackMm)
+  );
+}
+
+/** Legacy MTB fallback: reach curve with a downward-only stack sanity check. */
+function mtbFallback(reachMm: number, stackMm: number): number {
+  const excess = stackMm / reachMm - MTB_FALLBACK.stackBaselineStr;
+  const penalty =
+    Number.isFinite(excess) && excess > 0
+      ? Math.min(MTB_FALLBACK.maxPenalty, excess * MTB_FALLBACK.stackPenaltyPerRatio)
+      : 0;
+  return MTB_FALLBACK.reachSlope * reachMm + MTB_FALLBACK.offset - penalty;
+}
+
+function cityFallback(reachMm: number, ettMm?: number | null): number {
+  const reachEstimate =
+    CITY_FALLBACK.reachSlope * reachMm + CITY_FALLBACK.reachOffset;
+  if (!hasValue(ettMm)) return reachEstimate;
+  const ettEstimate = CITY_FALLBACK.ettSlope * ettMm + CITY_FALLBACK.ettOffset;
+  return (
+    CITY_FALLBACK.reachWeight * reachEstimate + CITY_FALLBACK.ettWeight * ettEstimate
+  );
+}
+
+/** Calibrated rider-height centre (cm) for one frame size. */
 function cockpitCenterCm(input: GeometryHeightInput): number {
-  const stackAdj = stackNormalization(input);
-  if (input.discipline === 'mtb') {
-    return MTB_REACH_SLOPE * input.reachMm + MTB_REACH_OFFSET + stackAdj;
+  const { discipline, stackMm, reachMm } = input;
+  const ett = input.ettMm;
+  const seat = input.seatTubeLengthMm;
+
+  switch (discipline) {
+    case 'road':
+      return hasValue(ett) ? ROAD_CURVE.ettSlope * ett + ROAD_CURVE.ettOffset : fallbackReach(reachMm);
+    case 'gravel':
+      return hasValue(ett) && hasValue(seat)
+        ? GRAVEL_CURVE.stackSlope * stackMm + GRAVEL_CURVE.seatSlope * seat + GRAVEL_CURVE.base
+        : fallbackReach(reachMm);
+    case 'mtb':
+      return hasValue(seat) ? mtbCenter(reachMm, stackMm, seat) : mtbFallback(reachMm, stackMm);
+    case 'city':
+      return hasValue(ett) && hasValue(seat)
+        ? CITY_CURVE.ettSlope * ett + CITY_CURVE.seatSlope * seat + CITY_CURVE.base
+        : cityFallback(reachMm, ett);
   }
-  if (input.discipline === 'city') {
-    const reachEstimate = CITY_REACH_SLOPE * input.reachMm + CITY_REACH_OFFSET;
-    if (!hasEtt(input.ettMm)) return reachEstimate + stackAdj;
-    const ettEstimate = CITY_ETT_SLOPE * input.ettMm + CITY_ETT_OFFSET;
-    return REACH_WEIGHT * reachEstimate + ETT_WEIGHT * ettEstimate + stackAdj;
-  }
-  const reachEstimate = REACH_SLOPE * input.reachMm + REACH_OFFSET;
-  if (!hasEtt(input.ettMm)) return reachEstimate + stackAdj;
-  const ettEstimate = ETT_SLOPE * input.ettMm + ETT_OFFSET;
-  return REACH_WEIGHT * reachEstimate + ETT_WEIGHT * ettEstimate + stackAdj;
 }
 
 /** Upper bound (cm) implied by the ETT guardrail, `null` when it does not apply. */
 export function ettGuardrailMaxCm(ettMm?: number | null): number | null {
-  if (!hasEtt(ettMm) || ettMm > ETT_GUARDRAIL_MM) return null;
-  return ETT_GUARDRAIL_MAX_CM - (ETT_GUARDRAIL_MM - ettMm) * ETT_GUARDRAIL_CM_PER_MM;
+  const { ettMm: guardMm, maxCm, cmPerMm } = ETT_GUARDRAIL;
+  if (!hasValue(ettMm) || ettMm > guardMm) return null;
+  return maxCm - (guardMm - ettMm) * cmPerMm;
 }
 
 /** Recommended rider height window for one frame size. */
 export function estimateRiderHeight(input: GeometryHeightInput): RiderHeightRange {
   const center = cockpitCenterCm(input);
-  const half =
-    input.discipline === 'mtb'
-      ? MTB_HALF_WIDTH
-      : input.discipline === 'city'
-        ? CITY_HALF_WIDTH
-        : HALF_WIDTH;
+  const half = HALF_WIDTH_CM[input.discipline];
   let minCm = Math.round(center - half);
   let maxCm = Math.round(center + half);
 

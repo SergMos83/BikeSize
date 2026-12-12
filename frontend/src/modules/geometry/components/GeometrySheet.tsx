@@ -1,7 +1,14 @@
+import { useEffect, useState } from 'react';
 import type { CatalogFrame } from '../types/geometry.types';
 import CommercialSlotCta from '../../commercial/components/CommercialSlotCta';
 import FrameInsight from './FrameInsight';
 import GeometryComparisonTable from './GeometryComparisonTable';
+import GeometryGuideDiagram from './GeometryGuideDiagram';
+import {
+  guideFieldOfKey,
+  guideKeyOfField,
+  type GuideKey,
+} from './geometryGuideMarkers';
 
 export interface GeometrySheetProps {
   /** Frame currently inspected; the sheet renders nothing when `null`. */
@@ -16,10 +23,17 @@ export interface GeometrySheetProps {
  *
  * Opened by `Подробнее ›` and by every «Примерить на себя» card. The personal
  * tips block is rendered at the very top (only when the rider came from the
- * diagnostics) and the commercial slot closes the sheet at the bottom, together
- * with its `erid_label`.
+ * diagnostics), then the interactive reference diagram (chips ↔ table rows
+ * highlight the same callout) and the full parameter table. The commercial slot
+ * closes the sheet at the bottom, together with its `erid_label`.
  */
 export function GeometrySheet({ frame, tips, onClose }: GeometrySheetProps) {
+  const [guideKey, setGuideKey] = useState<GuideKey | null>(null);
+
+  useEffect(() => {
+    setGuideKey(null);
+  }, [frame?.id]);
+
   if (!frame) return null;
 
   return (
@@ -66,7 +80,20 @@ export function GeometrySheet({ frame, tips, onClose }: GeometrySheetProps) {
 
         <FrameInsight frame={frame} />
 
-        <GeometryComparisonTable frames={[{ frame, accent: 'blue' }]} />
+        <GeometryGuideDiagram
+          frame={frame}
+          highlightedKey={guideKey}
+          onHighlightChange={setGuideKey}
+        />
+
+        <GeometryComparisonTable
+          frames={[{ frame, accent: 'blue' }]}
+          selectedKey={guideFieldOfKey(guideKey)}
+          onSelectRow={(fieldKey) => {
+            const next = guideKeyOfField(fieldKey);
+            setGuideKey((current) => (current === next ? null : next));
+          }}
+        />
 
         <CommercialSlotCta
           brand={frame.brand}

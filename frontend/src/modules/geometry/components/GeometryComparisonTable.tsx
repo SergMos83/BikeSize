@@ -3,6 +3,7 @@ import {
   buildGeometryRows,
   formatGeometryDelta,
   formatGeometryValue,
+  type GeometryFieldKey,
 } from '../services/geometryFields';
 
 export interface GeometryComparisonFrame {
@@ -13,6 +14,10 @@ export interface GeometryComparisonFrame {
 export interface GeometryComparisonTableProps {
   /** One frame (geometry sheet) or two frames (side-by-side comparison). */
   frames: GeometryComparisonFrame[];
+  /** Field key of the row highlighted in the geometry reference diagram. */
+  selectedKey?: string | null;
+  /** Fires on a row tap (table ↔ diagram highlight). */
+  onSelectRow?: (fieldKey: GeometryFieldKey) => void;
 }
 
 const ACCENT_COLOR: Record<GeometryComparisonFrame['accent'], string> = {
@@ -33,7 +38,11 @@ const SLOT_LABEL: Record<GeometryComparisonFrame['accent'], string> = {
  * column is rendered, so the same component serves the compare tab and the
  * geometry sheet.
  */
-export function GeometryComparisonTable({ frames }: GeometryComparisonTableProps) {
+export function GeometryComparisonTable({
+  frames,
+  selectedKey = null,
+  onSelectRow,
+}: GeometryComparisonTableProps) {
   if (frames.length === 0) return null;
 
   const rows = buildGeometryRows(frames.map((item) => item.frame));
@@ -68,9 +77,23 @@ export function GeometryComparisonTable({ frames }: GeometryComparisonTableProps
             <tr
               key={field.key}
               data-geometry-row={field.key}
-              className={index % 2 === 0 ? 'bg-card' : 'bg-soft'}
+              data-geometry-active={selectedKey === field.key ? 'true' : 'false'}
+              onClick={onSelectRow ? () => onSelectRow(field.key) : undefined}
+              className={`${
+                selectedKey === field.key
+                  ? 'bg-accent/10'
+                  : index % 2 === 0
+                    ? 'bg-card'
+                    : 'bg-soft'
+              } ${onSelectRow ? 'cursor-pointer active:bg-accent/15' : ''}`}
             >
-              <td className="px-2 py-1 font-medium text-ink">{field.label}</td>
+              <td
+                className={`px-2 py-1 font-medium ${
+                  selectedKey === field.key ? 'text-accent' : 'text-ink'
+                }`}
+              >
+                {field.label}
+              </td>
               {values.map((value, slot) => (
                 <td
                   key={frames[slot]?.accent ?? slot}
