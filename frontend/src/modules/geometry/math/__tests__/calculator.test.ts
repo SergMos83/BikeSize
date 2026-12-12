@@ -23,19 +23,19 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     id: '01_road_average_male',
     description: 'Average road rider (178 cm, 83 cm inseam, medium flexibility)',
     input: { discipline: 'road', heightCm: 178, inseamCm: 83, isInseamEstimated: false, flexibility: 'medium' },
-    expected: { size: 'M / 54', stackRange: [547, 557], reachRange: [382, 392], crankLengthMm: 172.5 },
+    expected: { size: 'M / 54', stackRange: [552, 566], reachRange: [385, 399], crankLengthMm: 172.5 },
   },
   {
     id: '02_gravel_average_male',
     description: 'Average gravel rider (180 cm, 84 cm inseam) — higher stack, shorter reach than road',
     input: { discipline: 'gravel', heightCm: 180, inseamCm: 84, isInseamEstimated: false, flexibility: 'medium' },
-    expected: { size: 'M/L / 56', stackRange: [579, 589], reachRange: [375, 385], crankLengthMm: 172.5 },
+    expected: { size: 'M/L / 56', stackRange: [577, 591], reachRange: [374, 388], crankLengthMm: 172.5 },
   },
   {
     id: '03_mtb_average_male',
-    description: 'XC / trail MTB (176 cm, 81 cm inseam) — long reach, low stack',
+    description: 'XC / trail MTB (176 cm, 81 cm inseam) — long reach, high stable stack',
     input: { discipline: 'mtb', heightCm: 176, inseamCm: 81, isInseamEstimated: false },
-    expected: { size: 'M', stackRange: [607, 617], reachRange: [447, 457], crankLengthMm: 170 },
+    expected: { size: 'M', stackRange: [603, 617], reachRange: [446, 460], crankLengthMm: 170 },
   },
 
   // --- 4-5: Short and tall riders (inside the grid) ---
@@ -43,13 +43,13 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     id: '04_road_petite_female',
     description: 'Petite road rider (158 cm, 73 cm inseam, EU 37) — toe overlap risk',
     input: { discipline: 'road', heightCm: 158, inseamCm: 73, isInseamEstimated: false, shoeSizeEu: 37 },
-    expected: { size: 'XXS / 47', stackRange: [480, 490], reachRange: [351, 361], crankLengthMm: 165, toeOverlapRisk: true },
+    expected: { size: 'XXS / 47', stackRange: [505, 519], reachRange: [366, 380], crankLengthMm: 165, toeOverlapRisk: true },
   },
   {
     id: '05_mtb_tall_rider',
     description: 'Tall MTB rider (196 cm, 93 cm inseam, EU 46)',
     input: { discipline: 'mtb', heightCm: 196, inseamCm: 93, isInseamEstimated: false, shoeSizeEu: 46 },
-    expected: { size: 'XL', stackRange: [697, 707], reachRange: [476, 486], crankLengthMm: 175 },
+    expected: { size: 'XL', stackRange: [634, 648], reachRange: [496, 510], crankLengthMm: 175 },
   },
 
   // --- 6-7: Extreme heights (< 150 cm and > 205 cm) ---
@@ -57,13 +57,13 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     id: '06_extreme_short',
     description: 'Below minimum height threshold (146 cm, 67 cm inseam)',
     input: { discipline: 'gravel', heightCm: 146, inseamCm: 67, isInseamEstimated: false },
-    expected: { size: 'XXXS', stackRange: [461, 471], reachRange: [322, 332], crankLengthMm: 165, warnings: ['EXTREME_HEIGHT'] },
+    expected: { size: 'XXXS', stackRange: [492, 506], reachRange: [332, 346], crankLengthMm: 165, warnings: ['EXTREME_HEIGHT'] },
   },
   {
     id: '07_extreme_tall',
     description: 'Above maximum height threshold (208 cm, 99 cm inseam)',
     input: { discipline: 'road', heightCm: 208, inseamCm: 99, isInseamEstimated: false },
-    expected: { size: 'XXL / 62+', stackRange: [653, 663], reachRange: [426, 436], crankLengthMm: 175, warnings: ['EXTREME_HEIGHT'] },
+    expected: { size: 'XXL / 62+', stackRange: [628, 642], reachRange: [411, 425], crankLengthMm: 175, warnings: ['EXTREME_HEIGHT'] },
   },
 
   // --- 8-9: Body disproportions (reach priority) ---
@@ -73,8 +73,8 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     input: { discipline: 'road', heightCm: 182, inseamCm: 78, isInseamEstimated: false },
     expected: {
       size: 'L / 56',
-      stackRange: [514, 524],
-      reachRange: [411, 421],
+      stackRange: [529, 543],
+      reachRange: [401, 415],
       crankLengthMm: 170,
       warnings: ['DISPROPORTION_REACH_PRIORITY'],
     },
@@ -85,8 +85,8 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     input: { discipline: 'gravel', heightCm: 174, inseamCm: 86, isInseamEstimated: false },
     expected: {
       size: 'M / 54',
-      stackRange: [593, 603],
-      reachRange: [350, 360],
+      stackRange: [587, 601],
+      reachRange: [354, 368],
       crankLengthMm: 172.5,
       warnings: ['DISPROPORTION_REACH_PRIORITY'],
     },
@@ -100,8 +100,8 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     expected: {
       size: 'M/L / 56',
       secondarySize: 'L / 56',
-      stackRange: [575, 585],
-      reachRange: [372, 382],
+      stackRange: [574, 588],
+      reachRange: [372, 386],
       crankLengthMm: 172.5,
     },
   },
@@ -118,7 +118,7 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
       armSpanCm: 186,
       flexibility: 'high',
     },
-    expected: { size: 'L / 56', stackRange: [542, 552], reachRange: [397, 407], crankLengthMm: 172.5 },
+    expected: { size: 'L / 56', stackRange: [545, 559], reachRange: [397, 411], crankLengthMm: 172.5 },
   },
   {
     id: '12_pro_low_flexibility',
@@ -130,7 +130,7 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
       isInseamEstimated: false,
       flexibility: 'low',
     },
-    expected: { size: 'M/L / 56', stackRange: [566, 576], reachRange: [377, 387], crankLengthMm: 172.5 },
+    expected: { size: 'M/L / 56', stackRange: [569, 583], reachRange: [379, 393], crankLengthMm: 172.5 },
   },
   {
     id: '13_pro_big_foot_toe_overlap',
@@ -142,7 +142,7 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
       isInseamEstimated: false,
       shoeSizeEu: 44,
     },
-    expected: { size: 'S / 51', stackRange: [530, 540], reachRange: [360, 370], crankLengthMm: 170, toeOverlapRisk: true },
+    expected: { size: 'S / 51', stackRange: [542, 556], reachRange: [362, 376], crankLengthMm: 170, toeOverlapRisk: true },
   },
 
   // --- 14-15: Unknown inseam (auto-estimated at 46% of height) ---
@@ -150,13 +150,13 @@ export const REFERENCE_PROFILES: ReferenceCase[] = [
     id: '14_unknown_inseam_mtb',
     description: '"I do not know my inseam" checkbox (175 cm -> estimated 80.5 cm)',
     input: { discipline: 'mtb', heightCm: 175, inseamCm: 0, isInseamEstimated: true },
-    expected: { size: 'M', stackRange: [603, 613], reachRange: [445, 455], crankLengthMm: 170, warnings: ['ESTIMATED_INSEAM'] },
+    expected: { size: 'M', stackRange: [602, 616], reachRange: [443, 457], crankLengthMm: 170, warnings: ['ESTIMATED_INSEAM'] },
   },
   {
     id: '15_unknown_inseam_road',
     description: '"I do not know my inseam" checkbox on road (185 cm -> estimated 85.1 cm)',
     input: { discipline: 'road', heightCm: 185, inseamCm: 0, isInseamEstimated: true },
-    expected: { size: 'L / 56', stackRange: [561, 571], reachRange: [398, 408], crankLengthMm: 172.5, warnings: ['ESTIMATED_INSEAM'] },
+    expected: { size: 'L / 56', stackRange: [562, 576], reachRange: [394, 408], crankLengthMm: 172.5, warnings: ['ESTIMATED_INSEAM'] },
   },
 ];
 

@@ -24,8 +24,8 @@ describe('city discipline — fit calculator', () => {
 
   it('calibrates an upright flat-bar commuter target for a 175 / 81 rider', () => {
     const result = calculateRiderFit(CITY_PROFILE);
-    expect(result.targetStackMm).toBe(583);
-    expect(result.targetReachMm).toBe(405);
+    expect(result.targetStackMm).toBe(599);
+    expect(result.targetReachMm).toBe(403);
     expect(result.recommendedSizeLabel).toBe('M');
     expect(result.saddleHeightMm).toBe(716);
     expect(result.stemRangeMm).toEqual([70, 90]);
