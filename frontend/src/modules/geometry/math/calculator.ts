@@ -11,8 +11,8 @@ import {
   SADDLE_FACTORS,
   SIZE_LABELS,
   STACK_CURVES,
-  STEM_RANGES,
   pickCrankLength,
+  stemRangeMm,
 } from './fitStandards';
 
 /** Full fit output: public contract plus the derived saddle / stem targets. */
@@ -128,6 +128,6 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
     warnings,
     isAnomaly,
     saddleHeightMm: Math.round(inseam * 10 * SADDLE_FACTORS[discipline]),
-    stemRangeMm: STEM_RANGES[discipline],
+    stemRangeMm: stemRangeMm(discipline, finalIdx),
   };
 }

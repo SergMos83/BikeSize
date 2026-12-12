@@ -28,7 +28,7 @@ describe('city discipline — fit calculator', () => {
     expect(result.targetReachMm).toBe(403);
     expect(result.recommendedSizeLabel).toBe('M');
     expect(result.saddleHeightMm).toBe(716);
-    expect(result.stemRangeMm).toEqual([70, 90]);
+    expect(result.stemRangeMm).toEqual([60, 80]);
     expect(result.crankLengthMm).toBe(170);
   });
 

@@ -4,6 +4,7 @@ import type {
   FrameExplanation,
 } from '../types/geometry.types';
 import type { FitResult } from './calculator';
+import { effectiveTargetReachMm } from './fitStandards';
 import { estimateRiderHeight } from './riderHeight';
 
 /** Threshold under which a metric delta is treated as "identical". */
@@ -92,9 +93,12 @@ function fitDistance(
   frame: CatalogFrame,
   riderResult: FitResult,
 ): number {
+  // Steeper seat tubes move the pelvis forward, so the frame's Reach is scored
+  // against the STA-adjusted target (`effectiveTargetReachMm`).
+  const targetReachMm = effectiveTargetReachMm(riderResult.targetReachMm, frame.staDeg);
   return (
     Math.abs(frame.stackMm - riderResult.targetStackMm) +
-    Math.abs(frame.reachMm - riderResult.targetReachMm)
+    Math.abs(frame.reachMm - targetReachMm)
   );
 }
 

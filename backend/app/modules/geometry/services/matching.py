@@ -21,6 +21,41 @@ PERFECT_FIT_MM = 6
 # The DB stores no price tier yet, so benchmarks are surfaced with a fixed one.
 DREAM_PRICE_TIER = "premium"
 
+# --- Seat Tube Angle (STA) effective-reach compensation ------------------------
+# A classic 73.5 deg seat tube is the baseline. Steeper modern gravel / MTB seat
+# tubes (75-77 deg) rotate the rider's pelvis forward over the BB, so the same
+# cockpit needs a longer Reach. Mirrors `staReachOffsetMm()` in
+# `frontend/src/modules/geometry/math/fitStandards.ts` -- keep both in sync.
+STA_BASELINE_DEG = 73.5
+STA_REACH_FACTOR = 1.5
+STA_OFFSET_MIN_MM = -5.0
+STA_OFFSET_MAX_MM = 8.0
+
+
+def sta_reach_offset_mm(sta_deg: float | None) -> float:
+    """Return the STA reach offset (mm), clamped to ``[-5, +8]``."""
+    if sta_deg is None:
+        return 0.0
+    raw = (sta_deg - STA_BASELINE_DEG) * STA_REACH_FACTOR
+    return max(STA_OFFSET_MIN_MM, min(STA_OFFSET_MAX_MM, raw))
+
+
+def effective_target_reach_mm(target_reach_mm: int, sta_deg: float | None) -> float:
+    """Rider target Reach adjusted for the candidate frame's seat tube angle."""
+    return target_reach_mm + sta_reach_offset_mm(sta_deg)
+
+
+def _score_frame(row: FrameGeometry, req: MatchRequest) -> tuple[int, int, int]:
+    """Return ``(stack_diff, reach_diff, manhattan_distance)`` for one frame.
+
+    ``reach_diff`` is measured against the STA-adjusted target, so a steep-STA
+    frame is not penalised for the extra Reach its geometry naturally carries.
+    """
+    stack_diff = row.stack_mm - req.target_stack_mm
+    target_reach = effective_target_reach_mm(req.target_reach_mm, row.sta_deg)
+    reach_diff = round(row.reach_mm - target_reach)
+    return stack_diff, reach_diff, abs(stack_diff) + abs(reach_diff)
+
 
 def _badges(
     row: FrameGeometry, req: MatchRequest, distance: int, stack_diff: int, reach_diff: int
@@ -76,22 +111,25 @@ def _approved_query(req: MatchRequest, *, current_market_only: bool = True):
     return stmt
 
 
-async def _find_candidates(db: AsyncSession, req: MatchRequest) -> list[tuple[FrameGeometry, int]]:
-    """Return up to ``MAX_MATCHES`` scored candidates ordered by distance."""
+async def _find_candidates(
+    db: AsyncSession, req: MatchRequest
+) -> list[tuple[FrameGeometry, int, int, int]]:
+    """Return up to ``MAX_MATCHES`` STA-adjusted candidates ordered by distance."""
     stmt = _approved_query(req).where(
         FrameGeometry.is_dream_benchmark.is_(False),
         func.abs(FrameGeometry.stack_mm - req.target_stack_mm) <= TOLERANCE_MM,
-        func.abs(FrameGeometry.reach_mm - req.target_reach_mm) <= TOLERANCE_MM,
+        # The STA offset only lengthens the effective target (<= +8 mm), so the
+        # SQL pre-window is widened and the exact check runs per row below.
+        func.abs(FrameGeometry.reach_mm - req.target_reach_mm)
+        <= (TOLERANCE_MM + int(STA_OFFSET_MAX_MM)),
     )
-    rows = (await db.scalars(stmt)).all()
-    scored = [
-        (
-            row,
-            abs(row.stack_mm - req.target_stack_mm) + abs(row.reach_mm - req.target_reach_mm),
-        )
-        for row in rows
-    ]
-    scored.sort(key=lambda item: item[1])
+    scored: list[tuple[FrameGeometry, int, int, int]] = []
+    for row in (await db.scalars(stmt)).all():
+        stack_diff, reach_diff, distance = _score_frame(row, req)
+        if abs(reach_diff) > TOLERANCE_MM:
+            continue
+        scored.append((row, stack_diff, reach_diff, distance))
+    scored.sort(key=lambda item: item[3])
     return scored[:MAX_MATCHES]
 
 
@@ -120,14 +158,8 @@ async def find_matching_bikes(db: AsyncSession, req: MatchRequest) -> MatchRespo
     """Rank approved frames for the rider and log the anonymized fit request."""
     candidates = await _find_candidates(db, req)
     matches = [
-        _to_dto(
-            row,
-            req,
-            row.stack_mm - req.target_stack_mm,
-            row.reach_mm - req.target_reach_mm,
-            distance,
-        )
-        for row, distance in candidates
+        _to_dto(row, req, stack_diff, reach_diff, distance)
+        for row, stack_diff, reach_diff, distance in candidates
     ]
     dream_bike = await _find_dream_benchmark(db, req)
 

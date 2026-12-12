@@ -1,51 +1,30 @@
 /**
- * Research-backed recalibration of `calculateRiderFit` against modern 2024–2026
+ * Research-backed recalibration of `calculateRiderFit` against modern 2025–2026
  * geometry and the 1,630-frame seed catalog.
  *
- * Locks three things: the real-world benchmark (185 cm / 87.5 cm inseam, gravel,
+ * Locks five things: the real-world benchmark (185 cm / 87.5 cm inseam, gravel,
  * `Спорт`) inside `Stack 580–595 / Reach 387–400 / cranks 172.5`, the modern
- * short-crank ladder, and the `Баланс` targets of every discipline against real
- * catalog frames of the same rider height (backend match window ±18 mm).
+ * short-crank ladder, the discipline-specific stem windows, the STA effective
+ * reach compensation and the `Баланс` targets of every discipline against real
+ * current-market catalog frames of the same rider height (backend match window
+ * ±18 mm). Archive rows (`is_current_market === false`) are ignored.
  */
 import { describe, expect, it } from 'vitest';
-import aspect from '../../../../../../backend/seeds/aspect.json';
-import bianchi from '../../../../../../backend/seeds/bianchi.json';
-import cannondale from '../../../../../../backend/seeds/cannondale.json';
-import cannondaleLegacy from '../../../../../../backend/seeds/cannondale_legacy.json';
-import corratec from '../../../../../../backend/seeds/corratec.json';
-import format from '../../../../../../backend/seeds/format.json';
-import giant from '../../../../../../backend/seeds/giant.json';
-import gt from '../../../../../../backend/seeds/gt.json';
-import hagen from '../../../../../../backend/seeds/hagen.json';
-import intense from '../../../../../../backend/seeds/intense.json';
-import jamis from '../../../../../../backend/seeds/jamis.json';
-import merida from '../../../../../../backend/seeds/merida.json';
-import norco from '../../../../../../backend/seeds/norco.json';
-import outleap from '../../../../../../backend/seeds/outleap.json';
-import shulz from '../../../../../../backend/seeds/shulz.json';
-import stinger from '../../../../../../backend/seeds/stinger.json';
-import tsunami from '../../../../../../backend/seeds/tsunami.json';
-import twitter from '../../../../../../backend/seeds/twitter.json';
-import welt from '../../../../../../backend/seeds/welt.json';
 import { calculateRiderFit } from '../calculator';
-import { POSTURE_DELTAS, pickCrankLength } from '../fitStandards';
+import {
+  POSTURE_DELTAS,
+  effectiveTargetReachMm,
+  pickCrankLength,
+  staReachOffsetMm,
+} from '../fitStandards';
 import type { Discipline, RiderProfile } from '../../types/geometry.types';
+import { heightCohort } from './seedFixtures';
 
-interface SeedRow {
-  discipline: string;
-  stack_mm: number;
-  reach_mm: number;
-  claimed_min_height_cm: number | null;
-  claimed_max_height_cm: number | null;
-}
-
-const RAW = [
-  aspect, bianchi, cannondale, cannondaleLegacy, corratec, format, giant, gt,
-  hagen, intense, jamis, merida, norco, outleap, shulz, stinger, tsunami, twitter, welt,
-];
-const SEEDS = (RAW as unknown as SeedRow[][]).flat();
 const DISCIPLINES: Discipline[] = ['road', 'gravel', 'mtb', 'city'];
 const MATCH_WINDOW_MM = 18;
+/** The current-market-only city pool is the smallest, so 6 rows / 3 matches is the floor. */
+const MIN_COHORT_ROWS = 6;
+const MIN_COHORT_MATCHES = 3;
 
 const BENCHMARK: RiderProfile = {
   discipline: 'gravel',
@@ -54,16 +33,6 @@ const BENCHMARK: RiderProfile = {
   isInseamEstimated: false,
   posture: 'sport',
 };
-
-/** Real frames of one discipline whose claimed height window is centred on the rider. */
-function cohort(discipline: Discipline, heightCm: number): SeedRow[] {
-  return SEEDS.filter((row) => {
-    if (row.discipline !== discipline) return false;
-    if (row.claimed_min_height_cm === null || row.claimed_max_height_cm === null) return false;
-    const centre = (row.claimed_min_height_cm + row.claimed_max_height_cm) / 2;
-    return Math.abs(centre - heightCm) <= 4;
-  });
-}
 
 describe('real-world benchmark — 185 / 87.5 gravel sport', () => {
   it('lands in the modern race-gravel window with 172.5 mm cranks and L / 56', () => {
@@ -100,7 +69,42 @@ describe('real-world benchmark — 185 / 87.5 gravel sport', () => {
   });
 });
 
-describe('modern 2024–2026 crank ladder', () => {
+describe('discipline-specific 2025–2026 stem windows', () => {
+  const rider = { heightCm: 185, inseamCm: 87.5, isInseamEstimated: false } as const;
+
+  it('gravel 185 / 87.5 gets the modern 65–85 mm window', () => {
+    const fit = calculateRiderFit({ ...rider, discipline: 'gravel', posture: 'sport' });
+    expect(fit.stemRangeMm).toEqual([65, 85]);
+  });
+
+  it('MTB gets 45–65 mm and road keeps 90–110 mm', () => {
+    expect(calculateRiderFit({ ...rider, discipline: 'mtb' }).stemRangeMm).toEqual([45, 65]);
+    expect(calculateRiderFit({ ...rider, discipline: 'road' }).stemRangeMm).toEqual([90, 110]);
+  });
+
+  it('scales the window up the XS–XL grid', () => {
+    const xsRoad = calculateRiderFit({ discipline: 'road', heightCm: 158, inseamCm: 73, isInseamEstimated: false });
+    const xlMtb = calculateRiderFit({ discipline: 'mtb', heightCm: 196, inseamCm: 93, isInseamEstimated: false });
+    expect(xsRoad.stemRangeMm).toEqual([80, 100]);
+    expect(xlMtb.stemRangeMm).toEqual([50, 70]);
+  });
+});
+
+describe('STA effective-reach compensation', () => {
+  it('adds +4.5 mm for a 76.5° seat tube', () => {
+    expect(staReachOffsetMm(76.5)).toBeCloseTo(4.5, 5);
+    expect(effectiveTargetReachMm(395, 76.5)).toBeCloseTo(399.5, 5);
+  });
+
+  it('keeps the 73.5° baseline and clamps slack / steep extremes', () => {
+    expect(staReachOffsetMm(73.5)).toBe(0);
+    expect(staReachOffsetMm(null)).toBe(0);
+    expect(staReachOffsetMm(68)).toBe(-5);
+    expect(staReachOffsetMm(81)).toBe(8);
+  });
+});
+
+describe('modern short-crank ladder', () => {
   const CASES = [
     { heightCm: 162, inseamCm: 74, crank: 165 },
     { heightCm: 175, inseamCm: 81, crank: 170 },
@@ -142,7 +146,7 @@ describe('balance targets align with real catalog frames', () => {
   for (const rider of RIDERS) {
     for (const discipline of DISCIPLINES) {
       it(`${discipline} ${rider.heightCm}/${rider.inseamCm} fits the ±18 mm catalog window`, () => {
-        const rows = cohort(discipline, rider.heightCm);
+        const rows = heightCohort(discipline, rider.heightCm);
         const fit = calculateRiderFit({ discipline, ...rider, isInseamEstimated: false });
         const matches = rows.filter(
           (row) =>
@@ -150,8 +154,8 @@ describe('balance targets align with real catalog frames', () => {
             Math.abs(row.reach_mm - fit.targetReachMm) <= MATCH_WINDOW_MM,
         );
 
-        expect(rows.length).toBeGreaterThanOrEqual(10);
-        expect(matches.length).toBeGreaterThanOrEqual(5);
+        expect(rows.length).toBeGreaterThanOrEqual(MIN_COHORT_ROWS);
+        expect(matches.length).toBeGreaterThanOrEqual(MIN_COHORT_MATCHES);
       });
     }
   }
