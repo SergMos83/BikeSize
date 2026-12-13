@@ -28,6 +28,7 @@ const RESULT: FitResult = {
   isAnomaly: false,
   saddleHeightMm: 690,
   stemRangeMm: [90, 100],
+  inseamCm: 82,
 };
 
 /** Static markup of Tab 1. */
@@ -82,7 +83,8 @@ describe('Tab 1 — discipline selector moved above the results', () => {
     const markup = renderTab();
     expect(markup).toContain('data-testid="posture-hint"');
     expect(markup).toContain(POSTURE_HINTS.balance);
-    expect(POSTURE_HINTS.sport).toContain('меньше Стэк');
+    expect(POSTURE_HINTS.sport).toContain('даунсайзинг');
+    expect(POSTURE_HINTS.sport).toContain('низкий рулевой стакан');
     expect(POSTURE_HINTS.comfort).toContain('больше Стэк');
   });
 });
@@ -135,6 +137,7 @@ describe('Tab 1 — orange active measurement highlights', () => {
         saddleHeightMm={690}
         crankLengthMm={172.5}
         stemRangeMm={[90, 100]}
+        inseamCm={82}
         onSelect={() => undefined}
       />,
     );

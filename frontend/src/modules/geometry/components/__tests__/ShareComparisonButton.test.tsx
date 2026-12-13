@@ -106,6 +106,7 @@ const riderResult: FitResult = {
   isAnomaly: false,
   saddleHeightMm: 730,
   stemRangeMm: [90, 100],
+  inseamCm: 83,
 };
 
 const emptySlots: CompareSlots = {

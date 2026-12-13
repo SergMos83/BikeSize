@@ -23,6 +23,7 @@ const RESULT: FitResult = {
   isAnomaly: false,
   saddleHeightMm: 690,
   stemRangeMm: [90, 100],
+  inseamCm: 82,
 };
 
 /** Static markup of the results card with no matching bikes. */
@@ -50,5 +51,12 @@ describe('FitResultsCard action row', () => {
     const shareButton = /<button[^>]*>(?:📤\s*)?Поделиться<\/button>/.exec(markup);
     expect(shareButton).not.toBeNull();
     expect(shareButton?.[0]).toContain('w-full');
+  });
+
+  it('shows the calm starting-baseline disclaimer under the results', () => {
+    const markup = renderCard();
+    expect(markup).toContain('data-testid="fit-baseline-note"');
+    expect(markup).toContain('Стартовый биомеханический ориентир, а не замена очному байкфиту.');
+    expect(markup).toContain('кольцами под выносом и длиной выноса');
   });
 });

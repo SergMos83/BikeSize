@@ -5,13 +5,14 @@ import type {
 } from '../types/geometry.types';
 import {
   INSEAM_CUTS,
-  POSTURE_DELTAS,
   REACH_CURVES,
   REACH_CUTS,
   SADDLE_FACTORS,
   SIZE_LABELS,
+  SPORT_SIZE_INDEX_BIAS,
   STACK_CURVES,
   pickCrankLength,
+  postureDeltaMm,
   stemRangeMm,
 } from './fitStandards';
 
@@ -19,6 +20,8 @@ import {
 export type FitResult = FitCalculationResult & {
   saddleHeightMm: number;
   stemRangeMm: [number, number];
+  /** Inseam the fit was computed with (measured, or the 0.46 × height estimate). */
+  inseamCm: number;
 };
 
 /** Returns the size step for `val`; values above every cut-off land on the last step. */
@@ -78,7 +81,8 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
 
   const torso = profile.heightCm - inseam;
   const flex = FLEX_DELTAS[profile.flexibility ?? 'medium'];
-  const posture = POSTURE_DELTAS[profile.posture ?? 'balance'];
+  const postureId = profile.posture ?? 'balance';
+  const posture = postureDeltaMm(postureId, profile.discipline);
   const ape = profile.armSpanCm ? (profile.armSpanCm - profile.heightCm) * 0.4 : 0;
 
   const discipline = profile.discipline;
@@ -108,7 +112,10 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
     rawIdx = (stackIdx + reachIdx) / 2;
   }
 
-  const finalIdx = Math.min(7, Math.max(0, Math.round(rawIdx)));
+  const finalIdx = Math.min(
+    7,
+    Math.max(0, Math.round(rawIdx) + (postureId === 'sport' ? SPORT_SIZE_INDEX_BIAS : 0)),
+  );
   const labels = SIZE_LABELS[discipline];
   const secondarySizeLabel =
     Math.abs(rawIdx - finalIdx) >= 0.35 && finalIdx < 7 ? labels[finalIdx + 1] : undefined;
@@ -128,6 +135,7 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
     warnings,
     isAnomaly,
     saddleHeightMm: Math.round(inseam * 10 * SADDLE_FACTORS[discipline]),
-    stemRangeMm: stemRangeMm(discipline, finalIdx),
+    stemRangeMm: stemRangeMm(discipline, finalIdx, postureId),
+    inseamCm: Math.round(inseam * 10) / 10,
   };
 }

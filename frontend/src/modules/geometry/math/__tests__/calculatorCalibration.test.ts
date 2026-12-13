@@ -2,10 +2,11 @@
  * Research-backed recalibration of `calculateRiderFit` against modern 2025–2026
  * geometry and the 1,630-frame seed catalog.
  *
- * Locks five things: the real-world benchmark (185 cm / 87.5 cm inseam, gravel,
- * `Спорт`) inside `Stack 580–595 / Reach 387–400 / cranks 172.5`, the modern
- * short-crank ladder, the discipline-specific stem windows, the STA effective
- * reach compensation and the `Баланс` targets of every discipline against real
+ * Locks five things: the real-world downsizing benchmark (185 cm / 87.5 cm
+ * inseam, gravel, `Спорт`) at `Stack ~583 / Reach ~380 / cranks 172.5 / M/L`,
+ * the modern short-crank ladder, the discipline-specific stem windows (sport
+ * adds the +10–15 mm downsizing extension), the STA effective reach
+ * compensation and the `Баланс` targets of every discipline against real
  * current-market catalog frames of the same rider height (backend match window
  * ±18 mm). Archive rows (`is_current_market === false`) are ignored.
  */
@@ -35,14 +36,15 @@ const BENCHMARK: RiderProfile = {
 };
 
 describe('real-world benchmark — 185 / 87.5 gravel sport', () => {
-  it('lands in the modern race-gravel window with 172.5 mm cranks and L / 56', () => {
+  it('lands in the downsized race-gravel window with 172.5 mm cranks, M/L and an 80–100 mm stem', () => {
     const fit = calculateRiderFit(BENCHMARK);
-    expect(fit.targetStackMm).toBeGreaterThanOrEqual(580);
-    expect(fit.targetStackMm).toBeLessThanOrEqual(595);
-    expect(fit.targetReachMm).toBeGreaterThanOrEqual(387);
-    expect(fit.targetReachMm).toBeLessThanOrEqual(400);
+    expect(fit.targetStackMm).toBeGreaterThanOrEqual(578);
+    expect(fit.targetStackMm).toBeLessThanOrEqual(584);
+    expect(fit.targetReachMm).toBeGreaterThanOrEqual(380);
+    expect(fit.targetReachMm).toBeLessThanOrEqual(386);
     expect(fit.crankLengthMm).toBe(172.5);
-    expect(fit.recommendedSizeLabel).toBe('L / 56');
+    expect(fit.recommendedSizeLabel).toBe('M/L / 56');
+    expect(fit.stemRangeMm).toEqual([80, 100]);
   });
 
   it('keeps balance inside the spec window and posture shifts realistic', () => {
@@ -55,16 +57,17 @@ describe('real-world benchmark — 185 / 87.5 gravel sport', () => {
     expect(balance.targetReachMm).toBeGreaterThanOrEqual(382);
     expect(balance.targetReachMm).toBeLessThanOrEqual(388);
 
-    expect(balance.targetStackMm - sport.targetStackMm).toBeGreaterThanOrEqual(13);
-    expect(balance.targetStackMm - sport.targetStackMm).toBeLessThanOrEqual(17);
-    expect(sport.targetReachMm - balance.targetReachMm).toBeGreaterThanOrEqual(8);
-    expect(sport.targetReachMm - balance.targetReachMm).toBeLessThanOrEqual(11);
+    // Sport is a true downsizing profile: −18 mm stack, −5 mm frame reach.
+    expect(balance.targetStackMm - sport.targetStackMm).toBeGreaterThanOrEqual(16);
+    expect(balance.targetStackMm - sport.targetStackMm).toBeLessThanOrEqual(20);
+    expect(balance.targetReachMm - sport.targetReachMm).toBeGreaterThanOrEqual(4);
+    expect(balance.targetReachMm - sport.targetReachMm).toBeLessThanOrEqual(6);
     expect(comfort.targetStackMm - balance.targetStackMm).toBeGreaterThanOrEqual(14);
     expect(comfort.targetStackMm - balance.targetStackMm).toBeLessThanOrEqual(18);
     expect(balance.targetReachMm - comfort.targetReachMm).toBeGreaterThanOrEqual(8);
     expect(balance.targetReachMm - comfort.targetReachMm).toBeLessThanOrEqual(11);
 
-    expect(POSTURE_DELTAS.sport).toEqual({ s: -14, r: 10 });
+    expect(POSTURE_DELTAS.sport).toEqual({ s: -18, r: -5 });
     expect(POSTURE_DELTAS.comfort).toEqual({ s: 15, r: -9 });
   });
 });
@@ -72,14 +75,26 @@ describe('real-world benchmark — 185 / 87.5 gravel sport', () => {
 describe('discipline-specific 2025–2026 stem windows', () => {
   const rider = { heightCm: 185, inseamCm: 87.5, isInseamEstimated: false } as const;
 
-  it('gravel 185 / 87.5 gets the modern 65–85 mm window', () => {
+  it('gravel sport restores the cockpit with 80–100 mm', () => {
     const fit = calculateRiderFit({ ...rider, discipline: 'gravel', posture: 'sport' });
-    expect(fit.stemRangeMm).toEqual([65, 85]);
+    expect(fit.stemRangeMm).toEqual([80, 100]);
   });
 
-  it('MTB gets 45–65 mm and road keeps 90–110 mm', () => {
+  it('MTB balance keeps 45–65 mm and road balance 90–110 mm', () => {
     expect(calculateRiderFit({ ...rider, discipline: 'mtb' }).stemRangeMm).toEqual([45, 65]);
     expect(calculateRiderFit({ ...rider, discipline: 'road' }).stemRangeMm).toEqual([90, 110]);
+  });
+
+  it('sport adds the +10–15 mm downsizing stem extension', () => {
+    expect(calculateRiderFit({ ...rider, discipline: 'road', posture: 'sport' }).stemRangeMm).toEqual([
+      105, 125,
+    ]);
+    expect(calculateRiderFit({ ...rider, discipline: 'mtb', posture: 'sport' }).stemRangeMm).toEqual([
+      55, 75,
+    ]);
+    expect(calculateRiderFit({ ...rider, discipline: 'city', posture: 'sport' }).stemRangeMm).toEqual([
+      70, 90,
+    ]);
   });
 
   it('scales the window up the XS–XL grid', () => {

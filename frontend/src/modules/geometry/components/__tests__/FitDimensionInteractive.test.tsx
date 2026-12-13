@@ -3,10 +3,19 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import BikeSvgVisualizer from '../BikeSvgVisualizer';
 import FitDimensionButtons from '../FitDimensionButtons';
 import {
-  DIMENSION_HINTS,
+  STACK_REACH_HINT,
+  dimensionHint,
   toggleDimension,
   type ActiveFitDimension,
 } from '../fitDimensionsMeta';
+
+/** Values every rendered helper box interpolates. */
+const HINT_VALUES = {
+  saddleHeightMm: 540,
+  crankLengthMm: 172.5,
+  stemRangeMm: [90, 100] as [number, number],
+  inseamCm: 82,
+};
 
 /** Hook-free card row + hint box. */
 const renderButtons = (activeDimension: ActiveFitDimension): string =>
@@ -16,6 +25,7 @@ const renderButtons = (activeDimension: ActiveFitDimension): string =>
       saddleHeightMm={540}
       crankLengthMm={172.5}
       stemRangeMm={[90, 100]}
+      inseamCm={82}
       onSelect={() => undefined}
     />,
   );
@@ -46,24 +56,36 @@ describe('interactive fit dimensions — cards and helper box', () => {
     for (const id of ['saddle', 'crank', 'stem']) {
       expect(buttonTag(markup, id)).toContain('aria-pressed="false"');
     }
-    expect(markup).toContain(DIMENSION_HINTS.stack_reach);
+    expect(markup).toContain(STACK_REACH_HINT);
   });
 
-  it('marks exactly one card active and shows its beginner explanation', () => {
+  it('marks exactly one card active and shows its formula explanation', () => {
     for (const id of ['saddle', 'crank', 'stem'] as const) {
       const markup = renderButtons(id);
       expect(buttonTag(markup, id)).toContain('aria-pressed="true"');
       for (const other of ['saddle', 'crank', 'stem'] as const) {
         if (other !== id) expect(buttonTag(markup, other)).toContain('aria-pressed="false"');
       }
-      expect(markup).toContain(DIMENSION_HINTS[id]);
+      expect(markup).toContain(dimensionHint(id, HINT_VALUES));
     }
   });
 
-  it('keeps the exact Russian explanations and the three values', () => {
-    expect(DIMENSION_HINTS.saddle).toContain('от центра оси каретки вдоль подседельной трубы');
-    expect(DIMENSION_HINTS.crank).toContain('до центра оси педали');
-    expect(DIMENSION_HINTS.stem).toContain('от центра рулевой трубы (штока) до центра руля');
+  it('keeps the transparent LeMond / crank / stem formulas with the rider values', () => {
+    const saddle = dimensionHint('saddle', HINT_VALUES);
+    expect(saddle).toContain('540 мм');
+    expect(saddle).toContain('формуле ЛеМонда');
+    expect(saddle).toContain('инсим 82 см × 0.883');
+    expect(saddle).toContain('от оси каретки до верха седла');
+
+    const crank = dimensionHint('crank', HINT_VALUES);
+    expect(crank).toContain('172.5 мм');
+    expect(crank).toContain('инсиму 82 см');
+    expect(crank).toContain('защиты тазобедренного сустава и поясницы');
+
+    const stem = dimensionHint('stem', HINT_VALUES);
+    expect(stem).toContain('90–100 мм');
+    expect(stem).toContain('нужную длину кокпита и управляемость');
+
     const markup = renderButtons('stem');
     expect(markup).toContain('Седло, мм');
     expect(markup).toContain('Шатуны, мм');

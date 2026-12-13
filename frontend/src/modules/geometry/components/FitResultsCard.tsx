@@ -105,6 +105,14 @@ export function FitResultsCard({
         {STACK_TERM} и {REACH_TERM} — целевые миллиметры рамы: с ними можно искать любую модель в
         магазине, даже если её нет в нашей базе
       </p>
+
+      <p
+        data-testid="fit-baseline-note"
+        className="px-1 text-[10px] leading-snug text-muted"
+      >
+        Стартовый биомеханический ориентир, а не замена очному байкфиту. Итоговую посадку
+        настраивают кольцами под выносом и длиной выноса.
+      </p>
     </section>
   );
 }

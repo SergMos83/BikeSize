@@ -114,6 +114,7 @@ export function FitHighlights({
         saddleHeightMm={result.saddleHeightMm}
         crankLengthMm={result.crankLengthMm}
         stemRangeMm={result.stemRangeMm}
+        inseamCm={result.inseamCm}
         onSelect={onSelectDimension}
       />
 

@@ -1,5 +1,5 @@
 import {
-  DIMENSION_HINTS,
+  dimensionHint,
   FIT_DIMENSION_CARDS,
   type ActiveFitDimension,
   type FitDimensionCardId,
@@ -10,6 +10,8 @@ export interface FitDimensionButtonsProps {
   saddleHeightMm: number;
   crankLengthMm: number;
   stemRangeMm: [number, number];
+  /** Inseam the fit was computed with — interpolated into the formula hints. */
+  inseamCm: number;
   onSelect: (id: FitDimensionCardId) => void;
 }
 
@@ -31,6 +33,7 @@ export function FitDimensionButtons({
   saddleHeightMm,
   crankLengthMm,
   stemRangeMm,
+  inseamCm,
   onSelect,
 }: FitDimensionButtonsProps) {
   const values: Record<FitDimensionCardId, string> = {
@@ -38,6 +41,12 @@ export function FitDimensionButtons({
     crank: `${crankLengthMm}`,
     stem: `${stemRangeMm[0]}–${stemRangeMm[1]}`,
   };
+  const hint = dimensionHint(activeDimension, {
+    saddleHeightMm,
+    crankLengthMm,
+    stemRangeMm,
+    inseamCm,
+  });
 
   return (
     <div className="space-y-1.5">
@@ -71,7 +80,7 @@ export function FitDimensionButtons({
           activeDimension === 'stack_reach' ? 'border-accent' : 'border-[#F97316]'
         }`}
       >
-        {DIMENSION_HINTS[activeDimension]}
+        {hint}
       </p>
     </div>
   );

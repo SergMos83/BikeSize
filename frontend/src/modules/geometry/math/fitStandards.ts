@@ -42,14 +42,30 @@ export const REACH_CURVES: Record<Discipline, FitCurve> = {
 /**
  * Posture preset → cockpit shift (mm).
  *
- * Independent of the Pro `flexibility` buckets: `Спорт` drops the bars 14 mm and
- * pushes them 10 mm forward, `Комфорт` lifts them 15 mm and pulls them 9 mm back.
+ * Independent of the Pro `flexibility` buckets: `Спорт` is a true downsizing
+ * profile (bars drop 16–20 mm, frame Reach shrinks 4–6 mm, so the frame steps
+ * down one size), `Комфорт` lifts the bars 15 mm and pulls them 9 mm back.
  */
 export const POSTURE_DELTAS: Record<Posture, { s: number; r: number }> = {
-  sport: { s: -14, r: 10 },
+  sport: { s: -18, r: -5 },
   balance: { s: 0, r: 0 },
   comfort: { s: 15, r: -9 },
 };
+
+/** MTB / city keep a slightly shallower sport downsizing (−16 / −4 mm). */
+export const SPORT_DELTA_OVERRIDES: Partial<Record<Discipline, { s: number; r: number }>> = {
+  mtb: { s: -16, r: -4 },
+  city: { s: -16, r: -4 },
+};
+
+/** `Спорт` recommends the next frame size down (one 0..7 grid step). */
+export const SPORT_SIZE_INDEX_BIAS = -1;
+
+/** Cockpit shift of a posture, discipline-aware for the sport downsizing. */
+export function postureDeltaMm(posture: Posture, discipline: Discipline): { s: number; r: number } {
+  if (posture !== 'sport') return POSTURE_DELTAS[posture];
+  return SPORT_DELTA_OVERRIDES[discipline] ?? POSTURE_DELTAS.sport;
+}
 
 /** Frame size labels per discipline, indexed 0..7. */
 export const SIZE_LABELS: Record<Discipline, string[]> = {
@@ -106,16 +122,32 @@ export const STEM_RANGES: Record<Discipline, [StemRange, StemRange, StemRange]> 
   ],
 };
 
+/**
+ * `Спорт` downsizes the frame, so the cockpit length is restored with a longer
+ * stem: +15 mm on road / gravel and +10 mm on MTB / city.
+ */
+export const SPORT_STEM_OFFSET_MM: Record<Discipline, number> = {
+  road: 15,
+  gravel: 15,
+  mtb: 10,
+  city: 10,
+};
+
 /** Maps the 0..7 size index onto the XS/S, M/L or XL stem bucket. */
 export function stemBucket(sizeIdx: number): 0 | 1 | 2 {
   if (sizeIdx <= 2) return 0;
   return sizeIdx <= 5 ? 1 : 2;
 }
 
-/** Size-aware stem window for the discipline and the 0..7 size index. */
-export function stemRangeMm(discipline: Discipline, sizeIdx: number): StemRange {
+/** Size-aware stem window for the discipline, size index and posture. */
+export function stemRangeMm(
+  discipline: Discipline,
+  sizeIdx: number,
+  posture: Posture = 'balance',
+): StemRange {
   const [min, max] = STEM_RANGES[discipline][stemBucket(sizeIdx)];
-  return [min, max];
+  const shift = posture === 'sport' ? SPORT_STEM_OFFSET_MM[discipline] : 0;
+  return [min + shift, max + shift];
 }
 
 /**
