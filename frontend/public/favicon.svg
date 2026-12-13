@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Велогараж">
+  <!--
+    VeloGarage (@BikeApp_bot) app icon: deep blue tile (#0B192C) with the
+    signature orange aero helmet (#FF6B00) of the cyclist mascot.
+  -->
+  <rect width="64" height="64" rx="14" fill="#0B192C" />
+  <path
+    d="M 12 43 C 10.5 28 18 17 32 17 C 46 17 53.5 28 52 43 Q 32 38 12 43 Z"
+    fill="#FF6B00"
+  />
+  <g
+    fill="none"
+    stroke="#0B192C"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M 23 27 C 24 32 24 35 23 39" />
+    <path d="M 29.5 21.5 C 30.6 27 30.6 32 29.5 37.5" />
+    <path d="M 34.5 21.5 C 33.4 27 33.4 32 34.5 37.5" />
+    <path d="M 41 27 C 40 32 40 35 41 39" />
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import type { Discipline } from '../types/geometry.types';
+import { MASCOT_PALETTE } from '../services/mascotPalette';
 import {
-  SILHOUETTE_ACCENT as ACCENT,
   SILHOUETTE_STROKE,
   SILHOUETTE_VIEW,
   buildRiderFigure,
@@ -17,21 +17,25 @@ export interface RiderSilhouetteProps {
   armSpanCm?: number;
   /** True only while «Размах рук» is being dragged — shows the T-pose. */
   tPose?: boolean;
-  /** Selects the helmet: full-face (`mtb`) or vented road / gravel. */
+  /** Selects the helmet: aero road / gravel (`city` adds a visor) or MTB full-face. */
   discipline?: Discipline;
 }
 
 /**
- * Interactive cyclist pictogram of the body-measurement card.
+ * Interactive cyclist mascot (`@BikeApp_bot` VeloGarage identity).
  *
- * One continuous outline-only stroke (`fill="none"`, `#2E8BE6`, `2.4`) draws the
- * rounded shoulders, the arms angled ~35° outward with rounded hands, the torso
- * and the two parted legs with rounded feet — exactly like the reference
- * pictogram, so no detached arm capsules exist. While «Размах рук» is dragged
- * the contour morphs into the horizontal T-pose (cross-faded with the resting
- * contour) and the `↔ {armSpan} см` badge appears above the helmet. The helmet
- * itself depends on `discipline`: a closed full-face shell with brow V-vents,
- * goggles and a chin vent for MTB, a vented dome + chin strap for road / gravel.
+ * One continuous filled silhouette (`var(--c-rider-fill)`, `var(--c-rider-stroke)`,
+ * `2.4`) draws the rounded shoulders, the arms angled ~35° outward with rounded
+ * hands, the torso and the two parted legs with rounded feet — exactly like the
+ * reference pictogram, so no detached arm capsules exist. While «Размах рук» is
+ * dragged the contour morphs into the horizontal T-pose (cross-faded with the
+ * resting contour) and the `↔ {armSpan} см` badge appears above the helmet.
+ *
+ * The helmet itself depends on `discipline`: a minimalist **aerodynamic**
+ * open-face shell (signature orange `var(--c-helmet-fill)`, slim vents, chin
+ * straps) for road / gravel, the same aero shell with an urban visor for `city`
+ * and a closed full-face shell for MTB. Both palette values are theme tokens
+ * (`index.css`), so a light / dark switch repaints the mascot instantly.
  * Crown-to-ground follows «Рост», the crotch line follows «Ноги (инсим)»;
  * horizontal proportions never change. Callouts live in `SilhouetteDimensions`.
  */
@@ -63,8 +67,9 @@ export function RiderSilhouette({
       />
 
       <g
-        fill="none"
-        stroke={ACCENT}
+        data-mascot="cyclist"
+        fill={MASCOT_PALETTE.bodyFill}
+        stroke={MASCOT_PALETTE.bodyStroke}
         strokeWidth={SILHOUETTE_STROKE}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -85,20 +90,54 @@ export function RiderSilhouette({
           <path d={figure.tPoseBodyPath} />
         </g>
 
-        {/* The bare head stays visible under the vented road / gravel helmet. */}
+        {/* The bare head stays visible under the open-face road / gravel helmet. */}
         {helmet.openFace ? (
           <circle cx={CENTER} cy={figure.headCY} r={figure.headRadius} />
         ) : null}
 
-        <g data-helmet={discipline}>
-          <path d={helmet.shell} />
+        <g
+          data-helmet={discipline}
+          data-helmet-style={discipline === 'mtb' ? 'full-face' : 'aero'}
+        >
+          <path
+            d={helmet.shell}
+            fill={MASCOT_PALETTE.helmetFill}
+            stroke={MASCOT_PALETTE.helmetLine}
+          />
+          {helmet.visor ? (
+            <path
+              data-helmet-visor="true"
+              d={helmet.visor}
+              fill={MASCOT_PALETTE.helmetVent}
+              stroke="none"
+            />
+          ) : null}
           {helmet.vents.map((d) => (
-            <path key={d} d={d} strokeWidth="1.4" />
+            <path
+              key={d}
+              d={d}
+              fill="none"
+              stroke={MASCOT_PALETTE.helmetVent}
+              strokeWidth="1.4"
+            />
           ))}
           {helmet.details.map((d) => (
-            <path key={d} d={d} strokeWidth="1.5" />
+            <path
+              key={d}
+              d={d}
+              fill="none"
+              stroke={MASCOT_PALETTE.helmetVent}
+              strokeWidth="1.5"
+            />
           ))}
-          {helmet.chinVent ? <path d={helmet.chinVent} strokeWidth="1.4" /> : null}
+          {helmet.chinVent ? (
+            <path
+              d={helmet.chinVent}
+              fill="none"
+              stroke={MASCOT_PALETTE.helmetVent}
+              strokeWidth="1.4"
+            />
+          ) : null}
         </g>
       </g>
     </svg>

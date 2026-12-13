@@ -17,6 +17,16 @@
   /* Folder tabs: high-contrast outline + recessed tab-bar track. */
   --c-tab-border: #383e4a;
   --c-tab-track: #1b1f26;
+  /*
+   * Cyclist mascot (VeloGarage blue + orange): slate-blue rider silhouette with
+   * the signature orange helmet. Overridden by the light palette below, so the
+   * inline SVG repaints from CSS alone.
+   */
+  --c-rider-fill: #1e3a5f;
+  --c-rider-stroke: #3b82f6;
+  --c-helmet-fill: #ff6b00;
+  --c-helmet-line: #f97316;
+  --c-helmet-vent: #0b192c;
   color-scheme: dark;
 }
 
@@ -29,6 +39,12 @@ html.theme-light {
   --c-muted: #5b626c;
   --c-tab-border: #d1d5db;
   --c-tab-track: #e5e7eb;
+  /* Light theme: crisp royal blue rider, the helmet orange stays the anchor. */
+  --c-rider-fill: #1d4ed8;
+  --c-rider-stroke: #2563eb;
+  --c-helmet-fill: #ea580c;
+  --c-helmet-line: #ff6b00;
+  --c-helmet-vent: #0b192c;
   color-scheme: light;
 }
 

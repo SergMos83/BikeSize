@@ -81,7 +81,17 @@
 - [x] `.ai-docs/CODEBASE_MAP.md` + `.ai-docs/CHANGELOG_AI.md` updated.
 
 
-### [T43] Geometry Audit Package A — sizing verdicts + rider-height recalibration
+### [T58] Two Telegram bots (`tpc` + `bikeapp`) on one webhook backend
+- [x] `app/bot/config.py` — `get_configured_bots()`, `bot_token_for`, `resolve_bot`, `webhook_base_url` / `webhook_url`, `normalize_bot_name`.
+- [x] `app/core/config.py` + `.env.example` — `NEW_BOT_TOKEN` / `BIKEAPP_BOT_TOKEN` alias, `WEBHOOK_BASE_URL`.
+- [x] `app/bot/webhook.py` + `app/main.py` — `/webhook/{bot_name}` and `/api/v1/telegram/webhook/{bot_name}`, legacy `/webhook` → `tpc`, per-request token-bound `call_api`, `bot_name` in `dispatch_update`.
+- [x] `app/bot/webhook_registry.py` + `app/bot/runner.py` — startup `setWebhook` for every configured bot (`WEBHOOK_BASE_URL` / `RENDER_EXTERNAL_URL`), silent skip locally, try/except per bot.
+- [x] `app/bot/models.py` + `app/bot/repository.py` + `app/bot/bot_stats.py` — `bot_events.bot_name`, `bot_users.last_bot_name` / `bots_seen`, per-bot `/admin` metrics.
+- [x] `app/bot/broadcast_draft.py` + `app/bot/broadcast_worker.py` + `app/bot/handlers_admin_actions.py` — FSM split (250 LOC cap) and per-recipient bot tokens.
+- [x] `tests/test_multibot.py` + `tests/test_multibot_attribution.py` — 10 cases; `pytest tests` → 31 passed.
+- [x] Verified: `pytest tests` 31 passed, `smoke_bot_launcher.py` green, fresh `entrypoint.py --bootstrap-only --strict` → 1765 / 1765 (exit 0), every touched file < 250 LOC.
+
+
 - [x] `math/comparator.ts` — centre-based marketing verdict (`HEIGHT_EPSILON_CM = 2`, большемерит / маломерит / соответствует).
 - [x] `backend/.../services/matching.py` — frame-centric `Рама большемерит` / `Рама маломерит` badges aligned with the frontend.
 - [x] `math/riderHeight.ts` + new `math/riderHeightCurves.ts` — four calibrated curves (road ETT 0.37, gravel stack+seat, MTB reach+seat with progressive damping, city ETT+seat); downward stack penalty removed; ETT guardrail re-anchored to 530 mm / 178 cm.

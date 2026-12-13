@@ -64,9 +64,6 @@ export const SILHOUETTE_VIEW = {
   heightX: 180,
 } as const;
 
-/** Accent of every outline, dimension line and pill. */
-export const SILHOUETTE_ACCENT = '#2E8BE6';
-
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 /** One decimal is plenty for SVG coordinates. */
 const px = (value: number) => Math.round(value * 10) / 10;

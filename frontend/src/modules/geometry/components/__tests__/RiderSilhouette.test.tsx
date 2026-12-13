@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MASCOT_PALETTE, SILHOUETTE_ACCENT } from '../../services/mascotPalette';
 import RiderSilhouette from '../RiderSilhouette';
 
 /** Server-rendered SVG markup of the silhouette (the component is hook-free). */
@@ -18,20 +19,38 @@ const bodyPaths = (markup: string): string[] =>
 
 /** Content of the discipline helmet group (vents / straps / chin vent only). */
 const helmetGroup = (markup: string): string => {
-  const match = /<g data-helmet="[a-z]+">([\s\S]*?)<\/g>/.exec(markup);
+  const match = /<g data-helmet="[a-z]+"[^>]*>([\s\S]*?)<\/g>/.exec(markup);
   return match ? match[1] : '';
 };
 
 describe('RiderSilhouette — measurement card drawing', () => {
-  it('draws an outline-only cyclist pictogram in the accent colour', () => {
+  it('paints the rider in the theme-aware blue + orange brand palette', () => {
     const markup = render({ heightCm: 178, inseamCm: 83 });
-    expect(markup).toContain('fill="none"');
-    expect(markup).toContain('stroke="#2E8BE6"');
+    expect(markup).toContain('data-mascot="cyclist"');
+    // Body / head: theme-aware blue fill + royal-blue outline.
+    expect(markup).toContain('fill="var(--c-rider-fill)"');
+    expect(markup).toContain('stroke="var(--c-rider-stroke)"');
+    // Helmet: signature orange shell with the deep navy details.
+    expect(markup).toContain('fill="var(--c-helmet-fill)"');
+    expect(markup).toContain('stroke="var(--c-helmet-line)"');
+    expect(markup).toContain('stroke="var(--c-helmet-vent)"');
     expect(markup).toContain('stroke-width="2.4"');
     expect(markup).toContain('stroke-linecap="round"');
     expect(markup).toContain('stroke-linejoin="round"');
-    // No solid body / trouser fills at all.
+    // No legacy accent nor a solid trouser token survived the rebrand.
+    expect(markup).not.toContain('#2E8BE6');
     expect(markup).not.toContain('var(--c-soft)');
+  });
+
+  it('routes every mascot colour through the theme-aware CSS tokens', () => {
+    expect(MASCOT_PALETTE).toEqual({
+      bodyFill: 'var(--c-rider-fill)',
+      bodyStroke: 'var(--c-rider-stroke)',
+      helmetFill: 'var(--c-helmet-fill)',
+      helmetLine: 'var(--c-helmet-line)',
+      helmetVent: 'var(--c-helmet-vent)',
+    });
+    expect(SILHOUETTE_ACCENT).toBe(MASCOT_PALETTE.bodyStroke);
   });
 
   it('draws one continuous smooth body outline — no detached arm capsules', () => {
@@ -53,16 +72,19 @@ describe('RiderSilhouette — measurement card drawing', () => {
     expect(bodyPaths(short)[0]).not.toBe(bodyPaths(tall)[0]);
   });
 
-  it('wears the vented road helmet with the bare r=11 head by default', () => {
+  it('wears the minimal aerodynamic helmet with the bare r=11 head by default', () => {
     const markup = render({ heightCm: 178, inseamCm: 83 });
     expect(markup).toContain('data-helmet="road"');
+    expect(markup).toContain('data-helmet-style="aero"');
     expect(markup).toContain('r="11"');
-    // Four oval vent cutouts plus the two thin chin-strap lines.
+    // Four slim vents plus the two thin chin-strap lines.
     expect(helmetGroup(markup).match(/stroke-width="1\.4"/g)?.length).toBe(4);
     expect(helmetGroup(markup).match(/stroke-width="1\.5"/g)?.length).toBe(2);
+    // The closed aero shell is its own filled path, not an outline-only dome.
+    expect(helmetGroup(markup)).toContain('fill="var(--c-helmet-fill)"');
   });
 
-  it('treats gravel exactly like the vented road helmet', () => {
+  it('treats gravel exactly like the aero road helmet', () => {
     const road = render({ heightCm: 178, inseamCm: 83, discipline: 'road' });
     const gravel = render({ heightCm: 178, inseamCm: 83, discipline: 'gravel' });
     expect(gravel).toContain('data-helmet="gravel"');
@@ -74,10 +96,21 @@ describe('RiderSilhouette — measurement card drawing', () => {
   it('wears the closed full-face MTB helmet instead of the bare head', () => {
     const markup = render({ heightCm: 178, inseamCm: 83, discipline: 'mtb' });
     expect(markup).toContain('data-helmet="mtb"');
+    expect(markup).toContain('data-helmet-style="full-face"');
     // The shell replaces the head circle: 4 brow vents + the chin-bar cutout.
     expect(markup).not.toContain('r="11"');
     expect(helmetGroup(markup).match(/stroke-width="1\.4"/g)?.length).toBe(5);
-    expect(helmetGroup(markup).match(/stroke-width="1\.5"/g)?.length).toBe(1);
+    expect(helmetGroup(markup)).not.toContain('stroke-width="1.5"');
+    // The goggle opening is a filled deep-navy visor on the orange shell.
+    expect(helmetGroup(markup)).toContain('data-helmet-visor="true"');
+  });
+
+  it('keeps the aero shell and adds the urban visor line for city', () => {
+    const markup = render({ heightCm: 178, inseamCm: 83, discipline: 'city' });
+    expect(markup).toContain('data-helmet="city"');
+    expect(markup).toContain('data-helmet-style="aero"');
+    // Aero vents + chin straps plus the extra brow visor.
+    expect(helmetGroup(markup).match(/stroke-width="1\.5"/g)?.length).toBe(3);
   });
 
   it('keeps the arms hanging in the resting pose by default (no T-pose badge)', () => {
@@ -119,8 +152,10 @@ describe('RiderSilhouette — measurement card drawing', () => {
     const markup = render({ heightCm: 178, inseamCm: 83 });
     expect(markup).toContain('class="dim-inseam"');
     expect(markup).toContain('class="dim-height"');
-    // Both axes end on the ground with a crisp arrowhead.
-    expect(markup.match(/fill="#2E8BE6" stroke="none"/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    // Both axes end on the ground with a crisp arrowhead in the brand blue.
+    expect(
+      markup.match(/fill="var\(--c-rider-stroke\)" stroke="none"/g)?.length ?? 0,
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it('rescales the figure with the height slider', () => {

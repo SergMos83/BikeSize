@@ -1,5 +1,6 @@
 import type { RiderFigure } from '../services/riderFigure';
-import { SILHOUETTE_ACCENT as ACCENT, SILHOUETTE_VIEW } from '../services/riderFigure';
+import { SILHOUETTE_VIEW } from '../services/riderFigure';
+import { SILHOUETTE_ACCENT as ACCENT } from '../services/mascotPalette';
 
 const { groundY: GROUND_Y, center: CENTER, inseamX: INSEAM_X, heightX: HEIGHT_X } =
   SILHOUETTE_VIEW;
