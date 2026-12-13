@@ -8,12 +8,14 @@ export type FitMode = 'basic' | 'pro';
 export type Flexibility = 'low' | 'medium' | 'high';
 
 /**
- * Always-visible riding posture preset.
+ * Riding posture preset.
  *
- * Completely independent of the Pro-mode `flexibility`: the posture control is
- * visible for every rider and contributes its own stack / reach correction.
+ * Completely independent of the Pro-mode `flexibility`: `Спорт` / `Баланс` /
+ * `Комфорт` are visible for every rider and contribute their own stack / reach
+ * correction. The `pro_peloton` (`⚡ Профи`) preset exists only while
+ * `Pro-режим` is on and switches to the WorldTour regression targets.
  */
-export type Posture = 'sport' | 'balance' | 'comfort';
+export type Posture = 'pro_peloton' | 'sport' | 'balance' | 'comfort';
 
 /** Available crank lengths (mm). */
 export type CrankLength = 165 | 170 | 172.5 | 175;

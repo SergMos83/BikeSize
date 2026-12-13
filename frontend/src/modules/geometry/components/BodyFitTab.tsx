@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { FitMode, MatchedBike, RiderProfile } from '../types/geometry.types';
+import type { FitMode, MatchedBike, Posture, RiderProfile } from '../types/geometry.types';
 import type { FitResult } from '../math/calculator';
 import { DISCIPLINE_OPTIONS } from '../math/fitTerms';
 import { SegmentedControl } from '../../../shared/ui/SegmentedControl';
@@ -23,6 +23,18 @@ export interface BodyFitTabProps {
 }
 
 /**
+ * Auto-reset guard of the `⚡ Профи` preset: switching `Pro-режим` off must never
+ * leave the rider in an invisible Pro posture, so it falls back to `Спорт`.
+ */
+export function postureAfterProToggle(
+  posture: Posture | undefined,
+  proEnabled: boolean,
+): Posture {
+  if (!proEnabled && posture === 'pro_peloton') return 'sport';
+  return posture ?? 'balance';
+}
+
+/**
  * «Подбор размера» tab: garage profiles, the symmetric measurement card (its
  * header holds the `Pro-режим` pill), the bottom input block («Тип велосипеда» +
  * «Характер посадки» with its one-line posture caption) placed right above the
@@ -42,10 +54,15 @@ export function BodyFitTab({
   const [mode, setMode] = useState<FitMode>('basic');
 
   /** `Pro-режим` checkbox of the «Замеры тела» card header. */
-  const togglePro = useCallback((next: boolean) => {
-    setMode(next ? 'pro' : 'basic');
-    if (next) trackEvent('pro_mode_opened');
-  }, []);
+  const togglePro = useCallback(
+    (next: boolean) => {
+      setMode(next ? 'pro' : 'basic');
+      const posture = postureAfterProToggle(profile.posture, next);
+      if (posture !== (profile.posture ?? 'balance')) onChange({ ...profile, posture });
+      if (next) trackEvent('pro_mode_opened');
+    },
+    [onChange, profile],
+  );
 
   return (
     <div className="space-y-3">
@@ -66,7 +83,7 @@ export function BodyFitTab({
         />
       </section>
 
-      <FitControls profile={profile} onChange={onChange} />
+      <FitControls profile={profile} onChange={onChange} proMode={mode === 'pro'} />
 
       <FitResultsCard
         profile={profile}

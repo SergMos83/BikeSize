@@ -77,6 +77,23 @@ export function FitResultsCard({
         onSelectDimension={selectDimension}
       />
 
+      {result.alternativeSizeLabel ? (
+        <div
+          data-testid="alternative-size"
+          className="flex flex-wrap items-center gap-1.5 rounded-xl bg-soft px-2.5 py-1.5 ring-1 ring-line"
+        >
+          <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-black text-white">
+            {result.recommendedSizeLabel}
+          </span>
+          <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-semibold text-ink ring-1 ring-line">
+            + {result.alternativeSizeLabel}
+          </span>
+          {result.alternativeHint ? (
+            <span className="text-[10px] leading-snug text-muted">{result.alternativeHint}</span>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="space-y-1.5 border-t border-line pt-2">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">
           Подходящие модели из базы

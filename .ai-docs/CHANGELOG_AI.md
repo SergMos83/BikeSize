@@ -1,6 +1,16 @@
 # AI Episodic Changelog
 Compressed history of completed features. Read this to understand past architectural decisions.
 
+## T54 — `⚡ Профи` WorldTour preset (Pro mode only) + dual-size range output
+* `math/proPelotonFit.ts` (new, 118 LOC) — imports the repo-root `test/pro_peloton_benchmarks.json` (20 verified setups) and exposes `leastSquaresLine()`, `computeProPelotonTargets()` (road / gravel stack + reach trends, MTB preserved), `proPelotonSizeIndex()` and `mtbBenchmarkSizeIndex()`. 175 cm road → `529 / 381 mm`, 179 cm → `541 / 385`, 185 cm gravel → `606 / 400`; MTB 180 cm → `611 / 476` with an aggressive `75–85 mm` stem; `city` returns `null` for a clean sport fallback.
+* `math/fitStandards.ts` (213 LOC) — `Posture` now includes `pro_peloton` (`POSTURE_DELTAS`), new `PRO_PELOTON_STEM_RANGES` (road `120–135`, gravel `110–120`, MTB `75–85`, city `70–90`) and the dual-size hints `RACE_ALTERNATIVE_HINT` / `COMFORT_ALTERNATIVE_HINT` / `PRO_ALTERNATIVE_HINT`.
+* `math/calculator.ts` (181 LOC) — the pro branch swaps the discipline curves for the WorldTour trends, keeps the standard balance grid for the compact pro size (road / gravel one step down; MTB follows the benchmark ladder), and fills `alternativeSizeLabel` / `alternativeHint`: smaller size for sport / balance, larger for comfort, taller standard for pro.
+* `types/geometry.types.ts` — `Posture = pro_peloton | sport | balance | comfort`.
+* `components/FitControls.tsx` (63 LOC) + `components/BodyFitTab.tsx` (100 LOC) — `FitControls` renders the 3-button layout while `Pro-режим` is off and prepends `⚡ Профи` when it is on; `BodyFitTab` forwards `proMode` and auto-resets `pro_peloton → sport` through `postureAfterProToggle()` so no invisible posture survives.
+* `components/FitResultsCard.tsx` (137 LOC) — dual-size row (`data-testid="alternative-size"`): primary badge + `+ {alternativeSizeLabel}` sub-pill + hint.
+* `math/fitTerms.ts` (121 LOC) — `PRO_PELOTON_OPTION`, `PRO_PELOTON_HINT` and the violet `POSTURE_TONES.pro_peloton`.
+* Tests — new `src/__tests__/proPelotonFit.test.ts` (136 LOC, 10 cases); full suite `33 files / 338 tests` green (was 328), `tsc --noEmit` clean, `npm run build` green; every touched file `< 250 LOC` (`proPelotonFit.ts` 118, test 136).
+
 ## T53 — `Спорт` as a true downsizing profile + transparent formula explanations
 * `math/fitStandards.ts` (194 LOC) — `POSTURE_DELTAS.sport` is now the aggressive downsizing preset (`−18 / −5 mm`), `SPORT_DELTA_OVERRIDES` gives MTB / city `−16 / −4 mm`, `SPORT_SIZE_INDEX_BIAS = −1` steps the 0..7 size grid down one frame and `postureDeltaMm(posture, discipline)` is the single discipline-aware accessor. `SPORT_STEM_OFFSET_MM` (`road / gravel +15`, `mtb / city +10`) makes `stemRangeMm(discipline, sizeIdx, posture)` restore the cockpit length (road M/L `105–125`, gravel M/L `80–100`, MTB M/L `55–75`, city M/L `70–90`) while every balance / comfort window stays byte-identical.
 * `math/calculator.ts` (141 LOC) — applies `postureDeltaMm`, the sport size-index bias and the posture-aware stem window; `FitResult` now carries `inseamCm` (0.1 cm precision) for the UI formula hints.

@@ -57,6 +57,16 @@ export const POSTURE_OPTIONS: readonly { id: Posture; label: string }[] = [
   { id: 'comfort', label: 'Комфорт' },
 ];
 
+/** `⚡ Профи` preset, appended only while `Pro-режим` is on. */
+export const PRO_PELOTON_OPTION: { id: Posture; label: string } = {
+  id: 'pro_peloton',
+  label: '⚡ Профи',
+};
+
+/** Caption of the active `⚡ Профи` preset. */
+export const PRO_PELOTON_HINT =
+  'Посадка про-пелотона (WorldTour): минимальный рулевой стакан на 1–2 размера ниже + вынос 115–135 мм.';
+
 /**
  * One-line caption under the posture control: how the preset shifts the target
  * `СТЭК` / `РИЧ` numbers.
@@ -66,16 +76,18 @@ export const POSTURE_HINTS: Record<Posture, string> = {
     'Спортивная посадка (даунсайзинг): низкий рулевой стакан, длину кокпита добираем более длинным выносом.',
   balance: 'Баланс: эталонное соотношение высоты и длины для вашей дисциплины',
   comfort: 'Комфорт: руль выше (больше Стэк), посадка короче (меньше Рич)',
+  pro_peloton: PRO_PELOTON_HINT,
 };
 
 /**
  * Traffic-light colours of the posture control: `Спорт` rose, `Баланс` amber,
- * `Комфорт` emerald.
+ * `Комфорт` emerald, `⚡ Профи` violet (a distinct WorldTour accent).
  */
 export const POSTURE_TONES: Record<Posture, string> = {
   sport: 'bg-[#EF4444] text-white shadow-sm',
   balance: 'bg-[#F59E0B] text-white shadow-sm',
   comfort: 'bg-[#10B981] text-white shadow-sm',
+  pro_peloton: 'bg-[#8B5CF6] text-white shadow-sm',
 };
 
 /** Pro-mode flexibility cards (mini-SVG icons live in `FitProControls`). */

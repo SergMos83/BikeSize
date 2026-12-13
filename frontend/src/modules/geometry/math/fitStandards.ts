@@ -50,6 +50,8 @@ export const POSTURE_DELTAS: Record<Posture, { s: number; r: number }> = {
   sport: { s: -18, r: -5 },
   balance: { s: 0, r: 0 },
   comfort: { s: 15, r: -9 },
+  /** Only used as the `city` fallback: pro targets come from `proPelotonFit.ts`. */
+  pro_peloton: { s: -18, r: -5 },
 };
 
 /** MTB / city keep a slightly shallower sport downsizing (−16 / −4 mm). */
@@ -74,6 +76,22 @@ export const SIZE_LABELS: Record<Discipline, string[]> = {
   mtb: ['XS', 'S', 'S', 'M', 'M', 'L', 'XL', 'XXL'],
   city: ['XS', 'S', 'S/M', 'M', 'M/L', 'L', 'XL', 'XXL'],
 };
+
+/**
+ * Fixed cockpit windows of the `⚡ Профи` WorldTour preset (the pro setups use
+ * 120–135 mm road stems, 110–120 mm gravel and an aggressive 75–85 mm MTB one).
+ */
+export const PRO_PELOTON_STEM_RANGES: Record<Discipline, StemRange> = {
+  road: [120, 135],
+  gravel: [110, 120],
+  mtb: [75, 85],
+  city: [70, 90],
+};
+
+/** Second-size hints of the dual-size results row. */
+export const RACE_ALTERNATIVE_HINT = 'Компактная гоночная альтернатива с длинным выносом';
+export const COMFORT_ALTERNATIVE_HINT = 'Более высокий стакан для расслабленной посадки';
+export const PRO_ALTERNATIVE_HINT = 'Стандартная / эндуранс ростовка';
 
 /** Inseam cut-offs (cm) mapped onto the 0..7 size index. */
 export const INSEAM_CUTS = [70, 75, 79, 83.2, 85.5, 88, 95];
@@ -145,6 +163,7 @@ export function stemRangeMm(
   sizeIdx: number,
   posture: Posture = 'balance',
 ): StemRange {
+  if (posture === 'pro_peloton') return PRO_PELOTON_STEM_RANGES[discipline];
   const [min, max] = STEM_RANGES[discipline][stemBucket(sizeIdx)];
   const shift = posture === 'sport' ? SPORT_STEM_OFFSET_MM[discipline] : 0;
   return [min + shift, max + shift];
