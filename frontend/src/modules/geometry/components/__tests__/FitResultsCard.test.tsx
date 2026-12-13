@@ -46,9 +46,9 @@ describe('FitResultsCard action row', () => {
     expect(markup).not.toContain('startapp=discipline_');
   });
 
-  it('renders the "Поделиться" action as a full-width button', () => {
+  it('renders the viral «📋 Скопировать расчёт для чата» action as a full-width button', () => {
     const markup = renderCard();
-    const shareButton = /<button[^>]*>(?:📤\s*)?Поделиться<\/button>/.exec(markup);
+    const shareButton = /<button[^>]*>📋 Скопировать расчёт для чата<\/button>/.exec(markup);
     expect(shareButton).not.toBeNull();
     expect(shareButton?.[0]).toContain('w-full');
   });

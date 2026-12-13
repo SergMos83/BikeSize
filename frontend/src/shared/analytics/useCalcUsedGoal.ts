@@ -1,11 +1,16 @@
 /**
- * `calc_used` goal: fired once the rider stops fiddling with height / inseam /
- * discipline for `2 500 ms`. The default profile rendered on first paint is not
- * a calculation, so it is never tracked.
+ * `calculate_size` goal: fired once the rider stops fiddling with height /
+ * inseam / discipline for `2 500 ms` — and only once per session, so slider
+ * drags never inflate the funnel conversion above 100 %. The default profile
+ * rendered on first paint is not a calculation, so it is never tracked.
  */
 import { useEffect, useRef } from 'react';
 import type { RiderProfile } from '../../modules/geometry/types/geometry.types';
-import { trackEvent } from './trackEvent';
+import {
+  CALC_TRACKED_SESSION_KEY,
+  hasSessionFlag,
+  trackEventOncePerSession,
+} from './sessionGuard';
 
 /** Debounce window before a slider drag counts as one calculation. */
 export const CALC_USED_DEBOUNCE_MS = 2500;
@@ -25,9 +30,13 @@ export function useCalcUsedGoal(profile: RiderProfile): void {
 
   useEffect(() => {
     if (lastTracked.current === signature) return;
+    if (hasSessionFlag(CALC_TRACKED_SESSION_KEY)) {
+      lastTracked.current = signature;
+      return;
+    }
     const timer = window.setTimeout(() => {
       lastTracked.current = signature;
-      trackEvent('calc_used', {
+      trackEventOncePerSession('calculate_size', CALC_TRACKED_SESSION_KEY, {
         discipline: profile.discipline,
         mode: profile.isInseamEstimated ? 'estimated_inseam' : 'manual_inseam',
       });
@@ -37,3 +46,4 @@ export function useCalcUsedGoal(profile: RiderProfile): void {
 }
 
 export default useCalcUsedGoal;
+

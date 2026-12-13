@@ -47,7 +47,7 @@ export default function App() {
   const result = useMemo(() => calculateRiderFit(profile), [profile]);
   const { matches, isLoadingMatches } = useBikeMatches(profile, result);
 
-  // Anonymous `calc_used` goal, debounced 2 500 ms after the last input change.
+  // Anonymous `calculate_size` goal (once per session), debounced 2 500 ms.
   useCalcUsedGoal(profile);
 
   // `app_open`: once per launch (the ref survives StrictMode's double effect).
