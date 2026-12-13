@@ -15,12 +15,27 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = "sqlite+aiosqlite:///./velogarage.db"
     BOT_TOKEN: str = ""
+    #: Second bot (`bikeapp`). `NEW_BOT_TOKEN` wins over the `BIKEAPP_BOT_TOKEN`
+    #: alias; both may stay empty, the legacy single-bot mode keeps working.
+    NEW_BOT_TOKEN: str = ""
+    BIKEAPP_BOT_TOKEN: str = ""
+    #: Public HTTPS base URL for automatic Telegram `setWebhook` registration.
+    #: Render injects `RENDER_EXTERNAL_URL`, so local dev can leave this empty.
+    WEBHOOK_BASE_URL: str = ""
     ADMIN_CHAT_ID: int = 0
     #: Telegram id allowed to run the admin-only `/stats` funnel command. Unset
     #: (0) inherits `ADMIN_CHAT_ID`; when both are 0 the command stays silent.
     ADMIN_TELEGRAM_ID: int = 0
     LLM_API_KEY: str = ""
     BOT_USERNAME: str = "BikeSizeBot"
+
+    # VeloGarage Hub: comma-separated Telegram ids (`"42, 777"`) of the bot
+    # admins; an empty value inherits the single legacy admin id below.
+    ADMIN_IDS: str = ""
+    # Hub buttons read these first and fall back to the two legacy URLs below.
+    PRESSURE_APP_URL: str = ""
+    BIKESIZE_APP_URL: str = ""
+    COMMUNITY_URL: str = "https://t.me"
 
     # Public HTTPS URLs of the two mini apps launched from the bot keyboards.
     BIKESIZE_WEBAPP_URL: str = "https://bikesizecalc.vercel.app/"

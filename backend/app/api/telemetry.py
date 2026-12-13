@@ -4,6 +4,10 @@ Privacy contract (152-FZ): the request IP is used **only** as an in-memory rate
 limiting key (never written to SQLite, never logged), and the stored row carries
 nothing but the whitelisted event name, an optional discipline and a short
 `meta` note. No `telegram_id`, no raw `tgWebAppData`, no user agent.
+
+An optional `user_id` / `initData` only feeds the VeloGarage Hub bridge
+(`app.api.telemetry_bridge`): it refreshes `bot_users.last_active_at` and maps
+`app_open` to `open_app_bikesize` / `open_app_pressure` in `bot_events`.
 """
 
 from __future__ import annotations
@@ -12,8 +16,10 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.telemetry_bridge import bridge_event
 from app.api.telemetry_rate_limit import allow_event, client_key
 from app.core.config import settings
 from app.core.security import verify_telegram_init_data
@@ -32,6 +38,10 @@ class TelemetryEventIn(BaseModel):
     event_name: EventName
     discipline: Optional[str] = Field(default=None, max_length=20)
     meta: Optional[str] = Field(default=None, max_length=120)
+    #: Which mini app sent the event; `None` means the frame-size calculator.
+    app_name: Optional[str] = Field(default=None, max_length=24)
+    #: Optional Telegram id — never stored in `telemetry_events`.
+    user_id: Optional[int] = Field(default=None, gt=0)
 
 
 def _require_admin(init_data: str) -> int:
@@ -52,9 +62,10 @@ def _require_admin(init_data: str) -> int:
 async def create_event(
     payload: TelemetryEventIn,
     request: Request,
+    x_telegram_init_data: str = Header(default=""),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
-    """Persist the event and answer `204` — the client never waits for a body."""
+    """Persist the event, bridge the optional rider id, answer `204`."""
     if not allow_event(client_key(request)):
         raise HTTPException(status_code=429, detail="Too many events")
     db.add(
@@ -65,6 +76,17 @@ async def create_event(
         )
     )
     await db.commit()
+    try:
+        await bridge_event(
+            db,
+            event_name=payload.event_name,
+            app_name=payload.app_name,
+            user_id=payload.user_id,
+            init_data=x_telegram_init_data,
+        )
+    except SQLAlchemyError:
+        # Analytics must never fail the rider's request: the anonymous row stays.
+        await db.rollback()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

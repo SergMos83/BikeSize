@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.bot import texts
+from app.bot import config, texts
 from app.bot.feedback import (
     handle_feedback_callback,
     handle_message,
@@ -36,34 +36,92 @@ from app.bot.parsing import (
     read_text,
 )
 from app.bot.payments import handle_successful_payment
+from app.bot.runner import (
+    handle_admin_callback,
+    handle_admin_message,
+    handle_hub_callback,
+    route_user_command,
+)
 from app.bot.stats import STATS_COMMAND, handle_stats_command
 from app.bot.telegram_api import (
     TelegramApiCaller,
-    call_telegram_api,
+    make_telegram_caller,
     safe_telegram_call,
 )
 from app.core.config import settings
 from app.db.session import get_db
 
 router = APIRouter(prefix="/api/v1/telegram", tags=["telegram"])
+#: Public `/webhook/...` aliases — the exact URLs `setWebhook` registers.
+public_router = APIRouter(tags=["telegram"])
+
+
+async def handle_update_request(
+    request: Request, db: AsyncSession, bot_name: str, bot_token: str
+) -> JSONResponse:
+    """Parse one update, bind that bot's token and always answer 2xx."""
+    try:
+        update: Any = await request.json()
+    except ValueError:
+        update = None
+    call_api = make_telegram_caller(bot_token)
+    handled = await dispatch_update(update, call_api, db, bot_name=bot_name)
+    return JSONResponse({"ok": True, "bot": bot_name, "handled": handled})
+
+
+async def _dispatch_named(
+    bot_name: str, request: Request, db: AsyncSession
+) -> JSONResponse:
+    """Resolve the bot of a dynamic path; an unknown bot gets a clean `404`."""
+    resolved_name, bot_token = config.resolve_bot(bot_name)
+    if not resolved_name:
+        return JSONResponse(
+            {"ok": False, "error": "unknown_bot", "bot": bot_name}, status_code=404
+        )
+    return await handle_update_request(request, db, resolved_name, bot_token)
 
 
 @router.post("/webhook", summary="Telegram Bot API update sink")
 async def telegram_webhook(
     request: Request, db: AsyncSession = Depends(get_db)
 ) -> JSONResponse:
-    """Handle one Telegram `Update` and always answer `{"ok": true}`."""
-    try:
-        update: Any = await request.json()
-    except ValueError:
-        update = None
+    """Legacy single-bot sink: always the `tpc` bot (zero-downtime upgrade)."""
+    bot_name, bot_token = config.resolve_bot(config.DEFAULT_BOT_NAME)
+    return await handle_update_request(request, db, bot_name, bot_token)
 
-    handled = await dispatch_update(update, call_telegram_api, db)
-    return JSONResponse({"ok": True, "handled": handled})
+
+@router.post("/webhook/{bot_name}", summary="Telegram Bot API multi-bot update sink")
+async def telegram_webhook_named(
+    bot_name: str, request: Request, db: AsyncSession = Depends(get_db)
+) -> JSONResponse:
+    """`/api/v1/telegram/webhook/{bot_name}` (prefixed alias of the public path)."""
+    return await _dispatch_named(bot_name, request, db)
+
+
+@public_router.post("/webhook", summary="Telegram Bot API update sink")
+async def public_webhook(
+    request: Request, db: AsyncSession = Depends(get_db)
+) -> JSONResponse:
+    """Legacy public `/webhook` sink: always the `tpc` bot."""
+    bot_name, bot_token = config.resolve_bot(config.DEFAULT_BOT_NAME)
+    return await handle_update_request(request, db, bot_name, bot_token)
+
+
+@public_router.post(
+    "/webhook/{bot_name}", summary="Telegram Bot API multi-bot update sink"
+)
+async def public_webhook_named(
+    bot_name: str, request: Request, db: AsyncSession = Depends(get_db)
+) -> JSONResponse:
+    """`/webhook/{bot_name}` — the URL registered on startup for each bot."""
+    return await _dispatch_named(bot_name, request, db)
 
 
 async def dispatch_update(
-    update: Any, call_api: TelegramApiCaller, db: AsyncSession
+    update: Any,
+    call_api: TelegramApiCaller,
+    db: AsyncSession,
+    bot_name: str = config.DEFAULT_BOT_NAME,
 ) -> str:
     """Route one update: moderation buttons, checkout, payment, feedback."""
     payload = as_mapping(update)
@@ -78,7 +136,15 @@ async def dispatch_update(
         )
         if outcome != MODERATION_IGNORED:
             return outcome
-        # Not a moderation button: the «📸 Прислать фото рамы / Идея» tile.
+        # `/admin` dashboard + broadcast controls (`admin:*`, `bcast:*`).
+        admin_outcome = await handle_admin_callback(callback, db, call_api)
+        if admin_outcome is not None:
+            return admin_outcome
+        # VeloGarage Hub: `hub:community`, `hub:support`, `hub:donate:<N>`.
+        hub_outcome = await handle_hub_callback(callback, db, call_api, bot_name)
+        if hub_outcome is not None:
+            return hub_outcome
+        # Not a hub button: the «📸 Прислать фото рамы / Идея» tile.
         return await handle_feedback_callback(callback, call_api)
 
     query = as_mapping(payload.get("pre_checkout_query"))
@@ -98,7 +164,9 @@ async def dispatch_update(
 
     admin_chat_id = settings.ADMIN_CHAT_ID
     if as_mapping(message.get("successful_payment")) is not None:
-        return await handle_successful_payment(message, admin_chat_id, call_api)
+        return await handle_successful_payment(
+            message, admin_chat_id, call_api, db, bot_name=bot_name
+        )
 
     chat_id = read_chat_id(message)
     if chat_id is None:
@@ -109,6 +177,10 @@ async def dispatch_update(
         return await handle_stats_command(
             message, settings.ADMIN_TELEGRAM_ID, call_api, db
         )
+    # `/admin` menu plus the broadcast FSM input (guarded by `AdminFilter`).
+    admin_outcome = await handle_admin_message(message, db, call_api)
+    if admin_outcome is not None:
+        return admin_outcome
     if admin_chat_id > 0:
         sender = as_mapping(message.get("from"))
         sender_id = sender.get("id") if sender is not None else None
@@ -120,4 +192,9 @@ async def dispatch_update(
                 # The author's own messages are never echoed back to the admin chat.
                 return "ignored"
             # Launcher / help commands fall through so the owner can test the tiles.
+    # `/start` and `/help` now open the VeloGarage Hub hub (user row + event);
+    # `/size`, `/tire`, `/feedback` and free-form reports stay in `feedback.py`.
+    hub_outcome = await route_user_command(message, db, call_api, bot_name)
+    if hub_outcome is not None:
+        return hub_outcome
     return await handle_message(message, admin_chat_id, chat_id, call_api)

@@ -1,18 +1,28 @@
-"""`successful_payment` handling: thank the donor and ping the author."""
+"""`successful_payment` handling: thank the donor, ping the author, log the funnel."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
 
-from app.bot import texts
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.bot import config, texts
 from app.bot.feedback import send_text
 from app.bot.parsing import as_mapping, describe_sender, read_chat_id, read_int, read_sender
+from app.bot.repository import log_bot_event
 from app.bot.telegram_api import TelegramApiCaller
+
+EVENT_DONATION_SUCCESS = "donation_success"
 
 
 async def handle_successful_payment(
-    message: Mapping[str, Any], admin_chat_id: int, call_api: TelegramApiCaller
+    message: Mapping[str, Any],
+    admin_chat_id: int,
+    call_api: TelegramApiCaller,
+    db: AsyncSession | None = None,
+    *,
+    bot_name: str = config.DEFAULT_BOT_NAME,
 ) -> str:
     """Send a warm thank-you to the donor and a Stars receipt to the author."""
     payment = as_mapping(message.get("successful_payment"))
@@ -36,4 +46,16 @@ async def handle_successful_payment(
             ),
         )
 
+    if db is not None and sender_id is not None:
+        # Feeds the `/admin` dashboard ("⭐ Донаты"): amount only, no payload.
+        await log_bot_event(
+            db,
+            sender_id,
+            EVENT_DONATION_SUCCESS,
+            meta={"stars": amount},
+            bot_name=bot_name,
+        )
+        await db.commit()
+
     return "payment"
+

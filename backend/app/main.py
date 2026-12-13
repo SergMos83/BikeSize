@@ -9,6 +9,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.telemetry import router as telemetry_router
+from app.bot.runner import start_bot_hub
+from app.bot.webhook import public_router as telegram_public_router
 from app.bot.webhook import router as telegram_router
 from app.db.session import AsyncSessionLocal, init_db
 from app.modules.commercial.router import router as commercial_router
@@ -20,8 +22,10 @@ from app.modules.payments.router import router as payments_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Create tables, seed the frame catalog and the commercial slot config."""
+    """Create tables, bootstrap the bot hub, seed the catalog and the slot."""
     await init_db()
+    # Idempotent `bot_users` / `bot_events` bootstrap (PRAGMA-healed tables).
+    await start_bot_hub()
     async with AsyncSessionLocal() as db:
         await seed_initial_frames(db)
         await ensure_slot_config(db)
@@ -43,6 +47,7 @@ app.include_router(geometry_router)
 app.include_router(payments_router)
 app.include_router(commercial_router)
 app.include_router(telegram_router)
+app.include_router(telegram_public_router)
 app.include_router(telemetry_router)
 
 

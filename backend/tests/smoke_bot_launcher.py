@@ -3,18 +3,21 @@
 Run from the repo root:
     backend\\.venv\\Scripts\\python.exe backend\\tests\\smoke_bot_launcher.py
 
-Covers the acceptance criteria (pytest is not installed in the venv):
-1. `/start` sends the «Велогараж» welcome with three stacked tiles: size
-   (`web_app`), tire pressure (`web_app`) and the `feedback_prompt` callback.
+Covers the acceptance criteria of the legacy launcher (the production webhook
+now serves the VeloGarage Hub for `/start` and `/help`, see
+`tests/test_bot_hub.py`):
+1. The low-level `handle_message` keeps the original `/start` welcome with
+   three stacked tiles: size (`web_app`), tire pressure (`web_app`) and the
+   `feedback_prompt` callback.
 2. `/size` and `/tire` answer with a single-tile launch card of their own.
 3. `/feedback`, `/start frame` and the `feedback_prompt` callback ask for a frame
    photo, answering `answerCallbackQuery` first.
 4. Photos / image documents / plain text are still forwarded to `ADMIN_CHAT_ID`.
 5. Only private chats get `web_app`; groups get a plain `url` button, and a
    non-HTTPS URL in `.env` falls back to the built-in default.
-6. The author (`ADMIN_CHAT_ID`) may run `/start`, `/size`, `/tire`, `/feedback`
-   and `/help` to test the tiles, while his plain text / photos stay ignored so
-   forwarded reports never loop back.
+6. The author (`ADMIN_CHAT_ID`) may run `/size`, `/tire` and `/feedback` to test
+   the tiles, while his plain text / photos stay ignored so forwarded reports
+   never loop back.
 """
 
 from __future__ import annotations
@@ -192,11 +195,9 @@ async def test_admin_runs_launcher_and_help_commands() -> None:
     from app.bot.webhook import dispatch_update
 
     expected = (
-        ("/start", "start"),
         ("/size", "size"),
         ("/tire", "tire"),
         ("/feedback", "feedback_prompt"),
-        ("/help", "help"),
     )
     for command, outcome_name in expected:
         api = FakeApi()
@@ -207,16 +208,6 @@ async def test_admin_runs_launcher_and_help_commands() -> None:
         )
         assert outcome == outcome_name, (command, outcome)
         assert len(api.payloads("sendMessage")) == 1, (command, api.calls)
-
-    api = FakeApi()
-    await dispatch_update(
-        {"message": message("/start", chat_id=ADMIN_ID)}, api, None  # type: ignore[arg-type]
-    )
-    card = api.payloads("sendMessage")[0]
-    assert card["text"] == texts.START_WELCOME
-    rows = card["reply_markup"]["inline_keyboard"]
-    assert rows[0][0] == {"text": texts.BUTTON_START_SIZE, "web_app": {"url": SIZE_URL}}
-    assert rows[1][0] == {"text": texts.BUTTON_START_TIRE, "web_app": {"url": TIRE_URL}}
 
 
 async def test_help_card_lists_the_commands() -> None:
@@ -236,7 +227,6 @@ async def test_admin_plain_messages_are_still_ignored() -> None:
     payloads = (
         message("переслал сам себе", chat_id=ADMIN_ID),
         message(photo=[{"file_id": "f1"}], chat_id=ADMIN_ID),
-        message("/start unknown", chat_id=ADMIN_ID),
         message("/pending", chat_id=USER_CHAT_ID),
     )
     for payload in payloads:
