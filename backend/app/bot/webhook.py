@@ -192,8 +192,8 @@ async def dispatch_update(
                 # The author's own messages are never echoed back to the admin chat.
                 return "ignored"
             # Launcher / help commands fall through so the owner can test the tiles.
-    # `/start` and `/help` now open the VeloGarage Hub hub (user row + event);
-    # `/size`, `/tire`, `/feedback` and free-form reports stay in `feedback.py`.
+    # `/start`, `/help` (hub) and `/gear` (GearLab) go through `route_user_command`
+    # with rider attribution; `/size`, `/tire`, `/feedback` stay in `feedback.py`.
     hub_outcome = await route_user_command(message, db, call_api, bot_name)
     if hub_outcome is not None:
         return hub_outcome

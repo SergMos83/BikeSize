@@ -1,8 +1,9 @@
-"""User handlers of the VeloGarage Hub: `/start`, `/help`, community, support.
+"""User handlers of the VeloGarage Hub: `/start`, `/help`, `/gear`, community, support.
 
 `/start` (with an optional ``<payload>`` recorded as the rider's ``ref_source``)
 and `/help` upsert the rider, write the funnel event and answer with the hub
-keyboard. A ``?start=frame`` deep link still opens the frame-photo composer, so
+keyboard; `/gear` (alias `/gears`) logs `open_app_gears` and sends the GearLab
+launch card. A ``?start=frame`` deep link still opens the frame-photo composer, so
 the mini app's «Прислать фото рамы» button keeps working.
 
 Community and support are inline cards: the press is acknowledged first (the
@@ -18,7 +19,7 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.bot import config, keyboards, texts
+from app.bot import config, keyboards, launcher, texts
 from app.bot.feedback import answer_callback, send_feedback_prompt
 from app.bot.parsing import (
     FRAME_COMMAND_PAYLOADS,
@@ -34,10 +35,13 @@ from app.bot.repository import log_bot_event, upsert_bot_user
 from app.bot.telegram_api import TelegramApiCaller, safe_telegram_call
 from app.modules.payments.services.stars import MAX_STARS_AMOUNT, MIN_STARS_AMOUNT
 
+#: `/gear` / `/gears` open the GearLab launch card instead of the hub.
+GEAR_COMMANDS = frozenset({"gear", "gears"})
 #: Commands the hub owns; `/size`, `/tire`, `/feedback` stay in `feedback.py`.
-HUB_COMMANDS = frozenset({"start", "help"})
+HUB_COMMANDS = frozenset({"start", "help"}) | GEAR_COMMANDS
 
 EVENT_BOT_START = "bot_start"
+EVENT_OPEN_GEARS = "open_app_gears"
 EVENT_CLICK_COMMUNITY = "click_community_group"
 EVENT_CLICK_SUPPORT = "click_support"
 EVENT_CLICK_DONATE = "click_support_stars"
@@ -49,7 +53,7 @@ async def route_user_command(
     call_api: TelegramApiCaller,
     bot_name: str = config.DEFAULT_BOT_NAME,
 ) -> str | None:
-    """Handle `/start` / `/help`; `None` when another handler owns the message."""
+    """Handle `/start`, `/help`, `/gear`; `None` when another handler owns it."""
     command = parse_command(read_text(message))
     if command is None or command[0] not in HUB_COMMANDS:
         return None
@@ -82,17 +86,20 @@ async def handle_user_command(
         bot_name=bot_name,
     )
     # Both commands are hub entries; `/help` keeps a marker in `meta_json`.
-    meta = None if name == "start" else {"command": "help"}
+    is_gear = name in GEAR_COMMANDS
+    meta = None if name == "start" else {"command": name}
     await log_bot_event(
         db,
         user_id,
-        EVENT_BOT_START,
+        EVENT_OPEN_GEARS if is_gear else EVENT_BOT_START,
         ref_source=ref_source,
         meta=meta,
         bot_name=bot_name,
     )
     await db.commit()
 
+    if is_gear:
+        return await _send_gear_card(message, chat_id, call_api)
     if name == "start" and payload in FRAME_COMMAND_PAYLOADS:
         # `?start=frame` from the mini app: straight to the photo composer.
         return await send_feedback_prompt(call_api, chat_id)
@@ -102,6 +109,21 @@ async def handle_user_command(
         call_api, chat_id, text, keyboards.build_hub_keyboard(read_chat_type(message))
     )
     return f"hub_{name}" if sent else f"hub_{name}_failed"
+
+
+async def _send_gear_card(
+    message: Mapping[str, Any], chat_id: int, call_api: TelegramApiCaller
+) -> str:
+    """Single-tile GearLab launch card (`/gear` and its `/gears` alias)."""
+    sent = await send_card(
+        call_api,
+        chat_id,
+        texts.GEAR_CARD,
+        launcher.build_launcher_keyboard(
+            texts.BUTTON_OPEN_GEAR, config.gearlab_app_url(), read_chat_type(message)
+        ),
+    )
+    return "gear" if sent else "gear_failed"
 
 
 async def handle_hub_callback(

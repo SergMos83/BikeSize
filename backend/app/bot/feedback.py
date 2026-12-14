@@ -30,6 +30,8 @@ from app.bot.telegram_api import TelegramApiCaller, safe_telegram_call
 START_COMMAND = "start"
 SIZE_COMMAND = "size"
 TIRE_COMMAND = "tire"
+GEAR_COMMAND = "gear"
+GEARS_COMMAND = "gears"
 FEEDBACK_COMMAND = "feedback"
 HELP_COMMAND = "help"
 
@@ -37,7 +39,15 @@ HELP_COMMAND = "help"
 #: tiles. Everything else the author sends is dropped, so `copyMessage` reports
 #: forwarded to him never bounce back and forth.
 ADMIN_LAUNCHER_COMMANDS = frozenset(
-    {START_COMMAND, SIZE_COMMAND, TIRE_COMMAND, FEEDBACK_COMMAND, HELP_COMMAND}
+    {
+        START_COMMAND,
+        SIZE_COMMAND,
+        TIRE_COMMAND,
+        GEAR_COMMAND,
+        GEARS_COMMAND,
+        FEEDBACK_COMMAND,
+        HELP_COMMAND,
+    }
 )
 
 

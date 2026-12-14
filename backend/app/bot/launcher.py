@@ -76,7 +76,7 @@ def build_start_keyboard(
 def build_launcher_keyboard(
     button_text: str, url: str, chat_type: str = PRIVATE_CHAT_TYPE
 ) -> dict[str, Any]:
-    """Single-tile launch card used by `/size` and `/tire`."""
+    """Single-tile launch card used by `/size`, `/tire` and `/gear`."""
     return {"inline_keyboard": [[web_app_tile(button_text, url, chat_type)]]}
 
 

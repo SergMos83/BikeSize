@@ -2,10 +2,8 @@
 
     backend\\\\.venv\\\\Scripts\\\\python.exe -m pytest backend\\\\tests\\\\test_bot_hub.py -q
 
-Covers the Step-1 criteria: `upsert_bot_user` keeps the first attribution,
-`/start` writes a `bot_start` event and answers with the five-row hub, and the
-`hub:community` press logs `click_community_group`. The last check proves
-`ensure_bot_tables` is idempotent on SQLite.
+Covers attribution, the `/start` hub, the `/gear` GearLab tile, community click
+and idempotent `ensure_bot_tables`.
 """
 
 from __future__ import annotations
@@ -62,14 +60,12 @@ def _hub_state(monkeypatch: pytest.MonkeyPatch):
 
 def start_update(payload: str = "", user_id: int = USER_ID) -> dict:
     """A private-chat `/start <payload>` update."""
-    return {
-        "message": {
-            "message_id": 5,
-            "text": f"/start {payload}".strip(),
-            "chat": {"id": user_id, "type": "private"},
-            "from": {"id": user_id, "first_name": "Rider", "username": "rider"},
-        }
+    message = {
+        "message_id": 5, "text": f"/start {payload}".strip(),
+        "chat": {"id": user_id, "type": "private"},
+        "from": {"id": user_id, "first_name": "Rider", "username": "rider"},
     }
+    return {"message": message}
 
 
 def callback_update(data: str, user_id: int = USER_ID) -> dict:
@@ -77,8 +73,7 @@ def callback_update(data: str, user_id: int = USER_ID) -> dict:
     return {
         "update_id": 1,
         "callback_query": {
-            "id": "cb-hub",
-            "from": {"id": user_id, "first_name": "Rider"},
+            "id": "cb-hub", "from": {"id": user_id, "first_name": "Rider"},
             "message": {"message_id": 6, "chat": {"id": user_id, "type": "private"}},
             "data": data,
         },
@@ -123,17 +118,8 @@ def read_events(event_name: str | None = None) -> list[BotEvent]:
 
 def test_upsert_preserves_the_initial_attribution() -> None:
     """Criterion 1: the first `ref_source` sticks, profile fields refresh."""
-    asyncio.run(
-        _upsert(USER_ID, username="rider", first_name="Rider", ref_source="campaign_a")
-    )
-    asyncio.run(
-        _upsert(
-            USER_ID,
-            username="rider_new",
-            first_name="Rider Two",
-            ref_source="campaign_b",
-        )
-    )
+    asyncio.run(_upsert(USER_ID, username="rider", first_name="Rider", ref_source="campaign_a"))
+    asyncio.run(_upsert(USER_ID, username="rider_new", first_name="Rider Two", ref_source="campaign_b"))
 
     user = read_user()
     assert user is not None
@@ -149,9 +135,7 @@ def test_upsert_preserves_the_initial_attribution() -> None:
     asyncio.run(_block())
     assert read_user().is_blocked is True
 
-    asyncio.run(
-        _upsert(USER_ID, username="rider_new", first_name="Rider Two", ref_source=None)
-    )
+    asyncio.run(_upsert(USER_ID, username="rider_new", first_name="Rider Two", ref_source=None))
     user = read_user()
     assert user is not None and user.is_blocked is False
     assert user.ref_source == "campaign_a"
@@ -228,6 +212,24 @@ def test_support_card_offers_stars_invoices() -> None:
     assert invoice["prices"] == [{"label": "Донат", "amount": 50}]
     donate_events = read_events("click_support_stars")
     assert len(donate_events) == 1 and '"stars": 50' in (donate_events[0].meta_json or "")
+
+
+def test_gear_command_sends_the_gearlab_tile() -> None:
+    """`/gear` and `/gears` upsert the rider, log `open_app_gears`, open GearLab."""
+    api = FakeApi()
+    update = {"message": {**start_update()["message"], "text": "/gear"}}
+    assert dispatch(update, api) == "gear"
+    sent = api.payloads("sendMessage")
+    assert [card["text"] for card in sent] == [texts.GEAR_CARD]
+    assert sent[0]["reply_markup"]["inline_keyboard"] == [
+        [{"text": texts.BUTTON_OPEN_GEAR, "web_app": {"url": GEARLAB_URL}}]
+    ]
+    alias_api = FakeApi()
+    alias = {"message": {**start_update()["message"], "text": "/gears"}}
+    assert dispatch(alias, alias_api) == "gear"
+    assert read_user() is not None
+    events = read_events("open_app_gears")
+    assert [event.user_id for event in events] == [USER_ID, USER_ID]
 
 
 def test_ensure_bot_tables_is_idempotent() -> None:
