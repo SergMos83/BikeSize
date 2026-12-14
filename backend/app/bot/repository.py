@@ -29,6 +29,7 @@ ADMIN_EVENT_NAMES: tuple[str, ...] = (
     "bot_start",
     "open_app_pressure",
     "open_app_bikesize",
+    "open_app_gears",
     "click_community_group",
     "donation_success",
 )

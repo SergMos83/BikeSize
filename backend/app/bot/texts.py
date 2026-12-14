@@ -94,6 +94,7 @@ HUB_HELP = (
 
 HUB_BUTTON_PRESSURE = "🎈 Калькулятор давления"
 HUB_BUTTON_BIKESIZE = "📐 Подбор ростовки и геометрия"
+HUB_BUTTON_GEARLAB = "⚙️ Калькулятор передач / Фикс"
 HUB_BUTTON_COMMUNITY = "💬 Чат и фидбек (Велогараж)"
 HUB_BUTTON_SUPPORT = "ℹ️ О проекте / Поддержать"
 

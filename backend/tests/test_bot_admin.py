@@ -233,16 +233,16 @@ def test_broadcast_throttles_and_marks_blocked_users() -> None:
 
 
 def test_telemetry_bridge_maps_app_open_events() -> None:
-    """`app_name` picks `open_app_*`; other events only refresh the rider."""
+    """`app_name` picks `open_app_*` (incl. `gears`); other events refresh the rider."""
     assert post_event({"event_name": "app_open", "app_name": "pressure", "user_id": 1000}) == 204
     assert post_event({"event_name": "app_open", "user_id": 1001}) == 204
-    assert post_event({"event_name": "calculate_size", "app_name": "pressure", "user_id": 1002}) == 204
+    assert post_event({"event_name": "app_open", "app_name": "gears", "user_id": 1002}) == 204
+    assert post_event({"event_name": "calculate_size", "app_name": "pressure", "user_id": 1003}) == 204
     assert post_event({"event_name": "app_open"}, {"x-telegram-init-data": "dev"}) == 204
     events = [(event.user_id, event.event_name) for event in bot_events()]
-    assert (1000, "open_app_pressure") in events
-    assert (1001, "open_app_bikesize") in events
-    assert (999999, "open_app_bikesize") in events
-    assert (1002, "open_app_pressure") not in events
-    assert len([name for _, name in events if name.startswith("open_app_")]) == 3
-    assert bot_users() == {1000: False, 1001: False, 1002: False, 999999: False}
+    assert (1000, "open_app_pressure") in events and (1001, "open_app_bikesize") in events
+    assert (1002, "open_app_gears") in events and (999999, "open_app_bikesize") in events
+    assert (1003, "open_app_pressure") not in events
+    assert len([name for _, name in events if name.startswith("open_app_")]) == 4
+    assert bot_users() == {1000: False, 1001: False, 1002: False, 1003: False, 999999: False}
 

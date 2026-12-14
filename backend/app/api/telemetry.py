@@ -7,7 +7,7 @@ nothing but the whitelisted event name, an optional discipline and a short
 
 An optional `user_id` / `initData` only feeds the VeloGarage Hub bridge
 (`app.api.telemetry_bridge`): it refreshes `bot_users.last_active_at` and maps
-`app_open` to `open_app_bikesize` / `open_app_pressure` in `bot_events`.
+`app_open` to `open_app_<app>` (`bikesize` / `pressure` / `gears`) in `bot_events`.
 """
 
 from __future__ import annotations

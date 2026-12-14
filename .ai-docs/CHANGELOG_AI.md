@@ -1,6 +1,13 @@
 # AI Episodic Changelog
 Compressed history of completed features. Read this to understand past architectural decisions.
 
+## T60 — Third Mini App: GearLab hub button + `gears` telemetry in `/admin`
+* `app/core/config.py` + `backend/.env.example` — optional `GEARLAB_APP_URL` defaulting to `https://gearlab-lime.vercel.app/`; `app/bot/config.py` (157 LOC) gained `DEFAULT_GEARLAB_APP_URL` + `gearlab_app_url()` (HTTPS-only, falls back to the default).
+* `app/bot/keyboards.py` (127 LOC) + `app/bot/texts.py` (162 LOC) — third WebApp row `⚙️ Калькулятор передач / Фикс` (`HUB_BUTTON_GEARLAB`) between the bike-size tile and the community / support callbacks, skipped only when the URL is empty.
+* `app/bot/repository.py` (230 LOC) + `app/bot/admin_stats_text.py` (67 LOC) — `open_app_gears` added to `ADMIN_EVENT_NAMES` and `EVENT_LABELS` (`⚙️ Открыли передачи`), so `app_name="gears"` opens tracked by `api/telemetry_bridge.py` (`open_app_<app>`) appear in `/admin` next to `bikesize` / `pressure`.
+* Tests — `tests/test_bot_hub.py` five-row hub incl. the GearLab URL; `tests/test_bot_admin.py` bridge case maps `app_name="gears"` → `open_app_gears`.
+* Verified: `pytest tests` → **31 passed**; `scripts/entrypoint.py --bootstrap-only --strict` → `1765 / 1765`; every `backend/app/bot/*.py` < 250 LOC (max `repository.py` 230).
+
 ## T59 — VeloGarage blue + orange cyclist mascot with an aerodynamic helmet
 * `services/mascotPalette.ts` (new, 23 LOC) — `MASCOT_PALETTE` maps the mascot to CSS tokens (`bodyFill: var(--c-rider-fill)`, `bodyStroke: var(--c-rider-stroke)`, `helmetFill: var(--c-helmet-fill)`, `helmetLine: var(--c-helmet-line)`, `helmetVent: var(--c-helmet-vent)`) and re-exports `SILHOUETTE_ACCENT`; `riderFigure.ts` dropped its hardcoded `#2E8BE6`, so a theme switch repaints the inline SVG without a React re-render.
 * `index.css` — dark default `--c-rider-fill #1E3A5F` / `--c-rider-stroke #3B82F6` / `--c-helmet-fill #FF6B00` / `--c-helmet-line #F97316` / `--c-helmet-vent #0B192C`; `html.theme-light` overrides the rider to `#1D4ED8` fill + `#2563EB` stroke and the helmet to `#EA580C` / `#FF6B00`, keeping the orange as the constant brand anchor.

@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     # Hub buttons read these first and fall back to the two legacy URLs below.
     PRESSURE_APP_URL: str = ""
     BIKESIZE_APP_URL: str = ""
+    GEARLAB_APP_URL: str = "https://gearlab-lime.vercel.app/"
     COMMUNITY_URL: str = "https://t.me"
 
     # Public HTTPS URLs of the two mini apps launched from the bot keyboards.

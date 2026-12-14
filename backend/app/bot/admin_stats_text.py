@@ -9,6 +9,7 @@ EVENT_LABELS: dict[str, str] = {
     "bot_start": "🚀 Старт бота",
     "open_app_bikesize": "📐 Открыли подбор",
     "open_app_pressure": "🎈 Открыли давление",
+    "open_app_gears": "⚙️ Открыли передачи",
     "click_community_group": "💬 Чат",
     "donation_success": "⭐ Донаты",
 }

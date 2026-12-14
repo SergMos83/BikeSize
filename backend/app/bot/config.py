@@ -20,6 +20,7 @@ from app.core.config import settings
 
 DEFAULT_BIKESIZE_APP_URL = "https://bikesizecalc.vercel.app/"
 DEFAULT_PRESSURE_APP_URL = "https://tire-pressure-calc.vercel.app/"
+DEFAULT_GEARLAB_APP_URL = "https://gearlab-lime.vercel.app/"
 DEFAULT_COMMUNITY_URL = "https://t.me"
 
 #: Bot that owns the legacy `/webhook` route and every pre-multibot row.
@@ -144,6 +145,11 @@ def pressure_app_url() -> str:
     """Tire-pressure mini app (`PRESSURE_APP_URL`, legacy `TIRE_WEBAPP_URL`)."""
     legacy = getattr(settings, "TIRE_WEBAPP_URL", "")
     return _https_url(settings.PRESSURE_APP_URL or legacy, DEFAULT_PRESSURE_APP_URL)
+
+
+def gearlab_app_url() -> str:
+    """GearLab gear-calculator mini app (`GEARLAB_APP_URL` or its default)."""
+    return _https_url(settings.GEARLAB_APP_URL, DEFAULT_GEARLAB_APP_URL)
 
 
 def community_url() -> str:

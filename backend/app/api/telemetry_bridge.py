@@ -3,8 +3,8 @@
 `telemetry_events` stays fully anonymous. A Telegram id — sent explicitly by the
 mini app or verified from `initData` — is used only to refresh the rider's
 `bot_users.last_active_at` and, for `app_open`, to append the mapped
-`open_app_bikesize` / `open_app_pressure` row to `bot_events`. Without an id
-nothing personal is written anywhere.
+`open_app_<app>` (`bikesize` / `pressure` / `gears`) row to `bot_events`. Without
+an id nothing personal is written anywhere.
 """
 
 from __future__ import annotations

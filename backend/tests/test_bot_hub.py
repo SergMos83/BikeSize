@@ -3,7 +3,7 @@
     backend\\\\.venv\\\\Scripts\\\\python.exe -m pytest backend\\\\tests\\\\test_bot_hub.py -q
 
 Covers the Step-1 criteria: `upsert_bot_user` keeps the first attribution,
-`/start` writes a `bot_start` event and answers with the four-row hub, and the
+`/start` writes a `bot_start` event and answers with the five-row hub, and the
 `hub:community` press logs `click_community_group`. The last check proves
 `ensure_bot_tables` is idempotent on SQLite.
 """
@@ -35,6 +35,7 @@ from app.db.session import AsyncSessionLocal, Base, engine  # noqa: E402
 USER_ID = 1000
 PRESSURE_URL = "https://pressure.example.app/"
 BIKESIZE_URL = "https://bikesize.example.app/"
+GEARLAB_URL = "https://gearlab.example.app/"
 COMMUNITY_URL = "https://t.me/velogarage_chat"
 
 
@@ -43,6 +44,7 @@ def _hub_state(monkeypatch: pytest.MonkeyPatch):
     """Empty hub tables and deterministic hub URLs for every test."""
     monkeypatch.setattr(settings, "PRESSURE_APP_URL", PRESSURE_URL)
     monkeypatch.setattr(settings, "BIKESIZE_APP_URL", BIKESIZE_URL)
+    monkeypatch.setattr(settings, "GEARLAB_APP_URL", GEARLAB_URL)
     monkeypatch.setattr(settings, "COMMUNITY_URL", COMMUNITY_URL)
     monkeypatch.setattr(settings, "ADMIN_CHAT_ID", 0)
     monkeypatch.setattr(settings, "ADMIN_TELEGRAM_ID", 0)
@@ -167,13 +169,15 @@ def test_start_logs_bot_start_and_opens_the_hub() -> None:
     assert [row[0]["text"] for row in rows] == [
         texts.HUB_BUTTON_PRESSURE,
         texts.HUB_BUTTON_BIKESIZE,
+        texts.HUB_BUTTON_GEARLAB,
         texts.HUB_BUTTON_COMMUNITY,
         texts.HUB_BUTTON_SUPPORT,
     ]
     assert rows[0][0]["web_app"]["url"] == PRESSURE_URL
     assert rows[1][0]["web_app"]["url"] == BIKESIZE_URL
-    assert rows[2][0]["callback_data"] == keyboards.COMMUNITY_CALLBACK
-    assert rows[3][0]["callback_data"] == keyboards.SUPPORT_CALLBACK
+    assert rows[2][0]["web_app"]["url"] == GEARLAB_URL
+    assert rows[3][0]["callback_data"] == keyboards.COMMUNITY_CALLBACK
+    assert rows[4][0]["callback_data"] == keyboards.SUPPORT_CALLBACK
 
     user = read_user()
     assert user is not None and user.ref_source == "promo"

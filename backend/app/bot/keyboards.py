@@ -27,23 +27,27 @@ def _callback_tile(text: str, data: str) -> dict[str, Any]:
 
 
 def build_hub_keyboard(chat_type: str = PRIVATE_CHAT_TYPE) -> dict[str, Any]:
-    """The four-row `/start` hub: two mini apps, community chat, support."""
-    return {
-        "inline_keyboard": [
-            [
-                launcher.web_app_tile(
-                    texts.HUB_BUTTON_PRESSURE, config.pressure_app_url(), chat_type
-                )
-            ],
-            [
-                launcher.web_app_tile(
-                    texts.HUB_BUTTON_BIKESIZE, config.bikesize_app_url(), chat_type
-                )
-            ],
-            [_callback_tile(texts.HUB_BUTTON_COMMUNITY, COMMUNITY_CALLBACK)],
-            [_callback_tile(texts.HUB_BUTTON_SUPPORT, SUPPORT_CALLBACK)],
-        ]
-    }
+    """The `/start` hub: mini apps (pressure, size, GearLab), chat, support."""
+    rows: list[list[dict[str, Any]]] = [
+        [
+            launcher.web_app_tile(
+                texts.HUB_BUTTON_PRESSURE, config.pressure_app_url(), chat_type
+            )
+        ],
+        [
+            launcher.web_app_tile(
+                texts.HUB_BUTTON_BIKESIZE, config.bikesize_app_url(), chat_type
+            )
+        ],
+    ]
+    gearlab_url = config.gearlab_app_url()
+    if gearlab_url:
+        rows.append(
+            [launcher.web_app_tile(texts.HUB_BUTTON_GEARLAB, gearlab_url, chat_type)]
+        )
+    rows.append([_callback_tile(texts.HUB_BUTTON_COMMUNITY, COMMUNITY_CALLBACK)])
+    rows.append([_callback_tile(texts.HUB_BUTTON_SUPPORT, SUPPORT_CALLBACK)])
+    return {"inline_keyboard": rows}
 
 
 def build_community_keyboard() -> dict[str, Any]:
