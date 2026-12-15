@@ -1,7 +1,7 @@
 /**
  * Shared seed-catalog fixtures for the fit calibration tests.
  *
- * All 21 `backend/seeds/*.json` dumps are flattened into one typed list. Rows
+ * All 22 `backend/seeds/*.json` dumps are flattened into one typed list. Rows
  * without a published Reach (the 2026 Demo 11 downhill frames) cannot be
  * scored, so they are dropped. The `heightCohort()` helper keeps only
  * current-market frames (`is_current_market !== false`), so pre-2020 archive
@@ -25,6 +25,7 @@ import outleap from '../../../../../../backend/seeds/outleap.json';
 import shulz from '../../../../../../backend/seeds/shulz.json';
 import specialized from '../../../../../../backend/seeds/specialized.json';
 import stinger from '../../../../../../backend/seeds/stinger.json';
+import tru from '../../../../../../backend/seeds/tru.json';
 import tsunami from '../../../../../../backend/seeds/tsunami.json';
 import twitter from '../../../../../../backend/seeds/twitter.json';
 import welt from '../../../../../../backend/seeds/welt.json';
@@ -46,7 +47,7 @@ type SeedJsonRow = Omit<SeedRow, 'reach_mm'> & { reach_mm: number | null };
 const RAW = [
   aspect, bianchi, cannondale, cannondaleLegacy, canyon, corratec, format, giant,
   gt, hagen, intense, jamis, merida, norco, outleap, shulz, specialized, stinger,
-  tsunami, twitter, welt,
+  tru, tsunami, twitter, welt,
 ];
 
 /** Every measurable seed row (current market plus archive). */

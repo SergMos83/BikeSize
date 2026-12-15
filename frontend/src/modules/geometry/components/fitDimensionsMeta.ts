@@ -6,6 +6,8 @@
  * measurement points on the bike drawing and explain the formula behind them
  * (with the rider's real values) below the cards.
  */
+import { signedMm } from '../math/fitTerms';
+
 export type ActiveFitDimension = 'stack_reach' | 'saddle' | 'crank' | 'stem';
 
 /** Selectable card ids (everything except the default frame view). */
@@ -18,6 +20,8 @@ export interface FitDimensionHintValues {
   stemRangeMm: [number, number];
   /** Inseam the fit was computed with (measured, or the 0.46 × height estimate). */
   inseamCm: number;
+  /** Saddle raise (+) or lower (−) caused by a crank-length override (mm). */
+  crankSaddleDeltaMm?: number;
 }
 
 /** Default helper box copy: how to open the personal measurements. */
@@ -37,8 +41,11 @@ export function dimensionHint(
 ): string {
   const { saddleHeightMm, crankLengthMm, stemRangeMm, inseamCm } = values;
   switch (id) {
-    case 'saddle':
-      return `Высота седла (${saddleHeightMm} мм): рассчитывается по формуле ЛеМонда (инсим ${formatCm(inseamCm)} см × 0.883) от оси каретки до верха седла.`;
+    case 'saddle': {
+      const base = `Высота седла (${saddleHeightMm} мм): рассчитывается по формуле ЛеМонда (инсим ${formatCm(inseamCm)} см × 0.883) от оси каретки до верха седла.`;
+      const delta = values.crankSaddleDeltaMm ?? 0;
+      return delta === 0 ? base : `${base} Поправка на выбранные шатуны: ${signedMm(delta)}.`;
+    }
     case 'crank':
       return `Длина шатунов (${crankLengthMm} мм): подбирается по длине ноги (инсиму ${formatCm(inseamCm)} см) по современному стандарту байкфита для защиты тазобедренного сустава и поясницы.`;
     case 'stem':

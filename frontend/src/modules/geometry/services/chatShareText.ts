@@ -54,8 +54,12 @@ export function buildChatShareText(
       `🎯 Лучшее совпадение: ${topMatch.brand} ${topMatch.model} (${topMatch.sizeLabel}) — ${Math.round(topMatch.fitScore)}%`,
     );
   }
+  const crankFit = result.crankFitAdjustments;
+  const crankNote = crankFit?.isModified
+    ? `шатуны: ${result.crankLengthMm} мм (выбрано, рек. ${crankFit.recommendedCrankMm} мм)`
+    : `шатуны: ${result.crankLengthMm} мм`;
   lines.push(
-    `🔧 Высота седла: ${Math.round(result.saddleHeightMm)} мм · шатуны: ${result.crankLengthMm} мм`,
+    `🔧 Высота седла: ${Math.round(result.saddleHeightMm)} мм · ${crankNote}`,
     '',
     CHAT_SHARE_CALL_TO_ACTION,
   );

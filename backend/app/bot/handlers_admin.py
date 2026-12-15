@@ -24,8 +24,10 @@ from app.bot.parsing import (
     read_text,
 )
 from app.bot.telegram_api import TelegramApiCaller, safe_telegram_call
+from app.db.tg_backup import push_db_backup
 
 ADMIN_COMMAND = "admin"
+BACKUP_COMMAND = "backup"
 
 
 class AdminFilter:
@@ -80,9 +82,11 @@ async def handle_admin_message(
     """Serve `/admin` and the broadcast FSM input; `None` for anything else."""
     command = parse_command(read_text(message))
     if command is not None:
-        if command[0] != ADMIN_COMMAND:
-            return None
-        return await handle_admin_command(message, call_api)
+        if command[0] == ADMIN_COMMAND:
+            return await handle_admin_command(message, call_api)
+        if command[0] == BACKUP_COMMAND:
+            return await handle_backup_command(message, call_api)
+        return None
 
     user_id = _admin_user_id(message)
     if not admin_filter(user_id):
@@ -108,6 +112,25 @@ async def handle_admin_command(
         call_api, chat_id, texts.ADMIN_MENU_TEXT, keyboards.build_admin_menu_keyboard()
     )
     return "admin_menu" if sent else "admin_menu_failed"
+
+
+async def handle_backup_command(
+    message: Mapping[str, Any], call_api: TelegramApiCaller
+) -> str:
+    """`/backup` — trigger an immediate SQLite backup to the private channel."""
+    if not admin_filter(_admin_user_id(message)):
+        return "admin_forbidden"
+    chat_id = read_chat_id(message)
+    if chat_id is None:
+        return "ignored"
+    if not config.backups_enabled():
+        await _send(call_api, chat_id, texts.ADMIN_BACKUP_DISABLED)
+        return "backup_disabled"
+    ok = await push_db_backup()
+    await _send(
+        call_api, chat_id, texts.ADMIN_BACKUP_SENT if ok else texts.ADMIN_BACKUP_FAILED
+    )
+    return "admin_backup" if ok else "admin_backup_failed"
 
 
 async def _receive_content(

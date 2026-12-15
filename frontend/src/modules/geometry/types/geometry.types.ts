@@ -31,6 +31,11 @@ export interface RiderProfile {
   isInseamEstimated: boolean;
   /** Always-visible posture preset (`Баланс` when unset). */
   posture?: Posture;
+  /**
+   * User override of the recommended crank length (150–180 mm, 2.5 mm step).
+   * Unset = the anthropometric recommendation of `pickCrankLength(inseam)`.
+   */
+  selectedCrankMm?: number;
   /** Pro-mode optional fields. */
   flexibility?: Flexibility;
   armSpanCm?: number;
@@ -51,7 +56,8 @@ export interface FitCalculationResult {
   secondarySizeLabel?: string;
   targetStackMm: number;
   targetReachMm: number;
-  crankLengthMm: CrankLength;
+  /** Recommended crank, or the rider's override (150–180 mm). */
+  crankLengthMm: number;
   toeOverlapRisk: boolean;
   warnings: FitWarningCode[];
   /** Extreme (Velomutant / Slenderman) proportions — excluded from B2B analytics. */

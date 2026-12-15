@@ -137,6 +137,9 @@ HUB_SUPPORT_INVOICE_FAILED = (
 ADMIN_MENU_TEXT = "🛠 Админ-панель «Велогараж»\n\nВыберите раздел:"
 ADMIN_BUTTON_STATS = "📊 Статистика"
 ADMIN_BUTTON_BROADCAST = "📢 Рассылка"
+ADMIN_BACKUP_SENT = "✅ Бэкап базы отправлен в канал и закреплён."
+ADMIN_BACKUP_FAILED = "⚠️ Не удалось создать бэкап (сеть или настройки канала)."
+ADMIN_BACKUP_DISABLED = "ℹ️ Бэкапы отключены: не задан BACKUP_CHANNEL_ID или BOT_TOKEN."
 ADMIN_ACCESS_DENIED = "⛔ Доступ только автору."
 ADMIN_STATS_FAILED = "⚠️ Не удалось собрать статистику — попробуйте ещё раз."
 

@@ -25,6 +25,7 @@ import outleap from '../../../../../../backend/seeds/outleap.json';
 import shulz from '../../../../../../backend/seeds/shulz.json';
 import specialized from '../../../../../../backend/seeds/specialized.json';
 import stinger from '../../../../../../backend/seeds/stinger.json';
+import tru from '../../../../../../backend/seeds/tru.json';
 import tsunami from '../../../../../../backend/seeds/tsunami.json';
 import twitter from '../../../../../../backend/seeds/twitter.json';
 import welt from '../../../../../../backend/seeds/welt.json';
@@ -48,7 +49,7 @@ interface SeedRow {
 const RAW = [
   aspect, bianchi, cannondale, cannondaleLegacy, canyon, corratec, format, giant,
   gt, hagen, intense, jamis, merida, norco, outleap, shulz, specialized, stinger,
-  tsunami, twitter, welt,
+  tru, tsunami, twitter, welt,
 ];
 /** Raw JSON row: the dump may publish `null` where the model has no value. */
 type SeedJsonRow = Omit<SeedRow, 'reach_mm'> & { reach_mm: number | null };
@@ -59,7 +60,7 @@ const SEEDS: SeedRow[] = (RAW as unknown as SeedJsonRow[][])
 const DISCIPLINES: Discipline[] = ['road', 'gravel', 'mtb', 'city'];
 /**
  * Upper MAE budget per discipline (cm) for the window-centre estimate.
- * Measured on the 1,748-frame v2.0 catalogue: road 2.92 / gravel 3.03 /
+ * Measured on the 1,757-frame v2.0 catalogue: road 2.92 / gravel 3.03 /
  * MTB 3.54 / city 3.08. The 2026 Specialized + Canyon rows publish wide claimed
  * height grids, so MTB sits 0.04 cm above the old 3.5 budget while the
  * estimator itself is unchanged.
@@ -118,9 +119,9 @@ function toCatalogFrame(row: SeedRow): CatalogFrame {
   };
 }
 
-describe('rider-height calibration vs 1,748 seed frames', () => {
+describe('rider-height calibration vs 1,757 seed frames', () => {
   it('loads the whole seed catalogue', () => {
-    expect(SEEDS).toHaveLength(1748);
+    expect(SEEDS).toHaveLength(1757);
   });
 
   for (const discipline of DISCIPLINES) {

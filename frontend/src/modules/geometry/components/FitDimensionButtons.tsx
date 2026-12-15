@@ -12,6 +12,8 @@ export interface FitDimensionButtonsProps {
   stemRangeMm: [number, number];
   /** Inseam the fit was computed with — interpolated into the formula hints. */
   inseamCm: number;
+  /** Saddle correction of a crank override (mm); 0 / unset keeps the clean hint. */
+  crankSaddleDeltaMm?: number;
   onSelect: (id: FitDimensionCardId) => void;
 }
 
@@ -34,6 +36,7 @@ export function FitDimensionButtons({
   crankLengthMm,
   stemRangeMm,
   inseamCm,
+  crankSaddleDeltaMm,
   onSelect,
 }: FitDimensionButtonsProps) {
   const values: Record<FitDimensionCardId, string> = {
@@ -46,6 +49,7 @@ export function FitDimensionButtons({
     crankLengthMm,
     stemRangeMm,
     inseamCm,
+    crankSaddleDeltaMm,
   });
 
   return (

@@ -93,6 +93,16 @@ def webhook_url(bot_name: str, base_url: str | None = None) -> str:
     return f"{base}/webhook/{normalize_bot_name(bot_name)}" if base else ""
 
 
+def backup_channel_id() -> str:
+    """Private channel id for SQLite backups (`BACKUP_CHANNEL_ID`), '' if unset."""
+    return (getattr(settings, "BACKUP_CHANNEL_ID", "") or "").strip()
+
+
+def backups_enabled() -> bool:
+    """`True` when both a backup channel and `BOT_TOKEN` are configured."""
+    return bool(backup_channel_id() and _clean_token(getattr(settings, "BOT_TOKEN", "")))
+
+
 def parse_admin_ids(raw: str | None) -> tuple[int, ...]:
     """Parse ``ADMIN_IDS`` (``"42, 777"``) into unique positive integers."""
     ids: list[int] = []

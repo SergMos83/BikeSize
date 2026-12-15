@@ -3,8 +3,8 @@
  *
  * Every coefficient was fitted (least absolute deviations) against the
  * manufacturer `claimed_min/max_height_cm` grids of the seed catalogue in
- * `backend/seeds/*.json` (1,748 measurable frames after the 2026 Specialized /
- * Canyon import), one curve per discipline. The regression suite
+ * `backend/seeds/*.json` (1,757 measurable frames after the 2026 Specialized /
+ * Canyon / TRU import), one curve per discipline. The regression suite
  * (`math/__tests__/riderHeightRegression.test.ts`) locks the mean absolute error
  * of the estimated window centre: road ≈ 2.9 cm, gravel ≈ 3.1 cm, MTB ≈ 3.5 cm,
  * city ≈ 3.1 cm.

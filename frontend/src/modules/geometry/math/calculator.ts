@@ -20,11 +20,14 @@ import {
   stemRangeMm,
 } from './fitStandards';
 import { computeProPelotonTargets, proPelotonSizeIndex } from './proPelotonFit';
+import { computeCrankFitAdjustments, type CrankFitAdjustments } from './crankFitAdjustments';
 
 /** Full fit output: public contract plus the derived saddle / stem targets. */
 export type FitResult = FitCalculationResult & {
   saddleHeightMm: number;
   stemRangeMm: [number, number];
+  /** Crank override compensation (saddle / drop / reach deltas + tips). */
+  crankFitAdjustments?: CrankFitAdjustments;
   /** Inseam the fit was computed with (measured, or the 0.46 × height estimate). */
   inseamCm: number;
   /** Dual-size range: the compact / taller second recommendation. */
@@ -163,19 +166,27 @@ export function calculateRiderFit(profile: RiderProfile): FitResult {
     discipline !== 'mtb' &&
     ((finalIdx <= 1 && shoeSizeEu >= 37) || (finalIdx <= 2 && shoeSizeEu >= 43));
 
+  // Crank override: saddle raises/lowers by −delta, drop & effective reach follow.
+  const crankFit = computeCrankFitAdjustments({
+    recommendedCrankMm: pickCrankLength(inseam),
+    selectedCrankMm: profile.selectedCrankMm,
+    saddleHeightMm: Math.round(inseam * 10 * SADDLE_FACTORS[discipline]),
+  });
+
   return {
     recommendedSizeLabel: labels[finalIdx],
     secondarySizeLabel,
     alternativeSizeLabel: alternative.label,
     alternativeHint: alternative.hint,
     targetStackMm,
-    targetReachMm,
-    crankLengthMm: pickCrankLength(inseam),
+    targetReachMm: targetReachMm + crankFit.effectiveReachDeltaMm,
+    crankLengthMm: crankFit.selectedCrankMm,
     toeOverlapRisk,
     warnings,
     isAnomaly,
-    saddleHeightMm: Math.round(inseam * 10 * SADDLE_FACTORS[discipline]),
+    saddleHeightMm: crankFit.saddleHeightMm,
     stemRangeMm: proTargets ? proTargets.stemRangeMm : stemRangeMm(discipline, finalIdx, postureId),
     inseamCm: Math.round(inseam * 10) / 10,
+    crankFitAdjustments: crankFit,
   };
 }

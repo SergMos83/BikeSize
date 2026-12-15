@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     #: Render injects `RENDER_EXTERNAL_URL`, so local dev can leave this empty.
     WEBHOOK_BASE_URL: str = ""
     ADMIN_CHAT_ID: int = 0
+    #: Private Telegram channel id (e.g. ``-100...``) used to store SQLite
+    #: backups. Empty disables backup & restore silently (local dev / tests).
+    BACKUP_CHANNEL_ID: str = ""
     #: Telegram id allowed to run the admin-only `/stats` funnel command. Unset
     #: (0) inherits `ADMIN_CHAT_ID`; when both are 0 the command stays silent.
     ADMIN_TELEGRAM_ID: int = 0

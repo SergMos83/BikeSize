@@ -16,7 +16,7 @@ Startup sequence (safe to repeat on every container start / restart):
    imported through the standard pipeline (sanity gate + ``brand/model/size/
    year`` dedupe) and synced with its file (renamed ``size_label`` rows from an
    older release are pruned), so a re-run on a populated DB imports nothing.
-   Built-ins + dumps = exactly ``EXPECTED_CATALOG_SIZE`` (1669) approved frames.
+   Built-ins + dumps = exactly ``EXPECTED_CATALOG_SIZE`` (1774) approved frames.
 4. ``ensure_slot_config`` — the single commercial slot row is seeded from env.
 5. ``uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`` (exec, so the
    container forwards SIGTERM to uvicorn).
@@ -38,6 +38,7 @@ from sqlalchemy import func, select  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
 from app.db.session import AsyncSessionLocal, engine, init_db  # noqa: E402
+from app.db.tg_backup import restore_db_from_telegram  # noqa: E402
 from app.modules.commercial.services.slot_store import ensure_slot_config  # noqa: E402
 from app.modules.geometry.db.seed import seed_initial_frames  # noqa: E402
 from app.modules.geometry.models import FrameGeometry  # noqa: E402
@@ -47,14 +48,14 @@ SQLITE_PREFIXES = ("sqlite+aiosqlite:///", "sqlite:///")
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = "8000"
 # Approved catalog rows after a fresh bootstrap: 17 built-in frames plus every
-# row of every ``seeds/*.json`` v2.0 dump (1748 rows: Aspect 140, Bianchi 122,
+# row of every ``seeds/*.json`` v2.0 dump (1757 rows: Aspect 140, Bianchi 122,
 # Cannondale 165, Canyon 24, Corratec 81, Format 35, GT 24, Giant 232, Hagen 79,
 # Intense 76, Jamis 120, Merida 135, Norco 16, Outleap 82, SHULZ 61,
 # Specialized 94 (97 rows minus the 3 Demo 11 frames without a published Reach),
-# Stinger 40, Tsunami 4, Twitter 95, Welt 123). ``--strict`` fails the container
-# start when the seeded catalog is smaller than this, i.e. a seed file was lost
-# or rejected by the geometric sanity gate.
-EXPECTED_CATALOG_SIZE = 1765
+# Stinger 40, TRU 9, Tsunami 4, Twitter 95, Welt 123). ``--strict`` fails the
+# container start when the seeded catalog is smaller than this, i.e. a seed file
+# was lost or rejected by the geometric sanity gate.
+EXPECTED_CATALOG_SIZE = 1774
 
 
 def sqlite_file_path(database_url: str) -> Path | None:
@@ -92,6 +93,8 @@ async def bootstrap(strict: bool = False) -> int:
     location = f" (file: {db_path.resolve()})" if db_path else ""
     print(f"[bootstrap] database: {settings.DATABASE_URL}{location}", flush=True)
 
+    if await restore_db_from_telegram():
+        print("[bootstrap] restored database from Telegram backup", flush=True)
     await init_db()
     async with AsyncSessionLocal() as db:
         builtin_rows = await seed_initial_frames(db)

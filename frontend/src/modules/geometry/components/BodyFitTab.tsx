@@ -7,6 +7,7 @@ import { trackEvent } from '../../../shared/analytics/trackEvent';
 import { useTelegram } from '../../../shared/telegram/useTelegram';
 import FitControls from './FitControls';
 import FitResultsCard from './FitResultsCard';
+import CrankLengthControl from './CrankLengthControl';
 import GarageProfileBar from './GarageProfileBar';
 import MeasurementsCard from './MeasurementsCard';
 
@@ -84,6 +85,12 @@ export function BodyFitTab({
       </section>
 
       <FitControls profile={profile} onChange={onChange} proMode={mode === 'pro'} />
+
+      <CrankLengthControl
+        recommendedCrankMm={result.crankFitAdjustments?.recommendedCrankMm ?? result.crankLengthMm}
+        selectedCrankMm={profile.selectedCrankMm ?? result.crankLengthMm}
+        onChange={(next) => onChange({ ...profile, selectedCrankMm: next })}
+      />
 
       <FitResultsCard
         profile={profile}

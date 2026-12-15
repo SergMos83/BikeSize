@@ -4,6 +4,7 @@ import type { FitResult } from '../math/calculator';
 import { REACH_TERM, STACK_TERM } from '../math/fitTerms';
 import { useTelegram } from '../../../shared/telegram/useTelegram';
 import { useCommercialSlot } from '../../commercial/hooks/useCommercialSlot';
+import CrankFitTips from './CrankFitTips';
 import FitHighlights from './FitHighlights';
 import MatchList from './MatchList';
 import ShareResultButton from './ShareResultButton';
@@ -76,6 +77,8 @@ export function FitResultsCard({
         activeDimension={activeDimension}
         onSelectDimension={selectDimension}
       />
+
+      <CrankFitTips adjustments={result.crankFitAdjustments} />
 
       {result.alternativeSizeLabel ? (
         <div
